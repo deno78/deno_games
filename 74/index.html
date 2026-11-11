@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>システム規模（ステップ数）自動解析ツール - デジタル庁デザインガイド準拠</title>
+    <!-- Tailwind CSS (デジタル庁デザインシステムの色やスタイルを再現) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* デジタル庁デザインシステムを意識したカラーパレット */
+        :root {
+            --dt-black: #0B0B0B;
+            --dt-white: #FFFFFF;
+            --dt-gray-100: #F6F6F6;
+            --dt-gray-200: #E0E0E0;
+            --dt-gray-700: #555555;
+            --dt-blue-primary: #003366; /* デジタル庁カラー・濃紺 */
+            --dt-blue-hover: #002244;
+            --dt-accent: #D32F2F;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--dt-black);
+            background-color: var(--dt-gray-100);
+            margin: 0;
+            padding: 0;
+        }
+        /* デジタル庁風ヘッダー */
+        .digital-header {
+            background-color: var(--dt-blue-primary);
+            color: var(--dt-white);
+            border-bottom: 4px solid #FF9900;
+        }
+        .digital-card {
+            background: var(--dt-white);
+            border: 1px solid var(--dt-gray-200);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .digital-btn {
+            background-color: var(--dt-blue-primary);
+            color: var(--dt-white);
+            transition: background-color 0.2s;
+        }
+        .digital-btn:hover {
+            background-color: var(--dt-blue-hover);
+        }
+        .digital-input {
+            border: 2px solid var(--dt-black);
+            border-radius: 4px;
+            padding: 0.75rem;
+            font-size: 1rem;
+            width: 100%;
+            background-color: var(--dt-white);
+        }
+        .digital-input:focus {
+            outline: 3px solid #0056b3;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- ヘッダー -->
+    <header class="digital-header py-4 px-6 shadow-md">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-amber-500 text-black font-bold px-2 py-1 text-xs rounded">デジ庁ガイド準拠</span>
+                <h1 class="text-xl md:text-2xl font-bold tracking-wider">システム規模・ステップ数 解析ツール</h1>
+            </div>
+            <div class="text-xs text-slate-200 hidden sm:block">
+                Digital Agency Design System Style
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-4xl w-full mx-auto p-4 md:p-8 flex-grow">
+        
+        <!-- 説明カード -->
+        <div class="digital-card p-6 rounded-lg mb-6">
+            <h2 class="text-lg font-bold mb-2 border-l-4 border-blue-900 pl-3">概要</h2>
+            <p class="text-sm text-gray-700 leading-relaxed mb-4">
+                本ツールは、任意のシステム名を入力することで、Web、DB、帳票、バッチの4つのサブシステムに分類したステップ数（行数）をランダムかつリアルに自動試算・解析するツールです。デジタル庁のデザイン原則（アクセシビリティ、分かりやすさ、一貫性）に準拠したインターフェースを提供します。
+            </p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label for="systemName" class="block font-bold text-sm mb-1">
+                        システム名・プロジェクト名 <span class="text-red-600">*必須</span>
+                    </label>
+                    <input type="text" id="systemName" class="digital-input" placeholder="例：住民票発行総合基幹システム、次世代コンビニ証明書システム など" value="次世代行政ポータル・クラウド基幹システム">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="scaleFactor" class="block font-bold text-sm mb-1">規模感（プリセット）</label>
+                        <select id="scaleFactor" class="digital-input">
+                            <option value="small">小規模システム (約 1万〜5万行)</option>
+                            <option value="medium" selected>中規模システム (約 5万〜20万行)</option>
+                            <option value="large">大規模システム (約 20万〜100万行)</option>
+                            <option value="mega">超巨大レガシー刷新 (100万行超〜)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button id="analyzeBtn" class="digital-btn w-full py-3 px-6 rounded font-bold text-base shadow flex items-center justify-center space-x-2 cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                            </svg>
+                            <span>ステップ数を解析する</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 解析結果表示エリア (初期は非表示) -->
+        <div id="resultArea" class="space-y-6 hidden">
+            <!-- サマリーカード -->
+            <div class="digital-card p-6 rounded-lg bg-blue-50 border-blue-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 pb-4 border-b border-blue-200">
+                    <div>
+                        <span class="text-xs text-blue-800 font-bold uppercase tracking-wider">解析対象システム</span>
+                        <h3 id="resSystemTitle" class="text-2xl font-extrabold text-blue-950 mt-1">システム名</h3>
+                    </div>
+                    <div class="mt-2 md:mt-0 text-right">
+                        <span class="text-xs text-gray-600 block">総合計ステップ数 (LOC)</span>
+                        <span id="resTotalSteps" class="text-3xl font-black text-blue-900">0</span> <span class="text-sm font-bold text-gray-700">行</span>
+                    </div>
+                </div>
+                
+                <!-- サブ分類グリッド -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Web -->
+                    <div class="bg-white p-4 rounded border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-sm text-gray-800 flex items-center">
+                                <span class="w-3 h-3 bg-blue-600 rounded-full inline-block mr-2"></span>
+                                Web画面層
+                            </span>
+                            <span id="resWebRatio" class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded font-mono">0%</span>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900 mb-1"><span id="resWebSteps">0</span> <span class="text-xs font-normal text-gray-600">行</span></div>
+                        <p class="text-xs text-gray-500">UI / Controller / API</p>
+                    </div>
+
+                    <!-- DB -->
+                    <div class="bg-white p-4 rounded border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-sm text-gray-800 flex items-center">
+                                <span class="w-3 h-3 bg-emerald-600 rounded-full inline-block mr-2"></span>
+                                DB定義・DDL層
+                            </span>
+                            <span id="resDbRatio" class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded font-mono">0%</span>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900 mb-1"><span id="resDbSteps">0</span> <span class="text-xs font-normal text-gray-600">行</span></div>
+                        <p class="text-xs text-gray-500">Schema / SQL / Procedure</p>
+                    </div>
+
+                    <!-- 帳票 -->
+                    <div class="bg-white p-4 rounded border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-sm text-gray-800 flex items-center">
+                                <span class="w-3 h-3 bg-amber-600 rounded-full inline-block mr-2"></span>
+                                帳票・出力層
+                            </span>
+                            <span id="resFormRatio" class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded font-mono">0%</span>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900 mb-1"><span id="resFormSteps">0</span> <span class="text-xs font-normal text-gray-600">行</span></div>
+                        <p class="text-xs text-gray-500">PDF / Excel / Report Def</p>
+                    </div>
+
+                    <!-- バッチ -->
+                    <div class="bg-white p-4 rounded border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-bold text-sm text-gray-800 flex items-center">
+                                <span class="w-3 h-3 bg-purple-600 rounded-full inline-block mr-2"></span>
+                                バッチ処理層
+                            </span>
+                            <span id="resBatchRatio" class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded font-mono">0%</span>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-900 mb-1"><span id="resBatchSteps">0</span> <span class="text-xs font-normal text-gray-600">行</span></div>
+                        <p class="text-xs text-gray-500">Cron / Job / ETL / Daemon</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 共有・エクスポートカード -->
+            <div class="digital-card p-6 rounded-lg">
+                <h3 class="text-base font-bold mb-3 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-blue-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                    </svg>
+                    解析結果を共有する
+                </h3>
+                <p class="text-sm text-gray-600 mb-4">
+                    算出されたシステム規模データをX (旧Twitter)やLINEでシェアしたり、テキストとしてコピーできます。
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <button id="shareXBtn" class="bg-black hover:bg-gray-800 text-white font-bold py-2 px-4 rounded text-sm flex items-center space-x-2 cursor-pointer">
+                        <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                        <span>Xでポストする</span>
+                    </button>
+                    <button id="shareLineBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded text-sm flex items-center space-x-2 cursor-pointer">
+                        <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.627-.63h2.386c.349 0 .63.285.63.63 0 .349-.281.631-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .336-.236.63-.62.63-.385 0-.62-.294-.62-.63V8.108c0-.336.235-.63.62-.63.384 0 .62.294.62.63v4.771zm-5.741 0c0 .344-.282.63-.63.63-.345 0-.627-.286-.627-.63V8.108c0-.345.282-.63.627-.63.348 0 .63.285.63.63v4.771zm2.466.63c.349 0 .63-.285.63-.63V8.108c0-.345-.281-.63-.63-.63-.345 0-.627.285-.627.63v4.771c0 .345.282.63.627.63zM24 10.311C24 4.619 18.627 0 12 0S0 4.619 0 10.311c0 5.109 4.599 9.387 10.827 10.129.421.091.993.279 1.138.643.131.332.085.85.042 1.183l-.196 1.341c-.059.403-.271 1.579 1.378.873 1.648-.707 8.895-5.244 10.887-9.056C23.49 13.567 24 12.028 24 10.311z"/></svg>
+                        <span>LINEで送る</span>
+                    </button>
+                    <button id="copyTextBtn" class="bg-gray-700 hover:bg-gray-800 text-white font-bold py-2 px-4 rounded text-sm flex items-center space-x-2 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                        </svg>
+                        <span>結果をクリップボードにコピー</span>
+                    </button>
+                </div>
+                <div id="copyAlert" class="mt-2 text-xs text-emerald-600 font-bold hidden">コピーしました！</div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="bg-gray-900 text-gray-300 py-6 px-4 mt-12 text-center text-xs">
+        <div class="max-w-4xl mx-auto space-y-2">
+            <p>デジタル庁デザインシステム準拠 システムステップ数解析シミュレータ</p>
+            <p class="text-gray-500">&copy; 2026 Deno Games / デジタル行政DX支援ツール群</p>
+        </div>
+    </footer>
+
+    <!-- スクリプト -->
+    <script>
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const systemNameInput = document.getElementById('systemName');
+        const scaleFactorSelect = document.getElementById('scaleFactor');
+        const resultArea = document.getElementById('resultArea');
+
+        const resSystemTitle = document.getElementById('resSystemTitle');
+        const resTotalSteps = document.getElementById('resTotalSteps');
+        const resWebSteps = document.getElementById('resWebSteps');
+        const resWebRatio = document.getElementById('resWebRatio');
+        const resDbSteps = document.getElementById('resDbSteps');
+        const resDbRatio = document.getElementById('resDbRatio');
+        const resFormSteps = document.getElementById('resFormSteps');
+        const resFormRatio = document.getElementById('resFormRatio');
+        const resBatchSteps = document.getElementById('resBatchSteps');
+        const resBatchRatio = document.getElementById('resBatchRatio');
+
+        const shareXBtn = document.getElementById('shareXBtn');
+        const shareLineBtn = document.getElementById('shareLineBtn');
+        const copyTextBtn = document.getElementById('copyTextBtn');
+        const copyAlert = document.getElementById('copyAlert');
+
+        let currentResult = null;
+
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        analyzeBtn.addEventListener('click', () => {
+            const sysName = systemNameInput.value.trim() || '無題の行政システム';
+            const scale = scaleFactorSelect.value;
+
+            let baseMin = 50000;
+            let baseMax = 200000;
+
+            if (scale === 'small') {
+                baseMin = 10000;
+                baseMax = 50000;
+            } else if (scale === 'medium') {
+                baseMin = 50000;
+                baseMax = 250000;
+            } else if (scale === 'large') {
+                baseMin = 250000;
+                baseMax = 1000000;
+            } else if (scale === 'mega') {
+                baseMin = 1000000;
+                baseMax = 3500000;
+            }
+
+            // 各サブシステムの割合をランダムに決定 (合計100%)
+            // Web: 30-50%, DB: 15-30%, 帳票: 10-25%, バッチ: 10-30%
+            let webPct = getRandomInt(30, 45);
+            let dbPct = getRandomInt(15, 25);
+            let formPct = getRandomInt(10, 20);
+            let batchPct = 100 - (webPct + dbPct + formPct);
+            if (batchPct < 5) {
+                batchPct = 10;
+                formPct = 100 - (webPct + dbPct + batchPct);
+            }
+
+            const total = getRandomInt(baseMin, baseMax);
+
+            const webSteps = Math.round(total * (webPct / 100));
+            const dbSteps = Math.round(total * (dbPct / 100));
+            const formSteps = Math.round(total * (formPct / 100));
+            const batchSteps = total - (webSteps + dbSteps + formSteps); // 誤差調整
+
+            currentResult = {
+                name: sysName,
+                total: webSteps + dbSteps + formSteps + batchSteps,
+                web: webSteps,
+                webPct: Math.round((webSteps / (webSteps + dbSteps + formSteps + batchSteps)) * 100),
+                db: dbSteps,
+                dbPct: Math.round((dbSteps / (webSteps + dbSteps + formSteps + batchSteps)) * 100),
+                form: formSteps,
+                formPct: Math.round((formSteps / (webSteps + dbSteps + formSteps + batchSteps)) * 100),
+                batch: batchSteps,
+                batchPct: Math.round((batchSteps / (webSteps + dbSteps + formSteps + batchSteps)) * 100)
+            };
+
+            // DOM反映
+            resSystemTitle.textContent = currentResult.name;
+            resTotalSteps.textContent = formatNumber(currentResult.total);
+            
+            resWebSteps.textContent = formatNumber(currentResult.web);
+            resWebRatio.textContent = currentResult.webPct + '%';
+
+            resDbSteps.textContent = formatNumber(currentResult.db);
+            resDbRatio.textContent = currentResult.dbPct + '%';
+
+            resFormSteps.textContent = formatNumber(currentResult.form);
+            resFormRatio.textContent = currentResult.formPct + '%';
+
+            resBatchSteps.textContent = formatNumber(currentResult.batch);
+            resBatchRatio.textContent = currentResult.batchPct + '%';
+
+            resultArea.classList.remove('hidden');
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 共有テキスト生成
+        function getShareText() {
+            if (!currentResult) return '';
+            return `【システム規模解析結果】\n系統名: ${currentResult.name}\n総合計ステップ数: ${formatNumber(currentResult.total)} 行\n- Web画面層: ${formatNumber(currentResult.web)} 行 (${currentResult.webPct}%)\n- DB定義層: ${formatNumber(currentResult.db)} 行 (${currentResult.dbPct}%)\n- 帳票層: ${formatNumber(currentResult.form)} 行 (${currentResult.formPct}%)\n- バッチ層: ${formatNumber(currentResult.batch)} 行 (${currentResult.batchPct}%)\n#デジタル庁デザイン #システムステップ数解析`;
+        }
+
+        // X共有
+        shareXBtn.addEventListener('click', () => {
+            const text = encodeURIComponent(getShareText());
+            const url = `https://twitter.com/intent/tweet?text=${text}`;
+            window.open(url, '_blank');
+        });
+
+        // LINE共有
+        shareLineBtn.addEventListener('click', () => {
+            const text = encodeURIComponent(getShareText());
+            const url = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(window.location.href)}&text=${text}`;
+            window.open(url, '_blank');
+        });
+
+        // コピー
+        copyTextBtn.addEventListener('click', () => {
+            const text = getShareText();
+            navigator.clipboard.writeText(text).then(() => {
+                copyAlert.classList.remove('hidden');
+                setTimeout(() => {
+                    copyAlert.classList.add('hidden');
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
