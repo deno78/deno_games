@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>世界史×元号クイズ：それ、何時代の話？</title>
+  <meta name="description" content="世界史の有名な出来事や人物を「日本の元号（3択）」で当てる、1プレイ1〜2分の和モダン×ポップなクイズゲーム。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-washi: #faf8f3;
+      --bg-card: #fffdf9;
+      --bg-subtle: #f2ede2;
+      --ink: #1f2428;
+      --ink-muted: #5f6368;
+      --vermilion: #c84b31;
+      --vermilion-dark: #a63a24;
+      --vermilion-soft: #fdf1ee;
+      --indigo: #2d4263;
+      --indigo-dark: #1f2f47;
+      --indigo-soft: #eef2f7;
+      --jade: #2e6f5e;
+      --jade-soft: #edf6f3;
+      --amber: #b8731a;
+      --amber-soft: #fdf5e7;
+      --border: #dfd8ca;
+      --shadow-sm: 0 2px 6px rgba(45, 66, 99, 0.06);
+      --shadow-md: 0 10px 28px rgba(45, 66, 99, 0.10);
+      --font-serif: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", Georgia, serif;
+      --font-sans: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-washi);
+      background-image:
+        radial-gradient(rgba(45, 66, 99, 0.04) 1px, transparent 1px),
+        radial-gradient(rgba(200, 75, 49, 0.03) 1px, transparent 1px),
+        linear-gradient(180deg, #fbf9f4 0%, #f5f0e6 100%);
+      background-size: 26px 26px, 42px 42px, 100% 100%;
+      background-position: 0 0, 13px 13px, 0 0;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: max(16px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top utility bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+      min-height: 32px;
+    }
+
+    .brand-mini {
+      font-family: var(--font-serif);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--indigo);
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .brand-seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--vermilion);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      transform: rotate(-3deg);
+      box-shadow: 0 1px 3px rgba(200, 75, 49, 0.35);
+    }
+
+    .sound-toggle {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 253, 249, 0.85);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .sound-toggle:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .sound-toggle.is-on {
+      background: var(--indigo-soft);
+      border-color: rgba(45, 66, 99, 0.35);
+      color: var(--indigo);
+    }
+
+    /* Card container */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 24px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--vermilion) 0%, var(--vermilion) 32%, var(--indigo) 32%, var(--indigo) 100%);
+    }
+
+    .screen {
+      display: none;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .screen.is-active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes stampPop {
+      0% {
+        opacity: 0;
+        transform: scale(1.45) rotate(-8deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(0.95) rotate(-3deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-3deg);
+      }
+    }
+
+    /* ================= TITLE SCREEN ================= */
+    .title-card {
+      text-align: center;
+      padding: 34px 22px 28px;
+    }
+
+    .hanko-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1.5px solid var(--vermilion);
+      border-radius: 6px;
+      color: var(--vermilion);
+      font-family: var(--font-serif);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      margin-bottom: 16px;
+      background: var(--vermilion-soft);
+      transform: rotate(-1.5deg);
+    }
+
+    .main-title {
+      font-family: var(--font-serif);
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: var(--indigo);
+      line-height: 1.3;
+    }
+
+    .main-title .sub-line {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--vermilion);
+      letter-spacing: 0.14em;
+      margin-bottom: 4px;
+    }
+
+    .main-title .hero-line {
+      display: block;
+      font-size: 2rem;
+      letter-spacing: 0.04em;
+    }
+
+    .lead-text {
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      margin: 0 auto 24px;
+      max-width: 310px;
+      line-height: 1.65;
+    }
+
+    .lead-highlight {
+      color: var(--ink);
+      font-weight: 700;
+      border-bottom: 2px dashed rgba(200, 75, 49, 0.45);
+      padding-bottom: 1px;
+    }
+
+    /* Example preview strip */
+    .example-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 24px;
+      font-size: 0.84rem;
+      color: var(--indigo);
+    }
+
+    .example-chip {
+      font-family: var(--font-serif);
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 7px;
+      color: var(--vermilion);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .count-picker {
+      margin-bottom: 22px;
+    }
+
+    .count-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .count-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .count-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg-washi);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .count-btn small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .count-btn.is-selected {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(45, 66, 99, 0.25);
+    }
+
+    .count-btn.is-selected small {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .count-btn:active {
+      transform: translateY(2px);
+    }
+
+    /* Primary & secondary buttons */
+    .btn {
+      appearance: none;
+      border: none;
+      width: 100%;
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      font-family: var(--font-sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-primary {
+      background: var(--vermilion);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--vermilion-dark), 0 8px 18px rgba(200, 75, 49, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: #cf5237;
+    }
+
+    .btn-primary:active {
+      box-shadow: 0 1px 0 var(--vermilion-dark);
+    }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--indigo-dark), 0 8px 18px rgba(45, 66, 99, 0.22);
+    }
+
+    .btn-indigo:hover {
+      background: #354d72;
+    }
+
+    .btn-indigo:active {
+      box-shadow: 0 1px 0 var(--indigo-dark);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--indigo);
+      border: 1.5px solid var(--indigo);
+      box-shadow: 0 2px 0 rgba(45, 66, 99, 0.14);
+    }
+
+    .btn-outline:hover {
+      background: var(--indigo-soft);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      padding: 10px;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      color: var(--indigo);
+    }
+
+    .bank-note {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* ================= QUIZ SCREEN ================= */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .progress-pill {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--indigo);
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .progress-pill .current-num {
+      font-size: 1.35rem;
+      color: var(--vermilion);
+    }
+
+    .score-pill {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--vermilion), #e06d53);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .question-box {
+      background: linear-gradient(180deg, #f8f4ec 0%, #f3eee3 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      margin-bottom: 18px;
+      position: relative;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .question-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--vermilion);
+      margin-bottom: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .question-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--vermilion);
+    }
+
+    .question-text {
+      font-family: var(--font-sans);
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.5;
+      letter-spacing: 0.01em;
+    }
+
+    /* Era choices */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .era-btn {
+      appearance: none;
+      width: 100%;
+      min-height: 68px;
+      padding: 12px 18px;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 rgba(45, 66, 99, 0.10);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.2s ease;
+    }
+
+    .era-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: #f9fbfe;
+    }
+
+    .era-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 rgba(45, 66, 99, 0.10);
+    }
+
+    .era-btn .key-hint {
+      position: absolute;
+      left: 14px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .era-btn .era-name {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--indigo);
+      letter-spacing: 0.16em;
+      padding-left: 0.16em;
+      line-height: 1.1;
+    }
+
+    .era-btn .era-mark {
+      position: absolute;
+      right: 16px;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .era-btn:disabled {
+      cursor: default;
+    }
+
+    .era-btn.is-correct {
+      background: var(--jade-soft);
+      border-color: var(--jade);
+      box-shadow: 0 3px 0 rgba(46, 111, 94, 0.25);
+    }
+
+    .era-btn.is-correct .era-name,
+    .era-btn.is-correct .era-mark {
+      color: var(--jade);
+    }
+
+    .era-btn.is-correct .key-hint {
+      background: var(--jade);
+      color: #fff;
+    }
+
+    .era-btn.is-wrong {
+      background: var(--vermilion-soft);
+      border-color: var(--vermilion);
+      box-shadow: 0 3px 0 rgba(200, 75, 49, 0.22);
+    }
+
+    .era-btn.is-wrong .era-name,
+    .era-btn.is-wrong .era-mark {
+      color: var(--vermilion);
+    }
+
+    .era-btn.is-wrong .key-hint {
+      background: var(--vermilion);
+      color: #fff;
+    }
+
+    .era-btn.is-dimmed {
+      opacity: 0.45;
+      box-shadow: none;
+    }
+
+    /* Feedback drawer */
+    .feedback-panel {
+      display: none;
+      margin-top: 18px;
+      border-radius: var(--radius-md);
+      padding: 16px 16px 18px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+
+    .feedback-panel.is-visible {
+      display: block;
+    }
+
+    .feedback-panel.is-correct {
+      background: var(--jade-soft);
+      border-color: rgba(46, 111, 94, 0.4);
+    }
+
+    .feedback-panel.is-close {
+      background: var(--amber-soft);
+      border-color: rgba(184, 115, 26, 0.4);
+    }
+
+    .feedback-panel.is-wrong {
+      background: var(--vermilion-soft);
+      border-color: rgba(200, 75, 49, 0.38);
+    }
+
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .stamp-verdict {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 7px;
+      border: 2.5px solid currentColor;
+      line-height: 1.15;
+      flex-shrink: 0;
+      animation: stampPop 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    .feedback-panel.is-correct .stamp-verdict {
+      color: var(--jade);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .feedback-panel.is-close .stamp-verdict {
+      color: var(--amber);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .feedback-panel.is-wrong .stamp-verdict {
+      color: var(--vermilion);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .answer-reveal {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .answer-reveal .year-tag {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--indigo);
+      margin-left: 2px;
+    }
+
+    .japan-memo {
+      background: rgba(255, 253, 249, 0.86);
+      border-left: 4px solid var(--indigo);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .japan-memo-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--indigo);
+      margin-bottom: 2px;
+    }
+
+    /* ================= RESULT SCREEN ================= */
+    .result-hero {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 18px;
+    }
+
+    .result-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--vermilion);
+      margin-bottom: 6px;
+    }
+
+    .result-score {
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--indigo);
+      margin: 0 0 12px;
+    }
+
+    .result-score .big-hit {
+      font-size: 2.8rem;
+      color: var(--vermilion);
+      line-height: 1;
+      margin: 0 2px;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      background: var(--indigo);
+      color: #fff;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: 8px 18px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 14px rgba(45, 66, 99, 0.22);
+    }
+
+    .rank-comment {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin: 8px 0 0;
+    }
+
+    .review-title {
+      font-family: var(--font-serif);
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--indigo);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .review-item {
+      background: var(--bg-washi);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.86rem;
+    }
+
+    .review-item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .review-mark {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.4;
+      flex-shrink: 0;
+      width: 18px;
+      text-align: center;
+    }
+
+    .review-mark.ok {
+      color: var(--jade);
+    }
+
+    .review-mark.ng {
+      color: var(--vermilion);
+    }
+
+    .review-question {
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .review-meta {
+      padding-left: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 0.82rem;
+      align-items: baseline;
+    }
+
+    .review-correct-era {
+      font-family: var(--font-serif);
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .review-user-wrong {
+      color: var(--vermilion);
+      font-weight: 700;
+    }
+
+    .review-fact {
+      padding-left: 26px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--indigo);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(31, 47, 71, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      opacity: 0.8;
+    }
+
+    @media (max-width: 380px) {
+      .card {
+        padding: 20px 16px;
+      }
+      .main-title .hero-line {
+        font-size: 1.72rem;
+      }
+      .question-text {
+        font-size: 1.12rem;
+      }
+      .era-btn .era-name {
+        font-size: 1.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <a href="../README.md" class="brand-mini" title="ゲーム一覧に戻る">
+        <span class="brand-seal">元</span>
+        <span>それ、何時代の話？</span>
+      </a>
+      <button type="button" id="soundToggle" class="sound-toggle" aria-label="効果音の切り替え">
+        <span id="soundIcon">🔇</span>
+        <span id="soundLabel">音 OFF</span>
+      </button>
+    </div>
+
+    <main class="card">
+      <!-- ① タイトル画面 -->
+      <section id="titleScreen" class="screen title-card is-active" aria-label="タイトル画面">
+        <div class="hanko-badge">世界史 × 日本の元号</div>
+        <h1 class="main-title">
+          <span class="sub-line">世界史×元号クイズ</span>
+          <span class="hero-line">それ、何時代の話？</span>
+        </h1>
+        <p class="lead-text">
+          <span class="lead-highlight">コロンブスの新大陸到達</span>、<br>
+          日本ではどの元号？
+        </p>
+
+        <div class="example-strip" aria-hidden="true">
+          <span>マリー・アントワネット処刑</span>
+          <span>＝</span>
+          <span class="example-chip">寛政5年</span>
+        </div>
+
+        <div class="count-picker">
+          <span class="count-label">出題数を選ぶ</span>
+          <div class="count-options" role="radiogroup" aria-label="出題数">
+            <button type="button" class="count-btn" data-count="5">5問<small>サクッと</small></button>
+            <button type="button" class="count-btn is-selected" data-count="7">7問<small>おすすめ</small></button>
+            <button type="button" class="count-btn" data-count="10">10問<small>じっくり</small></button>
+          </div>
+        </div>
+
+        <button type="button" id="startBtn" class="btn btn-primary">スタート</button>
+        <div class="bank-note" id="bankNote">収録問題：全21問からランダム出題</div>
+      </section>
+
+      <!-- ② クイズ画面 -->
+      <section id="quizScreen" class="screen" aria-label="クイズ画面">
+        <div class="quiz-header">
+          <div class="progress-pill">
+            <span class="current-num" id="currentNum">1</span>
+            <span>/</span>
+            <span id="totalNum">7</span>
+          </div>
+          <div class="score-pill" id="scorePill">0問正解</div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="question-box">
+          <span class="question-tag">日本の元号でどれ？</span>
+          <h2 class="question-text" id="questionText">問題文が入ります</h2>
+        </div>
+
+        <div class="choices-list" id="choicesList" role="group" aria-label="元号の選択肢"></div>
+
+        <div class="feedback-panel" id="feedbackPanel" aria-live="polite">
+          <div class="feedback-head">
+            <div class="stamp-verdict" id="stampVerdict">正解！</div>
+            <div class="answer-reveal" id="answerReveal"></div>
+          </div>
+          <div class="japan-memo">
+            <span class="japan-memo-label">同じ頃、日本では…</span>
+            <span id="japanFactText"></span>
+          </div>
+          <button type="button" id="nextBtn" class="btn btn-indigo">次の問題へ</button>
+        </div>
+      </section>
+
+      <!-- ③ 結果画面 -->
+      <section id="resultScreen" class="screen" aria-label="結果画面">
+        <div class="result-hero">
+          <div class="result-eyebrow">結果発表</div>
+          <p class="result-score">
+            <span id="resultTotal">7</span>問中
+            <span class="big-hit" id="resultScore">5</span>問正解！
+          </p>
+          <div class="rank-badge" id="rankBadge">グローバル歴史通</div>
+          <p class="rank-comment" id="rankComment"></p>
+        </div>
+
+        <h2 class="review-title">振り返りメモ</h2>
+        <div class="review-list" id="reviewList"></div>
+
+        <div class="result-actions">
+          <button type="button" id="shareBtn" class="btn btn-primary">結果をコピーしてシェア</button>
+          <button type="button" id="retryBtn" class="btn btn-outline">もう一度遊ぶ</button>
+          <button type="button" id="toTitleBtn" class="btn btn-ghost">タイトルへ戻る（問題数を変更）</button>
+        </div>
+      </section>
+    </main>
+
+    <div class="footer-note">PCでは数字キー 1〜3 / Enter でも操作できます</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        question: "コロンブスがアメリカ大陸に到達したのは？",
+        year: 1492,
+        correctEra: "明応",
+        dummyEras: ["文永", "元禄"],
+        japanFact: "翌年の明応の政変で室町幕府が混乱。北条早雲が伊豆に討ち入る少し前。"
+      },
+      {
+        id: 2,
+        question: "シェイクスピアと徳川家康が同じ年に亡くなったのは？",
+        year: 1616,
+        correctEra: "元和",
+        dummyEras: ["天正", "享保"],
+        japanFact: "大坂夏の陣の翌年。この頃に「元和偃武（戦のない世の中）」を迎えた。"
+      },
+      {
+        id: 3,
+        question: "アメリカ独立宣言が出されたのは？",
+        year: 1776,
+        correctEra: "安永",
+        dummyEras: ["応仁", "天保"],
+        japanFact: "日本では田沼意次が権勢を振るい、平賀源内がエレキテルを復元した年。"
+      },
+      {
+        id: 4,
+        question: "モーツァルトが亡くなったのは？",
+        year: 1791,
+        correctEra: "寛政",
+        dummyEras: ["慶長", "慶応"],
+        japanFact: "日本では松平定信による「寛政の改革」の真っ最中。"
+      },
+      {
+        id: 5,
+        question: "マリー・アントワネットが処刑されたのは？",
+        year: 1793,
+        correctEra: "寛政",
+        dummyEras: ["延喜", "明治"],
+        japanFact: "江戸時代の真ん中。大黒屋光太夫がロシアから帰国し、11代将軍・家斉に拝謁した年。"
+      },
+      {
+        id: 6,
+        question: "ナポレオンがフランス皇帝に即位したのは？",
+        year: 1804,
+        correctEra: "文化",
+        dummyEras: ["文永", "大正"],
+        japanFact: "江戸の町人文化が花開く「化政文化（文化・文政）」の幕開けの年。"
+      },
+      {
+        id: 7,
+        question: "ベートーヴェンの『第九』が初演されたのは？",
+        year: 1824,
+        correctEra: "文政",
+        dummyEras: ["大化", "昭和"],
+        japanFact: "翌年には異国船打払令が出されるなど、少しずつ海防が騒がしくなっていた時期。"
+      },
+      {
+        id: 8,
+        question: "ダーウィンが『種の起源』を出版したのは？",
+        year: 1859,
+        correctEra: "安政",
+        dummyEras: ["天平", "平成"],
+        japanFact: "日本では井伊直弼による「安政の大獄」が行われ、吉田松陰らが処刑された年。"
+      },
+      {
+        id: 9,
+        question: "ライト兄弟が人類初の動力飛行に成功したのは？",
+        year: 1903,
+        correctEra: "明治",
+        dummyEras: ["慶応", "大正"],
+        japanFact: "明治36年。日本では日露戦争が開戦する前年にあたる。"
+      },
+      {
+        id: 10,
+        question: "タイタニック号が沈没したのは？",
+        year: 1912,
+        correctEra: "明治",
+        dummyEras: ["文政", "昭和"],
+        japanFact: "明治45年4月。この年の7月末に明治天皇が崩御し、大正へと改元される。"
+      },
+      {
+        id: 11,
+        question: "元が南宋を滅ぼし、中国全土を統一したのは？",
+        year: 1279,
+        correctEra: "弘安",
+        dummyEras: ["建武", "寛永"],
+        japanFact: "日本では「弘安の役（2度目の元寇）」が起きる2年前。海を挟んだ大ピンチが迫っていた頃。"
+      },
+      {
+        id: 12,
+        question: "明の鄭和が大艦隊で「大航海」に出発したのは？",
+        year: 1405,
+        correctEra: "応永",
+        dummyEras: ["承久", "慶長"],
+        japanFact: "室町時代・足利義満の時代。金閣が建てられ、明との勘合貿易が盛んだった時期。"
+      },
+      {
+        id: 13,
+        question: "スペインの無敵艦隊がイギリスに敗れた（アルマダの海戦）のは？",
+        year: 1588,
+        correctEra: "天正",
+        dummyEras: ["文永", "安政"],
+        japanFact: "日本では豊臣秀吉が「刀狩令」を出した年。天下統一の総仕上げが進んでいた頃。"
+      },
+      {
+        id: 14,
+        question: "ガリレオ・ガリレイが地動説で宗教裁判にかけられたのは？",
+        year: 1633,
+        correctEra: "寛永",
+        dummyEras: ["応仁", "文化"],
+        japanFact: "江戸幕府（3代将軍・家光）が第1次鎖国令を出したのと同じ年。"
+      },
+      {
+        id: 15,
+        question: "イギリスで「名誉革命」が起きたのは？",
+        year: 1688,
+        correctEra: "元禄",
+        dummyEras: ["延喜", "文久"],
+        japanFact: "松尾芭蕉や井原西鶴が活躍する「元禄文化」が始まった元禄元年。"
+      },
+      {
+        id: 16,
+        question: "アヘン戦争（清 vs イギリス）が始まったのは？",
+        year: 1840,
+        correctEra: "天保",
+        dummyEras: ["承久", "大正"],
+        japanFact: "大塩平八郎の乱（1837年）の3年後。水野忠邦の「天保の改革」が始まる前年。"
+      },
+      {
+        id: 17,
+        question: "リンカーンが奴隷解放宣言を出したのは？",
+        year: 1863,
+        correctEra: "文久",
+        dummyEras: ["天正", "昭和"],
+        japanFact: "幕末の真っ只中。日本では薩英戦争や「八月十八日の政変」が起きた年。"
+      },
+      {
+        id: 18,
+        question: "エッフェル塔がパリ万博に合わせて完成したのは？",
+        year: 1889,
+        correctEra: "明治",
+        dummyEras: ["慶応", "大正"],
+        japanFact: "明治22年。日本では大日本帝国憲法が発布されたのと同じ年。"
+      },
+      {
+        id: 19,
+        question: "第一次世界大戦が始まったのは？",
+        year: 1914,
+        correctEra: "大正",
+        dummyEras: ["明治", "昭和"],
+        japanFact: "大正3年。日本では桜島の大噴火が起き、同じ年に日英同盟に基づき参戦した。"
+      },
+      {
+        id: 20,
+        question: "アポロ11号が人類初の月面着陸に成功したのは？",
+        year: 1969,
+        correctEra: "昭和",
+        dummyEras: ["大正", "平成"],
+        japanFact: "昭和44年。東名高速道路が全通し、映画『男はつらいよ』第1作が公開された年。"
+      },
+      {
+        id: 21,
+        question: "ベルリンの壁が崩壊したのは？",
+        year: 1989,
+        correctEra: "平成",
+        dummyEras: ["昭和", "令和"],
+        japanFact: "平成元年11月。日本ではこの年の4月に消費税（3%）が導入されたばかりだった。"
+      }
+    ];
+
+    // Approximate midpoint year for each era to detect "惜しい！" near misses
+    const ERA_MID_YEAR = {
+      "大化": 647,
+      "天平": 739,
+      "延喜": 912,
+      "承久": 1220,
+      "文永": 1270,
+      "弘安": 1283,
+      "建武": 1335,
+      "応永": 1411,
+      "応仁": 1468,
+      "明応": 1496,
+      "天正": 1582,
+      "慶長": 1605,
+      "元和": 1619,
+      "寛永": 1634,
+      "元禄": 1696,
+      "享保": 1726,
+      "安永": 1776,
+      "寛政": 1795,
+      "文化": 1811,
+      "文政": 1824,
+      "天保": 1837,
+      "安政": 1857,
+      "文久": 1862,
+      "慶応": 1866,
+      "明治": 1890,
+      "大正": 1919,
+      "昭和": 1957,
+      "平成": 2004,
+      "令和": 2023
+    };
+
+    const state = {
+      selectedCount: 7,
+      quizQuestions: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      history: [],
+      soundEnabled: false,
+      audioCtx: null
+    };
+
+    // DOM elements
+    const titleScreen = document.getElementById("titleScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const countButtons = document.querySelectorAll(".count-btn");
+    const startBtn = document.getElementById("startBtn");
+    const bankNote = document.getElementById("bankNote");
+
+    const currentNum = document.getElementById("currentNum");
+    const totalNum = document.getElementById("totalNum");
+    const scorePill = document.getElementById("scorePill");
+    const progressFill = document.getElementById("progressFill");
+    const questionText = document.getElementById("questionText");
+    const choicesList = document.getElementById("choicesList");
+
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const stampVerdict = document.getElementById("stampVerdict");
+    const answerReveal = document.getElementById("answerReveal");
+    const japanFactText = document.getElementById("japanFactText");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const resultTotal = document.getElementById("resultTotal");
+    const resultScore = document.getElementById("resultScore");
+    const rankBadge = document.getElementById("rankBadge");
+    const rankComment = document.getElementById("rankComment");
+    const reviewList = document.getElementById("reviewList");
+    const shareBtn = document.getElementById("shareBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const toTitleBtn = document.getElementById("toTitleBtn");
+
+    const soundToggle = document.getElementById("soundToggle");
+    const soundIcon = document.getElementById("soundIcon");
+    const soundLabel = document.getElementById("soundLabel");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+
+    bankNote.textContent = `収録問題：全${QUESTIONS.length}問からランダム出題`;
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showScreen(target) {
+      [titleScreen, quizScreen, resultScreen].forEach((el) => {
+        el.classList.toggle("is-active", el === target);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("is-show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("is-show");
+      }, 2200);
+    }
+
+    function ensureAudio() {
+      if (!state.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) state.audioCtx = new AudioCtx();
+      }
+      if (state.audioCtx && state.audioCtx.state === "suspended") {
+        state.audioCtx.resume();
+      }
+    }
+
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      ensureAudio();
+      const ctx = state.audioCtx;
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const playNote = (freq, start, duration, wave = "triangle", gainPeak = 0.14) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.0001, now + start);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + duration + 0.02);
+      };
+
+      if (type === "correct") {
+        playNote(659.25, 0, 0.16, "triangle", 0.16);
+        playNote(880, 0.08, 0.28, "triangle", 0.18);
+      } else if (type === "close") {
+        playNote(440, 0, 0.14, "sine", 0.14);
+        playNote(392, 0.11, 0.22, "sine", 0.12);
+      } else if (type === "wrong") {
+        playNote(260, 0, 0.16, "sawtooth", 0.07);
+        playNote(196, 0.11, 0.26, "sawtooth", 0.07);
+      } else if (type === "click") {
+        playNote(520, 0, 0.06, "triangle", 0.08);
+      } else if (type === "finish") {
+        playNote(523.25, 0, 0.18, "triangle", 0.14);
+        playNote(659.25, 0.10, 0.18, "triangle", 0.14);
+        playNote(783.99, 0.20, 0.18, "triangle", 0.14);
+        playNote(1046.5, 0.30, 0.38, "triangle", 0.16);
+      }
+    }
+
+    function getRank(score, total) {
+      const ratio = score / total;
+      if (score === total) {
+        return {
+          title: "時空の旅人（年表が頭に入っている）",
+          comment: "世界史と日本史が頭の中で完全にリンクしています！"
+        };
+      }
+      if (ratio >= 5 / 7) {
+        return {
+          title: "グローバル歴史通",
+          comment: "横軸と縦軸の時代感覚がバツグン。友人にも出題したくなるレベル。"
+        };
+      }
+      if (ratio >= 3 / 7) {
+        return {
+          title: "そこそこタイムスリッパー",
+          comment: "いい線いってます！もう1回やれば「へぇ〜！」でつながるはず。"
+        };
+      }
+      return {
+        title: "時代感覚バグり中（でも面白い）",
+        comment: "マリー・アントワネットと松平定信が同時代って、冷静に考えるとシュールですよね。"
+      };
+    }
+
+    function startGame() {
+      playTone("click");
+      state.quizQuestions = shuffle(QUESTIONS).slice(0, state.selectedCount);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.answered = false;
+      state.history = [];
+      showScreen(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.quizQuestions[state.currentIndex];
+      const total = state.quizQuestions.length;
+      state.answered = false;
+
+      currentNum.textContent = String(state.currentIndex + 1);
+      totalNum.textContent = String(total);
+      scorePill.textContent = `${state.score}問正解`;
+      progressFill.style.width = `${(state.currentIndex / total) * 100}%`;
+      questionText.textContent = q.question;
+
+      feedbackPanel.className = "feedback-panel";
+      choicesList.innerHTML = "";
+
+      const options = shuffle([q.correctEra, ...q.dummyEras]);
+      options.forEach((era, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "era-btn";
+        btn.dataset.era = era;
+        btn.innerHTML = `
+          <span class="key-hint" aria-hidden="true">${idx + 1}</span>
+          <span class="era-name">${era}</span>
+          <span class="era-mark" aria-hidden="true"></span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(era, btn));
+        choicesList.appendChild(btn);
+      });
+
+      nextBtn.textContent = state.currentIndex + 1 === total ? "結果を見る" : "次の問題へ";
+    }
+
+    function isCloseMiss(chosenEra, year) {
+      const mid = ERA_MID_YEAR[chosenEra];
+      if (typeof mid !== "number") return false;
+      return Math.abs(mid - year) <= 55;
+    }
+
+    function handleAnswer(chosenEra) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.quizQuestions[state.currentIndex];
+      const isCorrect = chosenEra === q.correctEra;
+      const isClose = !isCorrect && isCloseMiss(chosenEra, q.year);
+
+      if (isCorrect) {
+        state.score += 1;
+        playTone("correct");
+      } else if (isClose) {
+        playTone("close");
+      } else {
+        playTone("wrong");
+      }
+
+      state.history.push({
+        question: q.question,
+        year: q.year,
+        correctEra: q.correctEra,
+        chosenEra,
+        isCorrect,
+        japanFact: q.japanFact
+      });
+
+      scorePill.textContent = `${state.score}問正解`;
+      progressFill.style.width = `${((state.currentIndex + 1) / state.quizQuestions.length) * 100}%`;
+
+      const buttons = choicesList.querySelectorAll(".era-btn");
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        const era = btn.dataset.era;
+        const mark = btn.querySelector(".era-mark");
+        if (era === q.correctEra) {
+          btn.classList.add("is-correct");
+          mark.textContent = "○";
+        } else if (era === chosenEra && !isCorrect) {
+          btn.classList.add("is-wrong");
+          mark.textContent = "×";
+        } else {
+          btn.classList.add("is-dimmed");
+        }
+      });
+
+      feedbackPanel.classList.remove("is-correct", "is-close", "is-wrong");
+      if (isCorrect) {
+        feedbackPanel.classList.add("is-correct");
+        stampVerdict.textContent = "正解！";
+      } else if (isClose) {
+        feedbackPanel.classList.add("is-close");
+        stampVerdict.textContent = "惜しい！";
+      } else {
+        feedbackPanel.classList.add("is-wrong");
+        stampVerdict.textContent = "ハズレ！";
+      }
+
+      answerReveal.innerHTML = `正解：${q.correctEra}<span class="year-tag">（${q.year}年）</span>`;
+      japanFactText.textContent = q.japanFact;
+      feedbackPanel.classList.add("is-visible");
+
+      setTimeout(() => {
+        feedbackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 60);
+    }
+
+    function goNext() {
+      playTone("click");
+      if (state.currentIndex + 1 < state.quizQuestions.length) {
+        state.currentIndex += 1;
+        renderQuestion();
+      } else {
+        renderResult();
+      }
+    }
+
+    function renderResult() {
+      const total = state.quizQuestions.length;
+      const rank = getRank(state.score, total);
+
+      resultTotal.textContent = String(total);
+      resultScore.textContent = String(state.score);
+      rankBadge.textContent = rank.title;
+      rankComment.textContent = rank.comment;
+
+      reviewList.innerHTML = "";
+      state.history.forEach((item) => {
+        const el = document.createElement("div");
+        el.className = "review-item";
+        const markClass = item.isCorrect ? "ok" : "ng";
+        const markSymbol = item.isCorrect ? "○" : "×";
+        const choiceSummary = item.isCorrect
+          ? `<span style="color: var(--jade); font-weight: 700;">あなた：${item.chosenEra}</span>`
+          : `<span class="review-user-wrong">あなた：${item.chosenEra} ×</span>`;
+
+        el.innerHTML = `
+          <div class="review-item-top">
+            <span class="review-mark ${markClass}">${markSymbol}</span>
+            <div class="review-question">${item.question}</div>
+          </div>
+          <div class="review-meta">
+            <span class="review-correct-era">正解：${item.correctEra}（${item.year}年）</span>
+            ${choiceSummary}
+          </div>
+          <div class="review-fact">${item.japanFact}</div>
+        `;
+        reviewList.appendChild(el);
+      });
+
+      showScreen(resultScreen);
+      playTone("finish");
+    }
+
+    async function copyShareText() {
+      const total = state.quizQuestions.length;
+      const rank = getRank(state.score, total);
+      const url = window.location.href.split("#")[0];
+      const text = `世界史×元号クイズで${total}問中${state.score}問正解！【${rank.title}】\n${url}`;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.focus();
+          area.select();
+          document.execCommand("copy");
+          document.body.removeChild(area);
+        }
+        playTone("click");
+        showToast("結果をコピーしました！");
+      } catch {
+        showToast("コピーに失敗しました");
+      }
+    }
+
+    // Event bindings
+    countButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playTone("click");
+        countButtons.forEach((b) => b.classList.remove("is-selected"));
+        btn.classList.add("is-selected");
+        state.selectedCount = Number(btn.dataset.count);
+      });
+    });
+
+    startBtn.addEventListener("click", startGame);
+    nextBtn.addEventListener("click", goNext);
+    shareBtn.addEventListener("click", copyShareText);
+    retryBtn.addEventListener("click", startGame);
+    toTitleBtn.addEventListener("click", () => {
+      playTone("click");
+      showScreen(titleScreen);
+    });
+
+    soundToggle.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundToggle.classList.toggle("is-on", state.soundEnabled);
+      soundIcon.textContent = state.soundEnabled ? "🔊" : "🔇";
+      soundLabel.textContent = state.soundEnabled ? "音 ON" : "音 OFF";
+      if (state.soundEnabled) playTone("click");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!quizScreen.classList.contains("is-active")) return;
+      if (!state.answered && ["1", "2", "3"].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const buttons = choicesList.querySelectorAll(".era-btn");
+        if (buttons[idx]) buttons[idx].click();
+      } else if (state.answered && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        goNext();
+      }
+    });
+  </script>
+</body>
+</html>
