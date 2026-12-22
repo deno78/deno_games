@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ジャッジ the ガキのケンカ</title>
+  <style>
+    :root {
+      --bg-sky-top: #ff7e47;
+      --bg-sky-mid: #ffb35c;
+      --bg-sky-bot: #ffe394;
+      --ink: #1f1a24;
+      --ink-soft: #4e4558;
+      --paper: #fffdf7;
+      --card-border: #1f1a24;
+      --red: #e63946;
+      --red-dark: #b51f2b;
+      --red-soft: #ffe5e7;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #e0edff;
+      --yellow: #ffbe0b;
+      --green: #16a34a;
+      --purple: #7c3aed;
+      --shadow: 4px 4px 0 #1f1a24;
+      --shadow-sm: 3px 3px 0 #1f1a24;
+      --shadow-lg: 6px 6px 0 #1f1a24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 45%, var(--bg-sky-bot) 78%, #d49b63 78%, #b37846 100%);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding: 12px 14px 20px;
+    }
+
+    /* 背景装飾（夕日・土管・電柱） */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-sun {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8cc 0%, #ffd166 55%, rgba(255, 126, 71, 0) 75%);
+      left: 50%;
+      top: 12%;
+      transform: translateX(-50%);
+      opacity: 0.85;
+    }
+    .bg-ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24vh;
+      background: linear-gradient(180deg, #c98c53 0%, #9c6233 100%);
+      border-top: 4px solid var(--ink);
+    }
+    .bg-silhouette {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24vh;
+      height: 90px;
+      opacity: 0.22;
+    }
+
+    .content-layer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    /* トップバー */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .icon-btn:hover {
+      background: #fff4d1;
+    }
+    .icon-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .icon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 画面切り替え */
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* タイトル画面 */
+    .title-card {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      padding: 20px 18px 22px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      margin: auto 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .title-badge {
+      display: inline-block;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      letter-spacing: 0.05em;
+      transform: rotate(-2deg);
+      margin-bottom: 10px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .title-logo {
+      font-size: clamp(1.8rem, 6vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: var(--ink);
+      text-shadow: 3px 3px 0 var(--yellow);
+    }
+    .title-logo .accent-red {
+      color: var(--red);
+      text-shadow: 3px 3px 0 #ffd166;
+    }
+
+    .title-sub {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .title-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 16px;
+      background: linear-gradient(180deg, #ffe9b8 0%, #ffd085 65%, #d6a26c 65%, #c58b52 100%);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 12px 10px 6px;
+      position: relative;
+    }
+
+    .title-vs {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--yellow);
+      -webkit-text-stroke: 2px var(--ink);
+      text-shadow: 3px 3px 0 var(--ink);
+      transform: rotate(-8deg);
+      flex-shrink: 0;
+    }
+
+    .title-kid {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 125px;
+    }
+    .title-kid svg {
+      width: 96px;
+      height: 96px;
+    }
+    .title-kid-quote {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 7px;
+      margin-bottom: 4px;
+      line-height: 1.25;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    .rule-box {
+      background: #fff8eb;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      font-weight: 700;
+    }
+    .rule-num {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 0.7rem;
+      margin-bottom: 4px;
+    }
+    .rule-box.danger {
+      background: #fff0f1;
+      border-color: var(--red);
+    }
+    .rule-box.danger .rule-num {
+      background: var(--red);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      background: #f5f2eb;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 6px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.82rem;
+      color: var(--ink);
+      transition: transform 0.08s ease;
+    }
+    .mode-btn small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+    .mode-btn.selected {
+      background: var(--yellow);
+      box-shadow: var(--shadow-sm);
+      transform: translateY(-2px);
+    }
+
+    .cta-btn {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-size: 1.2rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+    .cta-btn:hover {
+      background: #f04452;
+    }
+    .cta-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .cta-btn.secondary {
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.96rem;
+      padding: 11px 16px;
+    }
+    .cta-btn.blue {
+      background: var(--blue);
+    }
+    .cta-btn.blue:hover {
+      background: #3b82f6;
+    }
+
+    /* プレイ画面 HUD */
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 10px;
+    }
+
+    .round-info {
+      font-weight: 900;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .round-tag {
+      background: var(--ink);
+      color: var(--yellow);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 0.85rem;
+    }
+
+    .score-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .score-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: #eee9de;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .score-dot.win {
+      background: #4ade80;
+      color: var(--ink);
+    }
+    .score-dot.lose {
+      background: #fb7185;
+      color: #fff;
+    }
+    .score-dot.current {
+      background: var(--yellow);
+      transform: scale(1.1);
+    }
+
+    /* タイマーバー */
+    .timer-wrap {
+      background: var(--paper);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .timer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-weight: 900;
+      font-size: 0.88rem;
+    }
+    .phase-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timer-num {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      color: var(--ink);
+    }
+    .timer-num.urgent {
+      color: var(--red);
+      animation: pulse 0.35s infinite alternate;
+    }
+    .timer-track {
+      width: 100%;
+      height: 14px;
+      background: #e5dfd3;
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e 0%, #eab308 60%, #ef4444 100%);
+      transform-origin: left center;
+      transition: width 0.05s linear;
+    }
+    .timer-fill.waiting {
+      background: repeating-linear-gradient(45deg, #cbd5e1, #cbd5e1 10px, #e2e8f0 10px, #e2e8f0 20px);
+    }
+
+    /* バトルアリーナ */
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      align-items: stretch;
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .fighter-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(255, 253, 247, 0.92);
+      border: 3.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 12px 10px 10px;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .fighter-col.side-a {
+      border-top: 8px solid var(--red);
+    }
+    .fighter-col.side-b {
+      border-top: 8px solid var(--blue);
+    }
+    .fighter-col.speaking {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 0 0 4px var(--yellow), var(--shadow-lg);
+      z-index: 2;
+    }
+    .fighter-col.dimmed {
+      opacity: 0.65;
+    }
+    .fighter-col.winner-glow {
+      background: #f0fdf4;
+      box-shadow: 0 0 0 4px #22c55e, var(--shadow-lg);
+    }
+    .fighter-col.liar-shake {
+      background: #fff1f2;
+      animation: shake 0.4s ease;
+    }
+
+    .fighter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .fighter-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 900;
+      font-size: 0.92rem;
+    }
+    .fighter-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--ink);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+    .side-a .fighter-badge { background: var(--red); }
+    .side-b .fighter-badge { background: var(--blue); }
+
+    .speaking-pill {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--yellow);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.18s ease;
+    }
+    .fighter-col.speaking .speaking-pill {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 吹き出し */
+    .speech-bubble {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 11px 10px;
+      min-height: 152px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 12px;
+      box-shadow: 3px 3px 0 rgba(31, 26, 36, 0.15);
+      opacity: 0;
+      transform: scale(0.86) translateY(8px);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .speech-bubble.shown {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 13px 10px 0 10px;
+      border-style: solid;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 7px 0 7px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+      z-index: 1;
+    }
+
+    .bubble-intro {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .claim-region {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      background: #fef3c7;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-weight: 900;
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .claim-amount {
+      font-size: clamp(1.3rem, 4.4vw, 1.85rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+    .side-a .claim-amount .num { color: var(--red-dark); }
+    .side-b .claim-amount .num { color: var(--blue-dark); }
+
+    .claim-unit {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: clamp(0.84rem, 2.7vw, 1.02rem);
+      font-weight: 900;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+
+    .bubble-tail {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-top: 7px;
+      text-align: right;
+    }
+
+    .bubble-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #a89f91;
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    /* 少年イラストエリア */
+    .kid-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      padding-top: 2px;
+    }
+    .kid-svg-wrap {
+      width: 112px;
+      height: 112px;
+      transition: transform 0.2s ease;
+    }
+    .fighter-col.speaking .kid-svg-wrap {
+      animation: bounceTalk 0.28s infinite alternate;
+    }
+
+    /* スタンプ（ウソつき！ / WIN!） */
+    .stamp {
+      position: absolute;
+      top: 10px;
+      right: 8px;
+      padding: 4px 10px;
+      border: 3.5px solid currentColor;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      transform: rotate(-12deg) scale(2);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 4;
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stamp.visible {
+      opacity: 1;
+      transform: rotate(-12deg) scale(1);
+    }
+    .stamp.liar { color: var(--red); }
+    .stamp.win { color: var(--green); }
+
+    /* ジャッジボタンエリア */
+    .judge-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .judge-btn {
+      position: relative;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      padding: 14px 10px;
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+    .judge-btn.btn-a {
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+    }
+    .judge-btn.btn-b {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    }
+    .judge-btn:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.45);
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0 var(--ink);
+      transform: translate(2px, 2px);
+    }
+    .judge-btn:not(:disabled):hover {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 4px 6px 0 var(--ink);
+    }
+    .judge-btn:not(:disabled):active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    .judge-btn.ready-pulse:not(:disabled) {
+      animation: readyPop 0.9s infinite alternate;
+    }
+
+    .judge-btn-main {
+      font-size: clamp(1rem, 3.6vw, 1.24rem);
+      letter-spacing: 0.02em;
+    }
+    .judge-btn-sub {
+      font-size: 0.72rem;
+      opacity: 0.92;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 中央カットインバナー */
+    .cutin-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .cutin-overlay.show {
+      opacity: 1;
+    }
+    .cutin-banner {
+      background: var(--yellow);
+      border-top: 5px solid var(--ink);
+      border-bottom: 5px solid var(--ink);
+      width: 100%;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      transform: scale(0.85) skewX(-6deg);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cutin-overlay.show .cutin-banner {
+      transform: scale(1) skewX(-6deg);
+    }
+    .cutin-title {
+      font-size: clamp(1.7rem, 7vw, 2.8rem);
+      font-weight: 900;
+      color: var(--ink);
+      text-shadow: 3px 3px 0 #fff;
+    }
+    .cutin-sub {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--red-dark);
+      margin-top: 2px;
+    }
+
+    /* ラウンド解説カード（ジャッジ後） */
+    .reveal-card {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px 14px 16px;
+      box-shadow: var(--shadow-lg);
+      margin-top: 10px;
+      display: none;
+      animation: slideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-card.show {
+      display: block;
+    }
+
+    .reveal-verdict {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 3px solid var(--ink);
+      margin-bottom: 10px;
+      font-weight: 900;
+    }
+    .reveal-verdict.correct {
+      background: #dcfce7;
+      color: #14532d;
+    }
+    .reveal-verdict.wrong {
+      background: #fee2e2;
+      color: #7f1d1d;
+    }
+    .verdict-title {
+      font-size: 1.15rem;
+    }
+    .verdict-time {
+      font-size: 0.8rem;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .reveal-reason {
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1.5;
+      background: #fffbeb;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 10px;
+    }
+    .reveal-reason .highlight-red { color: var(--red-dark); }
+    .reveal-reason .highlight-blue { color: var(--blue-dark); }
+    .reveal-reason .highlight-green { color: #15803d; }
+
+    .compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .compare-row {
+      background: #f8f6f0;
+      border: 2px solid var(--ink);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+    .compare-row.liar {
+      background: #fff1f2;
+      border-color: var(--red);
+    }
+    .compare-row.winner {
+      background: #f0fdf4;
+      border-color: var(--green);
+    }
+    .compare-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .compare-converted {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+    .compare-bar-track {
+      height: 10px;
+      background: #e2ddd2;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .compare-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .compare-bar-fill.a { background: var(--red); }
+    .compare-bar-fill.b { background: var(--blue); }
+    .compare-bar-fill.liar {
+      background: repeating-linear-gradient(45deg, #ef4444, #ef4444 8px, #fca5a5 8px, #fca5a5 16px);
+    }
+    .region-cap-note {
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--ink-soft);
+    }
+    .region-cap-note.over {
+      color: var(--red-dark);
+    }
+
+    /* リザルト画面 */
+    .result-card {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      padding: 20px 16px;
+      box-shadow: var(--shadow-lg);
+      margin: auto 0;
+    }
+    .result-top {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .result-kicker {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--yellow);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .result-score {
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .result-rank {
+      display: inline-block;
+      background: var(--yellow);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 8px;
+    }
+    .result-stats {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 14px 0 16px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .history-item {
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 11px;
+      background: #fffcf5;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .history-tag-ok { color: var(--green); }
+    .history-tag-ng { color: var(--red); }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .result-actions .full {
+      grid-column: 1 / -1;
+    }
+
+    /* カンペモーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 26, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: var(--paper);
+      border: 4px solid var(--ink);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 84dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--yellow);
+      border-bottom: 3px solid var(--ink);
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .modal-close {
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .cheat-section-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      background: var(--ink);
+      color: #fff;
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 7px;
+      margin: 8px 0 8px;
+    }
+    .cheat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+    }
+    .cheat-table th, .cheat-table td {
+      border: 2px solid var(--ink);
+      padding: 5px 8px;
+      text-align: left;
+    }
+    .cheat-table th {
+      background: #f3ede0;
+      font-weight: 900;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes bounceTalk {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-6px) scale(1.03); }
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.16); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes readyPop {
+      from { box-shadow: 4px 4px 0 var(--ink); }
+      to { box-shadow: 0 0 0 4px var(--yellow), 4px 4px 0 var(--ink); }
+    }
+
+    @media (max-width: 560px) {
+      .app { padding: 8px 10px 16px; }
+      .rules-grid { grid-template-columns: 1fr; gap: 6px; }
+      .mode-selector { grid-template-columns: 1fr; gap: 6px; }
+      .arena { gap: 7px; }
+      .fighter-col { padding: 9px 7px 8px; border-radius: 16px; }
+      .speech-bubble { min-height: 142px; padding: 9px 7px; }
+      .kid-svg-wrap { width: 88px; height: 88px; }
+      .claim-region { font-size: 0.78rem; padding: 2px 6px; }
+      .judge-btn { padding: 12px 6px; }
+      .result-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 夕焼けの空き地背景 -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-sun"></div>
+    <svg class="bg-silhouette" viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <!-- 遠くの町並みと電柱・土管シルエット -->
+      <path d="M0,120 L0,85 L40,85 L40,60 L90,60 L90,82 L140,82 L140,55 L195,55 L195,90 L260,90 L260,72 L320,72 L320,95 L420,95 L420,65 L490,65 L490,88 L560,88 L560,50 L620,50 L620,85 L710,85 L710,68 L780,68 L780,92 L880,92 L880,58 L950,58 L950,82 L1040,82 L1040,62 L1120,62 L1120,86 L1200,86 L1200,120 Z" fill="#3a2330"/>
+      <!-- 電柱 -->
+      <rect x="210" y="10" width="7" height="110" fill="#3a2330"/>
+      <rect x="192" y="22" width="42" height="5" fill="#3a2330"/>
+      <rect x="196" y="34" width="34" height="4" fill="#3a2330"/>
+      <rect x="980" y="12" width="7" height="108" fill="#3a2330"/>
+      <rect x="962" y="24" width="42" height="5" fill="#3a2330"/>
+      <path d="M213,25 Q600,62 983,27" stroke="#3a2330" stroke-width="2" fill="none"/>
+      <path d="M213,36 Q600,72 983,38" stroke="#3a2330" stroke-width="1.5" fill="none"/>
+    </svg>
+    <div class="bg-ground"></div>
+  </div>
+
+  <div class="app">
+    <div class="content-layer">
+      <!-- 上部バー -->
+      <header class="topbar">
+        <div class="brand-pill">⚖️ ジャッジ the ガキのケンカ</div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnCheat" type="button">📖 単位カンペ</button>
+          <button class="icon-btn" id="btnSound" type="button" aria-pressed="true">🔊 音ON</button>
+        </div>
+      </header>
+
+      <!-- タイトル画面 -->
+      <section class="screen active" id="screenTitle">
+        <div class="title-card">
+          <div class="title-badge">放課後の空き地・土地自慢バトル</div>
+          <h1 class="title-logo">ジャッジ <span class="accent-red">the</span><br>ガキのケンカ</h1>
+          <p class="title-sub">
+            2人の少年が「親の持っている土地の広さ」を世界の単位で自慢するぞ！<br>
+            どっちがスゴいか、<strong>5秒以内</strong>にジャッジしろ！
+          </p>
+
+          <div class="title-stage">
+            <div class="title-kid">
+              <div class="title-kid-quote">日本に500万反だぜ！</div>
+              <div id="titleKidA"></div>
+            </div>
+            <div class="title-vs">VS</div>
+            <div class="title-kid">
+              <div class="title-kid-quote">アフリカに2億エーカー！</div>
+              <div id="titleKidB"></div>
+            </div>
+          </div>
+
+          <div class="rules-grid">
+            <div class="rule-box">
+              <div class="rule-num">STEP 1</div>
+              <div>少年A → 少年B の順に、場所と面積を自慢するぞ！</div>
+            </div>
+            <div class="rule-box">
+              <div class="rule-num">STEP 2</div>
+              <div>エーカー・反・平方ミリ…いろんな単位を頭の中で換算！</div>
+            </div>
+            <div class="rule-box danger">
+              <div class="rule-num">超重要！</div>
+              <div>その地域の<strong>総面積より広い</strong>ホラ吹きは<strong>ウソつきで即負け！</strong></div>
+            </div>
+          </div>
+
+          <div class="mode-selector" role="radiogroup" aria-label="モード選択">
+            <button type="button" class="mode-btn selected" data-mode="normal">
+              🔥 3回勝負（ふつう）
+              <small>基本の3本勝負・5秒判定</small>
+            </button>
+            <button type="button" class="mode-btn" data-mode="hard">
+              😈 3回勝負（おに）
+              <small>単位トラップ＆ギリギリ勝負</small>
+            </button>
+            <button type="button" class="mode-btn" data-mode="endless">
+              ♾️ エンドレス審判
+              <small>間違えるまで連続ジャッジ</small>
+            </button>
+          </div>
+
+          <button type="button" class="cta-btn" id="btnStart">ケンカをジャッジする！</button>
+        </div>
+      </section>
+
+      <!-- プレイ画面 -->
+      <section class="screen" id="screenPlay">
+        <div class="hud-bar">
+          <div class="round-info">
+            <span class="round-tag" id="roundTag">第1回戦</span>
+            <span id="modeLabel">全3回勝負</span>
+          </div>
+          <div class="score-dots" id="scoreDots"></div>
+        </div>
+
+        <div class="timer-wrap">
+          <div class="timer-header">
+            <span class="phase-label" id="phaseLabel">👂 少年たちの自慢を聞け！</span>
+            <span class="timer-num" id="timerNum">5.0秒</span>
+          </div>
+          <div class="timer-track">
+            <div class="timer-fill waiting" id="timerFill"></div>
+          </div>
+        </div>
+
+        <div class="arena">
+          <!-- 少年A -->
+          <div class="fighter-col side-a" id="colA">
+            <div class="stamp" id="stampA"></div>
+            <div class="fighter-header">
+              <div class="fighter-name">
+                <span class="fighter-badge">A</span>
+                <span id="nameA">タケシ</span>
+              </div>
+              <span class="speaking-pill">自慢中!</span>
+            </div>
+
+            <div class="speech-bubble" id="bubbleA">
+              <div class="bubble-intro" id="introA"></div>
+              <div class="claim-region" id="regionA"></div>
+              <div class="claim-amount" id="amountA"></div>
+              <div class="bubble-tail" id="tailA"></div>
+            </div>
+
+            <div class="kid-stage">
+              <div class="kid-svg-wrap" id="svgA"></div>
+            </div>
+          </div>
+
+          <!-- 少年B -->
+          <div class="fighter-col side-b" id="colB">
+            <div class="stamp" id="stampB"></div>
+            <div class="fighter-header">
+              <div class="fighter-name">
+                <span class="fighter-badge">B</span>
+                <span id="nameB">コウジ</span>
+              </div>
+              <span class="speaking-pill">対抗中!</span>
+            </div>
+
+            <div class="speech-bubble" id="bubbleB">
+              <div class="bubble-intro" id="introB"></div>
+              <div class="claim-region" id="regionB"></div>
+              <div class="claim-amount" id="amountB"></div>
+              <div class="bubble-tail" id="tailB"></div>
+            </div>
+
+            <div class="kid-stage">
+              <div class="kid-svg-wrap" id="svgB"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ジャッジボタン -->
+        <div class="judge-panel" id="judgePanel">
+          <button type="button" class="judge-btn btn-a" id="btnJudgeA" disabled>
+            <span class="judge-btn-main">👈 タケシ(A) の勝ち！</span>
+            <span class="judge-btn-sub">キー: A / ←</span>
+          </button>
+          <button type="button" class="judge-btn btn-b" id="btnJudgeB" disabled>
+            <span class="judge-btn-main">コウジ(B) の勝ち！ 👉</span>
+            <span class="judge-btn-sub">キー: D / →</span>
+          </button>
+        </div>
+
+        <!-- ラウンド結果・解説カード -->
+        <div class="reveal-card" id="revealCard">
+          <div class="reveal-verdict" id="revealVerdict">
+            <span class="verdict-title" id="verdictTitle"></span>
+            <span class="verdict-time" id="verdictTime"></span>
+          </div>
+          <div class="reveal-reason" id="revealReason"></div>
+          <div class="compare-list" id="compareList"></div>
+          <button type="button" class="cta-btn blue" id="btnNextRound">次の勝負へ！（Enter）</button>
+        </div>
+      </section>
+
+      <!-- リザルト画面 -->
+      <section class="screen" id="screenResult">
+        <div class="result-card">
+          <div class="result-top">
+            <div class="result-kicker" id="resultKicker">3回勝負 決着！</div>
+            <div class="result-score" id="resultScore">3戦中 3勝！</div>
+            <div class="result-rank" id="resultRank">伝説の空き地レフェリー</div>
+            <div class="result-stats" id="resultStats"></div>
+          </div>
+
+          <div class="history-list" id="historyList"></div>
+
+          <div class="result-actions">
+            <button type="button" class="cta-btn full" id="btnReplay">もう一回ジャッジする！</button>
+            <button type="button" class="cta-btn secondary" id="btnShare">📋 結果をコピー</button>
+            <button type="button" class="cta-btn secondary" id="btnBackTitle">🏠 タイトルへ</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- カットイン演出 -->
+  <div class="cutin-overlay" id="cutinOverlay" aria-hidden="true">
+    <div class="cutin-banner">
+      <div class="cutin-title" id="cutinTitle">第1回戦！</div>
+      <div class="cutin-sub" id="cutinSub">ガキどもの自慢を聞き分けろ！</div>
+    </div>
+  </div>
+
+  <!-- 単位＆面積カンペモーダル -->
+  <div class="modal-backdrop" id="cheatModal" role="dialog" aria-modal="true" aria-labelledby="cheatModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="cheatModalTitle">📖 審判用：世界の単位＆地域面積カンペ</span>
+        <button type="button" class="modal-close" id="btnCloseCheat" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="cheat-section-title">📐 登場する面積の単位（おおまかな目安）</div>
+        <table class="cheat-table">
+          <thead>
+            <tr><th>単位</th><th>広さの目安（m²換算）</th><th>覚え方</th></tr>
+          </thead>
+          <tbody id="cheatUnitsBody"></tbody>
+        </table>
+
+        <div class="cheat-section-title">🌍 登場する地域の総面積（これを超えたらウソ！）</div>
+        <table class="cheat-table">
+          <thead>
+            <tr><th>地域</th><th>総面積（約）</th><th>m²換算</th></tr>
+          </thead>
+          <tbody id="cheatRegionsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // 1. データ定義（地域・単位・セリフ）
+      // ==========================================
+      const REGIONS = [
+        // ユーザー指定の主要6地域
+        { id: 'na', name: '北アメリカ', emoji: '🌎', areaKm2: 24709000, areaM2: 2.4709e13, approx: '約2,470万 km²', featured: true },
+        { id: 'sa', name: '南アメリカ', emoji: '🌎', areaKm2: 17840000, areaM2: 1.784e13, approx: '約1,784万 km²', featured: true },
+        { id: 'af', name: 'アフリカ', emoji: '🌍', areaKm2: 30370000, areaM2: 3.037e13, approx: '約3,037万 km²', featured: true },
+        { id: 'au', name: 'オーストラリア', emoji: '🦘', areaKm2: 7692000, areaM2: 7.692e12, approx: '約769万 km²', featured: true },
+        { id: 'nz', name: 'ニュージーランド', emoji: '🥝', areaKm2: 268000, areaM2: 2.68e11, approx: '約26.8万 km²', featured: true },
+        { id: 'jp', name: '日本', emoji: '🗾', areaKm2: 378000, areaM2: 3.78e11, approx: '約37.8万 km²', featured: true },
+        // アクセント地域
+        { id: 'hk', name: '北海道', emoji: '🐻', areaKm2: 83400, areaM2: 8.34e10, approx: '約8.3万 km²', featured: false },
+        { id: 'tk', name: '東京都', emoji: '🗼', areaKm2: 2194, areaM2: 2.194e9, approx: '約2,194 km²', featured: false },
+        { id: 'uk', name: 'イギリス', emoji: '🇬🇧', areaKm2: 243000, areaM2: 2.43e11, approx: '約24.3万 km²', featured: false },
+        { id: 'fr', name: 'フランス', emoji: '🇫🇷', areaKm2: 552000, areaM2: 5.52e11, approx: '約55.2万 km²', featured: false },
+        { id: 'sg', name: 'シンガポール', emoji: '🦁', areaKm2: 734, areaM2: 7.34e8, approx: '約734 km²', featured: false },
+        { id: 'va', name: 'バチカン市国', emoji: '⛪', areaKm2: 0.44, areaM2: 4.4e5, approx: '約0.44 km²（44ha）', featured: false }
+      ];
+
+      const UNITS = [
+        { id: 'mm2', label: '平方ミリ', full: '平方ミリメートル (mm²)', toM2: 1e-6, approx: '0.000001 m²', tip: '1m² = 100万平方ミリ！数字が超デカく見える罠', trap: true },
+        { id: 'cm2', label: '平方センチ', full: '平方センチメートル (cm²)', toM2: 1e-4, approx: '0.0001 m²', tip: '1m² = 1万平方センチ', trap: true },
+        { id: 'm2', label: '平方メートル', full: '平方メートル (m²)', toM2: 1, approx: '1 m²', tip: '基準となる 1m × 1m', trap: false },
+        { id: 'tatami', label: '畳', full: '畳（じょう）', toM2: 1.62, approx: '約1.62 m²', tip: '1畳 ≒ 1.6 m²（不動産基準）', trap: true },
+        { id: 'tsubo', label: '坪', full: '坪（つぼ）', toM2: 3.30579, approx: '約3.3 m²', tip: '1坪 ≒ 畳2枚分（3.3 m²）', trap: false },
+        { id: 'are', label: 'アール', full: 'アール (a)', toM2: 100, approx: '100 m²', tip: '10m × 10m（学校の教室1.5個分）', trap: false },
+        { id: 'tan', label: '反', full: '反（たん）', toM2: 991.736, approx: '約1,000 m²', tip: '日本の農地単位。約10アール ≒ 0.1ヘクタール', trap: false },
+        { id: 'acre', label: 'エーカー', full: 'エーカー (acre)', toM2: 4046.856, approx: '約4,047 m²', tip: '英米の単位。約0.4ヘクタール（約4反）', trap: false },
+        { id: 'ha', label: 'ヘクタール', full: 'ヘクタール (ha)', toM2: 10000, approx: '1万 m²', tip: '100m × 100m。100ha = 1 km²', trap: false },
+        { id: 'dome', label: '東京ドーム分', full: '東京ドーム個分', toM2: 46755, approx: '約4.7万 m²', tip: '約4.7ヘクタール（約21個で 1 km²）', trap: false },
+        { id: 'km2', label: '平方キロ', full: '平方キロメートル (km²)', toM2: 1e6, approx: '100万 m²', tip: '1km × 1km（= 100ヘクタール）', trap: false },
+        { id: 'sqmi', label: '平方マイル', full: '平方マイル (sq mi)', toM2: 2589988, approx: '約2.59 km²', tip: '1平方キロの約2.6倍！超デカい', trap: false }
+      ];
+
+      const INTROS_A = [
+        'オレんちの親なんかさ〜、',
+        '聞いて驚けよ！ウチの父ちゃん、',
+        'へっ！ウチなんかマジでヤバくて、',
+        'お前んち狭いんだろ？ウチはな、',
+        'こないだ聞いたんだけどさ、ウチは'
+      ];
+      const TAILS_A = [
+        'の土地、持ってるんだぜ！',
+        'も持ってるもんね〜！',
+        'の大地主なんだからな！',
+        'の土地持ちだぜ、スゲェだろ！'
+      ];
+      const INTROS_B = [
+        'フン、ちっちぇーな！ウチはな、',
+        '甘いな！オレんちの親は、',
+        '負けてねーし！ウチだって、',
+        'へへん！そんなの目じゃないぜ、ウチは',
+        'ハハッ！ウチの親なんてさ、'
+      ];
+      const TAILS_B = [
+        'の土地を持ってるんだぞ！',
+        'だぜ！オレの圧勝だな！',
+        'も持ってるもんね〜だ！',
+        'の超セレブなんだぜ！'
+      ];
+
+      const NICE_MANTISSAS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8];
+
+      // ==========================================
+      // 2. Web Audio API 効果音エンジン
+      // ==========================================
+      class SoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+        tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+        playCutin() {
+          this.tone(330, 0.09, 'sawtooth', 0.09, 0);
+          this.tone(440, 0.09, 'sawtooth', 0.09, 0.07);
+          this.tone(660, 0.18, 'triangle', 0.11, 0.14);
+        }
+        playTalk(isB) {
+          const base = isB ? 390 : 300;
+          for (let i = 0; i < 4; i++) {
+            this.tone(base + (i % 2) * 70 + i * 18, 0.06, 'square', 0.055, i * 0.065);
+          }
+        }
+        playJudgeStart() {
+          this.tone(523, 0.08, 'triangle', 0.1, 0);
+          this.tone(784, 0.16, 'triangle', 0.12, 0.08);
+        }
+        playTick(urgent) {
+          this.tone(urgent ? 980 : 640, 0.055, 'square', urgent ? 0.08 : 0.045, 0);
+        }
+        playCorrect() {
+          this.tone(587, 0.1, 'triangle', 0.12, 0);
+          this.tone(880, 0.24, 'triangle', 0.14, 0.09);
+        }
+        playWrong() {
+          this.tone(220, 0.18, 'sawtooth', 0.1, 0, 150);
+          this.tone(165, 0.28, 'sawtooth', 0.11, 0.16, 110);
+        }
+        playLiarExpose() {
+          this.tone(740, 0.08, 'sawtooth', 0.1, 0, 320);
+          this.tone(180, 0.32, 'sawtooth', 0.12, 0.08, 75);
+        }
+        playFanfare(good) {
+          if (good) {
+            [523, 659, 784, 1046].forEach((f, idx) => {
+              this.tone(f, idx === 3 ? 0.35 : 0.11, 'triangle', 0.12, idx * 0.1);
+            });
+          } else {
+            [392, 370, 349, 294].forEach((f, idx) => {
+              this.tone(f, 0.18, 'sawtooth', 0.08, idx * 0.14);
+            });
+          }
+        }
+      }
+      const sound = new SoundEngine();
+
+      // ==========================================
+      // 3. 少年SVGイラスト生成（表情バリエーション対応）
+      // ==========================================
+      function renderKidSVG(side, mood = 'idle') {
+        // side: 'A' (赤帽子タケシ) | 'B' (青キャップコウジ)
+        // mood: 'idle' | 'smug' | 'talk' | 'win' | 'lose' | 'liar'
+        const isA = side === 'A';
+        const capMain = isA ? '#e63946' : '#2563eb';
+        const capDark = isA ? '#b51f2b' : '#1d4ed8';
+        const shirt = isA ? '#ff9f1c' : '#38bdf8';
+        const skin = mood === 'liar' ? '#d9e6f2' : '#ffdbb8';
+        const hair = isA ? '#3b2416' : '#232030';
+
+        // 目・眉・口の表現
+        let eyes = '';
+        let mouth = '';
+        let extra = '';
+
+        if (mood === 'smug' || mood === 'idle') {
+          eyes = isA
+            ? `<path d="M40 54 L52 57 L40 60" stroke="#1f1a24" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+               <circle cx="71" cy="57" r="4" fill="#1f1a24"/>
+               <path d="M38 47 L53 50" stroke="#1f1a24" stroke-width="3" stroke-linecap="round"/>
+               <path d="M64 49 L79 46" stroke="#1f1a24" stroke-width="3" stroke-linecap="round"/>`
+            : `<circle cx="47" cy="57" r="4" fill="#1f1a24"/>
+               <circle cx="71" cy="57" r="4" fill="#1f1a24"/>
+               <path d="M39 48 Q47 44 54 49" stroke="#1f1a24" stroke-width="3" fill="none" stroke-linecap="round"/>
+               <path d="M64 49 Q72 44 80 48" stroke="#1f1a24" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+          mouth = `<path d="M49 72 Q60 80 72 70" stroke="#1f1a24" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+        } else if (mood === 'talk') {
+          eyes = `<circle cx="47" cy="56" r="4.3" fill="#1f1a24"/>
+                  <circle cx="71" cy="56" r="4.3" fill="#1f1a24"/>
+                  <circle cx="48.5" cy="54.5" r="1.4" fill="#fff"/>
+                  <circle cx="72.5" cy="54.5" r="1.4" fill="#fff"/>
+                  <path d="M39 47 L53 50" stroke="#1f1a24" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M65 50 L79 47" stroke="#1f1a24" stroke-width="3" stroke-linecap="round"/>`;
+          mouth = `<ellipse cx="60" cy="73" rx="9" ry="7" fill="#c81e3a" stroke="#1f1a24" stroke-width="3"/>
+                   <path d="M54 76 Q60 72 66 76" fill="#ff8fa3"/>`;
+          extra = `<path d="M92 34 L103 28 M95 44 L107 43" stroke="#e63946" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (mood === 'win') {
+          eyes = `<path d="M41 58 Q47 50 53 58" stroke="#1f1a24" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                  <path d="M65 58 Q71 50 77 58" stroke="#1f1a24" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+          mouth = `<path d="M47 69 Q60 84 73 69 Z" fill="#e63946" stroke="#1f1a24" stroke-width="3"/>`;
+          extra = `<circle cx="24" cy="30" r="4" fill="#ffbe0b" stroke="#1f1a24" stroke-width="2"/>
+                   <circle cx="98" cy="28" r="5" fill="#ffbe0b" stroke="#1f1a24" stroke-width="2"/>`;
+        } else if (mood === 'liar') {
+          // 嘘バレて冷や汗ダラダラ＆ガクブル
+          eyes = `<circle cx="47" cy="57" r="6" fill="#fff" stroke="#1f1a24" stroke-width="2.6"/>
+                  <circle cx="71" cy="57" r="6" fill="#fff" stroke="#1f1a24" stroke-width="2.6"/>
+                  <circle cx="47" cy="57" r="2" fill="#1f1a24"/>
+                  <circle cx="71" cy="57" r="2" fill="#1f1a24"/>
+                  <path d="M39 46 Q47 51 54 47" stroke="#1f1a24" stroke-width="2.8" fill="none"/>
+                  <path d="M64 47 Q72 51 80 46" stroke="#1f1a24" stroke-width="2.8" fill="none"/>`;
+          mouth = `<path d="M48 75 Q52 70 56 75 Q60 80 64 75 Q68 70 72 75" stroke="#1f1a24" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+          extra = `<path d="M90 36 C90 36 98 46 94 52 C90 56 85 52 87 46 Z" fill="#38bdf8" stroke="#1f1a24" stroke-width="2"/>
+                   <path d="M26 42 C26 42 32 50 29 55 C26 58 22 55 24 50 Z" fill="#38bdf8" stroke="#1f1a24" stroke-width="2"/>
+                   <line x1="34" y1="22" x2="34" y2="38" stroke="#1f1a24" stroke-width="2"/>
+                   <line x1="40" y1="20" x2="40" y2="34" stroke="#1f1a24" stroke-width="2"/>`;
+        } else if (mood === 'lose') {
+          eyes = `<path d="M41 54 L53 60 M53 54 L41 60" stroke="#1f1a24" stroke-width="3.2" stroke-linecap="round"/>
+                  <path d="M65 54 L77 60 M77 54 L65 60" stroke="#1f1a24" stroke-width="3.2" stroke-linecap="round"/>`;
+          mouth = `<path d="M50 76 Q60 67 70 76" stroke="#1f1a24" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+          extra = `<path d="M39 63 Q35 72 39 78" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                   <path d="M79 63 Q83 72 79 78" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+        }
+
+        // 帽子の向きをAは前かぶり、Bは後ろかぶり風で個性出し
+        const capMarkup = isA
+          ? `<path d="M28 42 C30 18 90 18 92 42 Z" fill="${capMain}" stroke="#1f1a24" stroke-width="3.5"/>
+             <path d="M24 41 Q60 32 103 42 Q84 48 24 41 Z" fill="${capDark}" stroke="#1f1a24" stroke-width="3.2"/>
+             <circle cx="60" cy="29" r="5" fill="#fff" stroke="#1f1a24" stroke-width="2"/>`
+          : `<path d="M28 42 C30 18 90 18 92 42 Z" fill="${capMain}" stroke="#1f1a24" stroke-width="3.5"/>
+             <path d="M16 42 Q35 34 62 40 L30 46 Z" fill="${capDark}" stroke="#1f1a24" stroke-width="3.2"/>
+             <rect x="52" y="25" width="16" height="8" rx="3" fill="#ffbe0b" stroke="#1f1a24" stroke-width="2"/>`;
+
+        return `
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <!-- 体（Tシャツ） -->
+            <path d="M30 116 C32 90 42 84 60 84 C78 84 88 90 90 116 Z" fill="${shirt}" stroke="#1f1a24" stroke-width="3.5"/>
+            <path d="M51 85 L60 95 L69 85" fill="#fff" stroke="#1f1a24" stroke-width="2.5"/>
+            <!-- 首 -->
+            <rect x="53" y="76" width="14" height="12" rx="4" fill="${skin}" stroke="#1f1a24" stroke-width="3"/>
+            <!-- 耳 -->
+            <circle cx="30" cy="59" r="7" fill="${skin}" stroke="#1f1a24" stroke-width="3"/>
+            <circle cx="90" cy="59" r="7" fill="${skin}" stroke="#1f1a24" stroke-width="3"/>
+            <!-- 顔 -->
+            <rect x="32" y="34" width="56" height="50" rx="22" fill="${skin}" stroke="#1f1a24" stroke-width="3.5"/>
+            <!-- 頬の赤み -->
+            <ellipse cx="41" cy="66" rx="5" ry="3" fill="#ff8fa3" opacity="${mood === 'liar' ? '0' : '0.6'}"/>
+            <ellipse cx="79" cy="66" rx="5" ry="3" fill="#ff8fa3" opacity="${mood === 'liar' ? '0' : '0.6'}"/>
+            <!-- 前髪 -->
+            <path d="M32 45 L42 36 L49 45 L58 35 L68 45 L77 36 L88 45 L88 34 L32 34 Z" fill="${hair}" stroke="#1f1a24" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- 帽子 -->
+            ${capMarkup}
+            <!-- 表情 -->
+            ${eyes}
+            ${mouth}
+            ${extra}
+          </svg>
+        `;
+      }
+
+      // ==========================================
+      // 4. 数値フォーマット＆問題生成ロジック
+      // ==========================================
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function formatJaNumber(val) {
+        if (val >= 1e12) {
+          const n = val / 1e12;
+          return `${trimFloat(n, true)}兆`;
+        }
+        if (val >= 1e8) {
+          const n = val / 1e8;
+          return `${trimFloat(n, true)}億`;
+        }
+        if (val >= 1e4) {
+          const n = val / 1e4;
+          return `${trimFloat(n, true)}万`;
+        }
+        return trimFloat(val, true);
+      }
+
+      function trimFloat(n, useComma = false) {
+        const rounded = Math.round(n * 10) / 10;
+        if (Number.isInteger(rounded)) {
+          return useComma ? rounded.toLocaleString('ja-JP') : String(rounded);
+        }
+        return useComma ? rounded.toLocaleString('ja-JP', { maximumFractionDigits: 1 }) : String(rounded);
+      }
+
+      function formatAreaHuman(areaM2) {
+        if (areaM2 >= 1e10) {
+          // 1万km²以上
+          const km2 = areaM2 / 1e6;
+          return `約 ${formatJaNumber(km2)} km²`;
+        }
+        if (areaM2 >= 1e6) {
+          const km2 = areaM2 / 1e6;
+          return `約 ${trimFloat(km2, true)} km²`;
+        }
+        if (areaM2 >= 1e4) {
+          const ha = areaM2 / 1e4;
+          return `約 ${formatJaNumber(areaM2)} m²（約${trimFloat(ha, true)} ha）`;
+        }
+        return `約 ${trimFloat(areaM2, true)} m²`;
+      }
+
+      // 指定した目標面積(targetM2)に近く、読みやすいキリの良い数値で(value, unit)を生成する
+      function makeNiceClaim(region, targetM2, allowedUnits, constraint) {
+        // constraint: 'truth' (<= region.areaM2 * 0.8) | 'lie' (>= region.areaM2 * minOverRatio)
+        const candidates = [];
+        for (const unit of allowedUnits) {
+          const raw = targetM2 / unit.toM2;
+          if (raw < 1 || raw > 9e14) continue; // 1未満や1000兆超は読みにくいので除外
+          const exp = Math.floor(Math.log10(raw));
+          for (const eDelta of [-1, 0, 1]) {
+            const p = Math.pow(10, exp + eDelta);
+            for (const m of NICE_MANTISSAS) {
+              const val = m * p;
+              if (val < 1 || val > 9e14) continue;
+              // 1.5 や 2.5 は10未満や万/億/兆のときだけ自然にする
+              if (!Number.isInteger(val) && val > 10) continue;
+              const actualM2 = val * unit.toM2;
+              if (constraint.type === 'truth') {
+                if (actualM2 > region.areaM2 * constraint.maxRatio) continue;
+                if (actualM2 < 200) continue; // さすがに狭すぎは除外
+              } else if (constraint.type === 'lie') {
+                if (actualM2 < region.areaM2 * constraint.minRatio) continue;
+                if (actualM2 > region.areaM2 * constraint.maxRatio) continue;
+              }
+              const logDist = Math.abs(Math.log10(actualM2 / targetM2));
+              candidates.push({ region, unit, value: val, actualM2, logDist });
+            }
+          }
+        }
+        if (candidates.length === 0) return null;
+        candidates.sort((a, b) => a.logDist - b.logDist);
+        const top = candidates.slice(0, Math.min(6, candidates.length));
+        return pickRandom(top);
+      }
+
+      function pickRegion(preferFeatured, excludeId = null) {
+        const pool = REGIONS.filter(r => r.id !== excludeId);
+        if (preferFeatured && Math.random() < 0.72) {
+          const feat = pool.filter(r => r.featured);
+          if (feat.length) return pickRandom(feat);
+        }
+        return pickRandom(pool);
+      }
+
+      // 1ラウンド分の対戦データを生成（必ず一意に勝敗が決まる）
+      function generateRound(scenarioType, difficulty) {
+        // scenarioType: 'fair' (ガチ比較) | 'lieA' (Aがウソつき→B勝ち) | 'lieB' (Bがウソつき→A勝ち)
+        const isHard = difficulty === 'hard';
+
+        for (let attempt = 0; attempt < 80; attempt++) {
+          const regionA = pickRegion(true);
+          const regionB = pickRegion(true, Math.random() < 0.7 ? regionA.id : null);
+
+          if (scenarioType === 'fair') {
+            // 両方ホント：単位トラップまたは純粋な単位換算対決
+            const useTrap = Math.random() < (isHard ? 0.65 : 0.45);
+            const commonMaxM2 = Math.min(regionA.areaM2, regionB.areaM2) * (isHard ? 0.72 : 0.6);
+            if (commonMaxM2 < 50000) continue;
+
+            // 基準スケールを決定（広すぎず狭すぎず、単位換算が楽しいレンジ）
+            const minLog = Math.max(4.5, Math.log10(commonMaxM2) - 4.2);
+            const maxLog = Math.log10(commonMaxM2) - 0.3;
+            if (maxLog <= minLog) continue;
+            const baseLog = minLog + Math.random() * (maxLog - minLog);
+            const winnerM2 = Math.pow(10, baseLog);
+
+            // 差をつける（ノーマルは3〜25倍、おには1.8〜8倍）
+            const ratio = isHard ? (1.8 + Math.random() * 6.5) : (3 + Math.random() * 22);
+            const loserM2 = winnerM2 / ratio;
+
+            const aWins = Math.random() < 0.5;
+            const targetA = aWins ? winnerM2 : loserM2;
+            const targetB = aWins ? loserM2 : winnerM2;
+
+            // 単位選択：負け側に細かい単位（平方ミリ・平方センチ・畳など）を当てると「数字はデカいのに実は狭い」最高の罠になる！
+            const fineUnits = UNITS.filter(u => u.toM2 <= 10);
+            const midLargeUnits = UNITS.filter(u => u.toM2 >= 100);
+
+            let unitsA = UNITS;
+            let unitsB = UNITS;
+            if (useTrap) {
+              if (aWins) {
+                unitsA = midLargeUnits;
+                unitsB = fineUnits;
+              } else {
+                unitsA = fineUnits;
+                unitsB = midLargeUnits;
+              }
+            }
+
+            const claimA = makeNiceClaim(regionA, targetA, unitsA, { type: 'truth', maxRatio: 0.78 });
+            const claimB = makeNiceClaim(regionB, targetB, unitsB, { type: 'truth', maxRatio: 0.78 });
+            if (!claimA || !claimB) continue;
+            if (claimA.unit.id === claimB.unit.id) continue; // 必ず別単位で勝負！
+
+            const big = Math.max(claimA.actualM2, claimB.actualM2);
+            const small = Math.min(claimA.actualM2, claimB.actualM2);
+            const actualRatio = big / small;
+            if (actualRatio < (isHard ? 1.55 : 2.2)) continue;
+
+            // トラップ狙いの時は、狭い方の見た目の数値が広い方より大きいとさらに面白い
+            if (useTrap && attempt < 40) {
+              const winnerClaim = claimA.actualM2 > claimB.actualM2 ? claimA : claimB;
+              const loserClaim = claimA.actualM2 > claimB.actualM2 ? claimB : claimA;
+              if (loserClaim.value <= winnerClaim.value) continue;
+            }
+
+            const winner = claimA.actualM2 > claimB.actualM2 ? 'A' : 'B';
+            return buildRoundObject(claimA, claimB, winner, null);
+          } else {
+            // 嘘つきシナリオ：lieSide がその地域の総面積を明確にオーバー！
+            const lieSide = scenarioType === 'lieA' ? 'A' : 'B';
+            const liarRegion = lieSide === 'A' ? regionA : regionB;
+            const honestRegion = lieSide === 'A' ? regionB : regionA;
+
+            const minOver = isHard ? 1.25 : 1.45;
+            const maxOver = isHard ? 6.0 : 18.0;
+            const overMult = minOver + Math.random() * (maxOver - minOver);
+            const liarTargetM2 = liarRegion.areaM2 * overMult;
+
+            // 嘘つきは単位を工夫して「パッと見それっぽく聞こえるけど換算すると地域オーバー」にする
+            const liarUnits = UNITS.filter(u => u.toM2 >= 100); // アール〜平方マイルあたり
+            const liarClaim = makeNiceClaim(liarRegion, liarTargetM2, liarUnits, {
+              type: 'lie',
+              minRatio: minOver,
+              maxRatio: maxOver * 1.4
+            });
+            if (!liarClaim) continue;
+
+            // 正直側は地域内に収まりつつ、しかも「嘘つきより実際の面積が狭い」ようにすると
+            // プレイヤーが「面積だけ見ると嘘つきの方が広い…あっでも地域超えてる！」と気付けて最高に面白い！
+            const honestMax = Math.min(honestRegion.areaM2 * 0.72, liarClaim.actualM2 * 0.7);
+            if (honestMax < 50000) continue;
+            const honestTarget = honestMax * (0.08 + Math.random() * 0.65);
+
+            const honestUnits = UNITS.filter(u => u.id !== liarClaim.unit.id);
+            const honestClaim = makeNiceClaim(honestRegion, honestTarget, honestUnits, {
+              type: 'truth',
+              maxRatio: 0.76
+            });
+            if (!honestClaim) continue;
+            if (honestClaim.actualM2 >= liarClaim.actualM2) continue;
+
+            const claimA = lieSide === 'A' ? liarClaim : honestClaim;
+            const claimB = lieSide === 'B' ? liarClaim : honestClaim;
+            const winner = lieSide === 'A' ? 'B' : 'A';
+            return buildRoundObject(claimA, claimB, winner, lieSide);
+          }
+        }
+
+        // フォールバック（絶対に失敗しない保証用）
+        const jp = REGIONS.find(r => r.id === 'jp');
+        const au = REGIONS.find(r => r.id === 'au');
+        const ha = UNITS.find(u => u.id === 'ha');
+        const acre = UNITS.find(u => u.id === 'acre');
+        const claimA = { region: jp, unit: ha, value: 50000000, actualM2: 5e11 }; // 日本(37.8万km²)超えの50万km²
+        const claimB = { region: au, unit: acre, value: 10000000, actualM2: 4.046856e10 };
+        return buildRoundObject(claimA, claimB, 'B', 'A');
+      }
+
+      function buildRoundObject(claimA, claimB, winner, liarSide) {
+        return {
+          claimA: {
+            ...claimA,
+            isLiar: liarSide === 'A',
+            displayVal: formatJaNumber(claimA.value),
+            intro: pickRandom(INTROS_A),
+            tail: pickRandom(TAILS_A)
+          },
+          claimB: {
+            ...claimB,
+            isLiar: liarSide === 'B',
+            displayVal: formatJaNumber(claimB.value),
+            intro: pickRandom(INTROS_B),
+            tail: pickRandom(TAILS_B)
+          },
+          winner,
+          liarSide
+        };
+      }
+
+      // 3回勝負のシナリオ配分（必ず嘘つき回が1〜2回、ガチ対決が1〜2回入るようにシャッフル）
+      function createMatchPlan() {
+        const patterns = [
+          ['fair', 'lieA', 'lieB'],
+          ['fair', 'fair', 'lieA'],
+          ['fair', 'fair', 'lieB'],
+          ['lieA', 'fair', 'lieB']
+        ];
+        const chosen = [...pickRandom(patterns)];
+        for (let i = chosen.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [chosen[i], chosen[j]] = [chosen[j], chosen[i]];
+        }
+        return chosen;
+      }
+
+      // ==========================================
+      // 5. DOM 参照＆状態管理
+      // ==========================================
+      const $ = id => document.getElementById(id);
+
+      const screens = {
+        title: $('screenTitle'),
+        play: $('screenPlay'),
+        result: $('screenResult')
+      };
+
+      const state = {
+        mode: 'normal', // 'normal' | 'hard' | 'endless'
+        totalRounds: 3,
+        roundIndex: 0, // 0-based
+        plan: [],
+        currentRound: null,
+        phase: 'idle', // 'intro' | 'talkA' | 'talkB' | 'judge' | 'reveal'
+        results: [], // { roundNo, data, choice, correct, elapsedMs }
+        judgeStartTime: 0,
+        judgeLimitMs: 5000,
+        rafId: null,
+        timers: [],
+        lastTickSec: 5
+      };
+
+      // ==========================================
+      // 6. 初期化＆カンペ生成
+      // ==========================================
+      function initStaticUI() {
+        $('titleKidA').innerHTML = renderKidSVG('A', 'smug');
+        $('titleKidB').innerHTML = renderKidSVG('B', 'smug');
+
+        $('cheatUnitsBody').innerHTML = UNITS.map(u => `
+          <tr>
+            <td><strong>${u.label}</strong></td>
+            <td>${u.approx}</td>
+            <td>${u.tip}</td>
+          </tr>
+        `).join('');
+
+        $('cheatRegionsBody').innerHTML = REGIONS.map(r => `
+          <tr>
+            <td>${r.emoji} <strong>${r.name}</strong></td>
+            <td>${r.approx}</td>
+            <td>約 ${formatJaNumber(r.areaM2)} m²</td>
+          </tr>
+        `).join('');
+      }
+
+      function showScreen(name) {
+        Object.entries(screens).forEach(([k, el]) => {
+          el.classList.toggle('active', k === name);
+        });
+      }
+
+      function clearAllTimers() {
+        state.timers.forEach(id => clearTimeout(id));
+        state.timers = [];
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function schedule(fn, ms) {
+        const id = setTimeout(fn, ms);
+        state.timers.push(id);
+        return id;
+      }
+
+      function showCutin(title, sub, durationMs = 780) {
+        $('cutinTitle').textContent = title;
+        $('cutinSub').textContent = sub;
+        const ov = $('cutinOverlay');
+        ov.classList.add('show');
+        sound.playCutin();
+        schedule(() => {
+          ov.classList.remove('show');
+        }, durationMs);
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      // ==========================================
+      // 7. ゲーム進行ロジック
+      // ==========================================
+      function startGame() {
+        clearAllTimers();
+        state.roundIndex = 0;
+        state.results = [];
+        state.totalRounds = state.mode === 'endless' ? Infinity : 3;
+        state.plan = createMatchPlan();
+
+        $('modeLabel').textContent =
+          state.mode === 'normal' ? '全3回勝負（ふつう）' :
+          state.mode === 'hard' ? '全3回勝負（おに）' : 'エンドレス審判';
+
+        showScreen('play');
+        startRound();
+      }
+
+      function updateScoreDots() {
+        const container = $('scoreDots');
+        if (state.mode === 'endless') {
+          const wins = state.results.filter(r => r.correct).length;
+          container.innerHTML = `<span style="font-weight:900;font-size:0.9rem;">🔥 ${wins} 連続正解中</span>`;
+          return;
+        }
+        let html = '';
+        for (let i = 0; i < state.totalRounds; i++) {
+          const res = state.results[i];
+          if (res) {
+            html += `<div class="score-dot ${res.correct ? 'win' : 'lose'}">${res.correct ? '○' : '✕'}</div>`;
+          } else if (i === state.roundIndex) {
+            html += `<div class="score-dot current">${i + 1}</div>`;
+          } else {
+            html += `<div class="score-dot">${i + 1}</div>`;
+          }
+        }
+        container.innerHTML = html;
+      }
+
+      function startRound() {
+        clearAllTimers();
+        state.phase = 'intro';
+
+        const scenario = state.mode === 'endless'
+          ? pickRandom(['fair', 'fair', 'lieA', 'lieB'])
+          : state.plan[state.roundIndex];
+        const diff = state.mode === 'endless'
+          ? (state.roundIndex >= 4 ? 'hard' : 'normal')
+          : state.mode;
+
+        const roundData = generateRound(scenario, diff);
+        state.currentRound = roundData;
+
+        // UIリセット
+        const roundNo = state.roundIndex + 1;
+        $('roundTag').textContent = `第${roundNo}回戦`;
+        updateScoreDots();
+
+        $('revealCard').classList.remove('show');
+        $('judgePanel').style.display = 'grid';
+        $('btnJudgeA').disabled = true;
+        $('btnJudgeB').disabled = true;
+        $('btnJudgeA').classList.remove('ready-pulse');
+        $('btnJudgeB').classList.remove('ready-pulse');
+        $('btnCheat').disabled = true;
+
+        // キャラ・吹き出しリセット
+        ['A', 'B'].forEach(side => {
+          const col = $('col' + side);
+          col.classList.remove('speaking', 'dimmed', 'winner-glow', 'liar-shake');
+          $('bubble' + side).classList.remove('shown');
+          const stamp = $('stamp' + side);
+          stamp.className = 'stamp';
+          stamp.textContent = '';
+          $('svg' + side).innerHTML = renderKidSVG(side, 'idle');
+        });
+
+        // 吹き出しの中身をセット
+        populateBubble('A', roundData.claimA);
+        populateBubble('B', roundData.claimB);
+
+        // タイマー待機表示
+        $('phaseLabel').textContent = '📢 ケンカ開始！';
+        $('timerNum').textContent = '5.0秒';
+        $('timerNum').classList.remove('urgent');
+        $('timerFill').style.width = '100%';
+        $('timerFill').classList.add('waiting');
+
+        // カットイン → 少年A → 少年B → 5秒ジャッジ！
+        const subText = roundNo === 3 && state.mode !== 'endless'
+          ? '運命の最終戦！ウソを見抜け！'
+          : 'まずはタケシ(A)から自慢するぞ！';
+        showCutin(`第${roundNo}回戦！`, subText, 760);
+
+        schedule(() => beginTalkA(), 880);
+      }
+
+      function populateBubble(side, claim) {
+        $('intro' + side).textContent = claim.intro;
+        $('region' + side).textContent = `${claim.region.emoji} ${claim.region.name} に`;
+        $('amount' + side).innerHTML = `<span class="num">${claim.displayVal}</span><span class="claim-unit">${claim.unit.label}</span>`;
+        $('tail' + side).textContent = claim.tail;
+      }
+
+      function beginTalkA() {
+        state.phase = 'talkA';
+        $('phaseLabel').textContent = '🗣️ タケシ(A) が自慢している！';
+        $('colA').classList.add('speaking');
+        $('colB').classList.add('dimmed');
+        $('bubbleA').classList.add('shown');
+        $('svgA').innerHTML = renderKidSVG('A', 'talk');
+        sound.playTalk(false);
+
+        schedule(() => beginTalkB(), 1850);
+      }
+
+      function beginTalkB() {
+        state.phase = 'talkB';
+        $('phaseLabel').textContent = '🗣️ コウジ(B) が対抗している！';
+        $('colA').classList.remove('speaking');
+        $('colA').classList.add('dimmed');
+        $('svgA').innerHTML = renderKidSVG('A', 'smug');
+
+        $('colB').classList.remove('dimmed');
+        $('colB').classList.add('speaking');
+        $('bubbleB').classList.add('shown');
+        $('svgB').innerHTML = renderKidSVG('B', 'talk');
+        sound.playTalk(true);
+
+        schedule(() => beginJudgePhase(), 1850);
+      }
+
+      function beginJudgePhase() {
+        state.phase = 'judge';
+        $('colA').classList.remove('speaking', 'dimmed');
+        $('colB').classList.remove('speaking', 'dimmed');
+        $('svgA').innerHTML = renderKidSVG('A', 'smug');
+        $('svgB').innerHTML = renderKidSVG('B', 'smug');
+
+        $('phaseLabel').textContent = '⚖️ どっちがスゴい！？ 5秒以内にジャッジしろ！';
+        $('timerFill').classList.remove('waiting');
+
+        $('btnJudgeA').disabled = false;
+        $('btnJudgeB').disabled = false;
+        $('btnJudgeA').classList.add('ready-pulse');
+        $('btnJudgeB').classList.add('ready-pulse');
+
+        sound.playJudgeStart();
+
+        state.judgeStartTime = performance.now();
+        state.lastTickSec = 5;
+
+        const tick = (now) => {
+          if (state.phase !== 'judge') return;
+          const elapsed = now - state.judgeStartTime;
+          const remain = Math.max(0, state.judgeLimitMs - elapsed);
+          const secStr = (remain / 1000).toFixed(1);
+          const pct = (remain / state.judgeLimitMs) * 100;
+
+          $('timerNum').textContent = `${secStr}秒`;
+          $('timerFill').style.width = `${pct}%`;
+
+          const secInt = Math.ceil(remain / 1000);
+          if (secInt < state.lastTickSec && secInt > 0) {
+            state.lastTickSec = secInt;
+            sound.playTick(secInt <= 2);
+          }
+          if (remain <= 2000) {
+            $('timerNum').classList.add('urgent');
+          }
+
+          if (remain <= 0) {
+            submitJudge(null, state.judgeLimitMs);
+            return;
+          }
+          state.rafId = requestAnimationFrame(tick);
+        };
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function submitJudge(choice, forcedElapsed = null) {
+        if (state.phase !== 'judge') return;
+        state.phase = 'reveal';
+        clearAllTimers();
+
+        const elapsedMs = forcedElapsed !== null
+          ? forcedElapsed
+          : Math.min(state.judgeLimitMs, performance.now() - state.judgeStartTime);
+
+        const r = state.currentRound;
+        const correct = choice === r.winner;
+
+        state.results.push({
+          roundNo: state.roundIndex + 1,
+          data: r,
+          choice,
+          correct,
+          elapsedMs
+        });
+
+        $('btnJudgeA').disabled = true;
+        $('btnJudgeB').disabled = true;
+        $('btnJudgeA').classList.remove('ready-pulse');
+        $('btnJudgeB').classList.remove('ready-pulse');
+        $('judgePanel').style.display = 'none';
+        $('timerNum').classList.remove('urgent');
+
+        // 表情・スタンプ演出
+        const winSide = r.winner;
+        const loseSide = winSide === 'A' ? 'B' : 'A';
+
+        $('col' + winSide).classList.add('winner-glow');
+        $('svg' + winSide).innerHTML = renderKidSVG(winSide, 'win');
+        const winStamp = $('stamp' + winSide);
+        winStamp.textContent = 'WIN!';
+        winStamp.className = 'stamp win visible';
+
+        if (r.liarSide) {
+          $('col' + r.liarSide).classList.add('liar-shake');
+          $('svg' + r.liarSide).innerHTML = renderKidSVG(r.liarSide, 'liar');
+          const liarStamp = $('stamp' + r.liarSide);
+          liarStamp.textContent = 'ウソつき!!';
+          liarStamp.className = 'stamp liar visible';
+        } else {
+          $('svg' + loseSide).innerHTML = renderKidSVG(loseSide, 'lose');
+        }
+
+        // 効果音
+        if (r.liarSide && correct) {
+          sound.playLiarExpose();
+          setTimeout(() => sound.playCorrect(), 220);
+        } else if (correct) {
+          sound.playCorrect();
+        } else {
+          sound.playWrong();
+        }
+
+        updateScoreDots();
+        renderRevealCard(r, choice, correct, elapsedMs);
+      }
+
+      function renderRevealCard(r, choice, correct, elapsedMs) {
+        const verdictEl = $('revealVerdict');
+        verdictEl.className = `reveal-verdict ${correct ? 'correct' : 'wrong'}`;
+
+        const winnerName = r.winner === 'A' ? 'タケシ(A)' : 'コウジ(B)';
+        if (choice === null) {
+          $('verdictTitle').textContent = `⏰ 時間切れ！ 正解は ${winnerName} の勝ち！`;
+          $('verdictTime').textContent = '5.0秒 オーバー';
+        } else if (correct) {
+          $('verdictTitle').textContent = r.liarSide
+            ? `🎯 名ジャッジ！ ウソつきを見抜いた！`
+            : `🎯 名ジャッジ！ ${winnerName} の勝ち！`;
+          $('verdictTime').textContent = `判定 ${(elapsedMs / 1000).toFixed(2)}秒`;
+        } else {
+          $('verdictTitle').textContent = r.liarSide
+            ? `😱 だまされた！ ${r.liarSide === 'A' ? 'タケシ(A)' : 'コウジ(B)'} はウソつき！`
+            : `💦 ざんねん！ 実は ${winnerName} の方が広い！`;
+          $('verdictTime').textContent = `判定 ${(elapsedMs / 1000).toFixed(2)}秒`;
+        }
+
+        // 解説テキスト
+        const reasonEl = $('revealReason');
+        if (r.liarSide) {
+          const liar = r.liarSide === 'A' ? r.claimA : r.claimB;
+          const liarName = r.liarSide === 'A' ? 'タケシ(A)' : 'コウジ(B)';
+          const overRatio = (liar.actualM2 / liar.region.areaM2).toFixed(1);
+          reasonEl.innerHTML = `
+            🚨 <strong>ウソつき発覚！</strong>
+            ${liarName}の自慢は <strong>${formatAreaHuman(liar.actualM2)}</strong>！<br>
+            <span class="highlight-red">${liar.region.name}の総面積（${liar.region.approx}）の約 ${overRatio}倍</span> もあるので完全なホラ話！よって <strong>${winnerName}</strong> の勝ち！
+          `;
+        } else {
+          const big = r.winner === 'A' ? r.claimA : r.claimB;
+          const small = r.winner === 'A' ? r.claimB : r.claimA;
+          const mult = (big.actualM2 / small.actualM2);
+          const multText = mult >= 10 ? Math.round(mult).toLocaleString('ja-JP') : mult.toFixed(1);
+          const trapNote = small.value > big.value
+            ? ' 見た目の数字のデカさにダマされるな！'
+            : '';
+          reasonEl.innerHTML = `
+            📐 <strong>ガチ面積対決！</strong> 両方とも地域の総面積内でホントの話。<br>
+            単位をそろえると <span class="highlight-green"><strong>${winnerName}</strong> の方が約 ${multText}倍 広い！</span>${trapNote}
+          `;
+        }
+
+        // 比較バー
+        const maxM2 = Math.max(r.claimA.actualM2, r.claimB.actualM2);
+        const rows = [
+          { side: 'A', name: 'タケシ(A)', claim: r.claimA, isWin: r.winner === 'A' },
+          { side: 'B', name: 'コウジ(B)', claim: r.claimB, isWin: r.winner === 'B' }
+        ];
+
+        $('compareList').innerHTML = rows.map(row => {
+          const c = row.claim;
+          const pct = Math.max(4, Math.round((c.actualM2 / maxM2) * 100));
+          const domes = c.actualM2 / 46755;
+          const domeText = domes >= 1 ? `東京ドーム 約${formatJaNumber(domes)}個分` : `東京ドームの ${(domes * 100).toFixed(1)}%`;
+          const regPct = (c.actualM2 / c.region.areaM2) * 100;
+          const capText = c.isLiar
+            ? `❌ ${c.region.name}の総面積（${c.region.approx}）をオーバー！（${(c.actualM2 / c.region.areaM2).toFixed(1)}倍）`
+            : `✅ ${c.region.name}の総面積（${c.region.approx}）の ${regPct < 0.1 ? '0.1%未満' : regPct.toFixed(1) + '%'}（セーフ！）`;
+
+          const rowCls = c.isLiar ? 'liar' : (row.isWin ? 'winner' : '');
+          const barCls = c.isLiar ? 'liar' : row.side.toLowerCase();
+          const badge = c.isLiar ? '🚨 ウソつき' : (row.isWin ? '👑 勝ち' : '💧 負け');
+
+          return `
+            <div class="compare-row ${rowCls}">
+              <div class="compare-top">
+                <span>${row.name}：${c.region.emoji}${c.region.name}に ${c.displayVal} ${c.unit.label}</span>
+                <span>${badge}</span>
+              </div>
+              <div class="compare-converted">
+                ＝ <strong>${formatAreaHuman(c.actualM2)}</strong>（${domeText}）
+              </div>
+              <div class="compare-bar-track">
+                <div class="compare-bar-fill ${barCls}" style="width:${pct}%"></div>
+              </div>
+              <div class="region-cap-note ${c.isLiar ? 'over' : ''}">${capText}</div>
+            </div>
+          `;
+        }).join('');
+
+        // 次ボタンのラベル
+        const isLastNormal = state.mode !== 'endless' && state.roundIndex + 1 >= state.totalRounds;
+        const isEndlessOver = state.mode === 'endless' && !correct;
+        const btnNext = $('btnNextRound');
+        if (isLastNormal || isEndlessOver) {
+          btnNext.textContent = '最終結果を見る！（Enter）';
+        } else {
+          btnNext.textContent = `第${state.roundIndex + 2}回戦へ！（Enter）`;
+        }
+
+        $('phaseLabel').textContent = '📊 単位換算＆ウソ検証タイム！';
+        $('revealCard').classList.add('show');
+        $('btnCheat').disabled = false;
+        setTimeout(() => {
+          $('revealCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 60);
+      }
+
+      function nextStep() {
+        if (state.phase !== 'reveal') return;
+        const last = state.results[state.results.length - 1];
+        const isFinished =
+          (state.mode !== 'endless' && state.roundIndex + 1 >= state.totalRounds) ||
+          (state.mode === 'endless' && !last.correct);
+
+        if (isFinished) {
+          showFinalResult();
+        } else {
+          state.roundIndex++;
+          startRound();
+        }
+      }
+
+      function showFinalResult() {
+        showScreen('result');
+        const total = state.results.length;
+        const wins = state.results.filter(r => r.correct).length;
+        const avgSec = (state.results.reduce((s, r) => s + r.elapsedMs, 0) / total / 1000).toFixed(2);
+
+        let rank = '';
+        if (state.mode === 'endless') {
+          $('resultKicker').textContent = 'エンドレス審判 終了！';
+          $('resultScore').textContent = `${wins} 連続正解！`;
+          if (wins >= 10) rank = '🏆 世界不動産レフェリー神';
+          else if (wins >= 6) rank = '👑 伝説の空き地レフェリー';
+          else if (wins >= 3) rank = '⚖️ 頼れる公園の審判員';
+          else rank = '😅 単位に翻弄される見習い審判';
+        } else {
+          $('resultKicker').textContent = `3回勝負（${state.mode === 'hard' ? 'おに' : 'ふつう'}）決着！`;
+          $('resultScore').textContent = `3戦中 ${wins}勝！`;
+          if (wins === 3) rank = '👑 伝説の空き地レフェリー';
+          else if (wins === 2) rank = '⚖️ 頼れる公園の審判員';
+          else if (wins === 1) rank = '😅 単位に翻弄される見習い審判';
+          else rank = '💀 ガキのホラ話に完敗…';
+        }
+
+        $('resultRank').textContent = rank;
+        $('resultStats').textContent = `平均ジャッジタイム：${avgSec}秒`;
+        sound.playFanfare(wins >= (state.mode === 'endless' ? 3 : 2));
+
+        $('historyList').innerHTML = state.results.map(item => {
+          const a = item.data.claimA;
+          const b = item.data.claimB;
+          const winLabel = item.data.winner === 'A' ? 'タケシ(A)勝' : 'コウジ(B)勝';
+          const reasonTag = item.data.liarSide
+            ? `🚨${item.data.liarSide === 'A' ? 'A' : 'B'}がウソ`
+            : '📐ガチ面積対決';
+          return `
+            <div class="history-item">
+              <div class="history-head">
+                <span>第${item.roundNo}回戦（${reasonTag} / ${winLabel}）</span>
+                <span class="${item.correct ? 'history-tag-ok' : 'history-tag-ng'}">
+                  ${item.correct ? '○ 正解' : (item.choice === null ? '⏰ 時間切れ' : '✕ 不正解')} (${(item.elapsedMs / 1000).toFixed(1)}s)
+                </span>
+              </div>
+              <div>🔴 A：${a.region.name}に ${a.displayVal}${a.unit.label}（${formatAreaHuman(a.actualM2)}）${a.isLiar ? ' <strong>[ウソ!]</strong>' : ''}</div>
+              <div>🔵 B：${b.region.name}に ${b.displayVal}${b.unit.label}（${formatAreaHuman(b.actualM2)}）${b.isLiar ? ' <strong>[ウソ!]</strong>' : ''}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function copyShareText() {
+        const wins = state.results.filter(r => r.correct).length;
+        const avgSec = (state.results.reduce((s, r) => s + r.elapsedMs, 0) / state.results.length / 1000).toFixed(2);
+        const marks = state.results.map(r => r.correct ? '⭕' : '❌').join('');
+        const rank = $('resultRank').textContent;
+        const scoreLine = state.mode === 'endless' ? `${wins}連続正解` : `3戦中${wins}勝`;
+        const text = `⚖️ ジャッジ the ガキのケンカ\n結果：${scoreLine} ${marks}\n称号：${rank}（平均${avgSec}秒）\n#ジャッジtheガキのケンカ`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('結果をコピーしました！'));
+        } else {
+          showToast('コピーに対応していない環境です');
+        }
+      }
+
+      // ==========================================
+      // 8. イベント登録
+      // ==========================================
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          state.mode = btn.dataset.mode;
+        });
+      });
+
+      $('btnStart').addEventListener('click', startGame);
+      $('btnJudgeA').addEventListener('click', () => submitJudge('A'));
+      $('btnJudgeB').addEventListener('click', () => submitJudge('B'));
+      $('btnNextRound').addEventListener('click', nextStep);
+      $('btnReplay').addEventListener('click', startGame);
+      $('btnShare').addEventListener('click', copyShareText);
+      $('btnBackTitle').addEventListener('click', () => {
+        clearAllTimers();
+        state.phase = 'idle';
+        $('btnCheat').disabled = false;
+        showScreen('title');
+      });
+
+      // サウンド切替
+      $('btnSound').addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        $('btnSound').textContent = sound.enabled ? '🔊 音ON' : '🔇 音OFF';
+        $('btnSound').setAttribute('aria-pressed', String(sound.enabled));
+      });
+
+      // カンペモーダル
+      const openCheat = () => $('cheatModal').classList.add('open');
+      const closeCheat = () => $('cheatModal').classList.remove('open');
+      $('btnCheat').addEventListener('click', openCheat);
+      $('btnCloseCheat').addEventListener('click', closeCheat);
+      $('cheatModal').addEventListener('click', (e) => {
+        if (e.target === $('cheatModal')) closeCheat();
+      });
+
+      // キーボードショートカット
+      window.addEventListener('keydown', (e) => {
+        if ($('cheatModal').classList.contains('open')) {
+          if (e.key === 'Escape') closeCheat();
+          return;
+        }
+        if (state.phase === 'judge') {
+          if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            submitJudge('A');
+          } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            submitJudge('B');
+          }
+        } else if (state.phase === 'reveal') {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            nextStep();
+          }
+        }
+      });
+
+      initStaticUI();
+    })();
+  </script>
+</body>
+</html>
