@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>なんて呼ぶ？ 出身地あてゲーム</title>
+<style>
+  :root {
+    --bg: #f4ece0;
+    --panel: #fffdf8;
+    --ink: #24303c;
+    --muted: #64707d;
+    --accent: #d94f3d;
+    --accent-dark: #b33a2b;
+    --teal: #1d6f72;
+    --gold: #e8a838;
+    --wood: #5b3f30;
+    --card-border: #d8ccb8;
+    --shadow: 0 8px 24px rgba(36, 48, 60, 0.12);
+
+    --reg-hokkaido: #3b82f6;
+    --reg-tohoku: #0ea5e9;
+    --reg-kanto: #16a34a;
+    --reg-chubu: #d97706;
+    --reg-kinki: #9333ea;
+    --reg-chugoku: #dc2626;
+    --reg-shikoku: #0d9488;
+    --reg-kyushu: #e11d48;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(232, 168, 56, 0.12), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(29, 111, 114, 0.12), transparent 40%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 980px;
+    background: var(--panel);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    border: 2px solid #e3d7c3;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1f3b4d 0%, #2a5366 100%);
+    color: #fff;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: var(--gold);
+    color: #1f2937;
+    font-weight: 800;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+  }
+
+  header h1 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+  }
+
+  .hud-pill {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.15s;
+  }
+
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  /* Main Screens */
+  .screen {
+    display: none;
+    padding: 20px;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  /* Title Screen */
+  .title-screen {
+    text-align: center;
+    padding: 36px 24px 40px;
+  }
+
+  .title-hero {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .mini-card {
+    width: 90px;
+    height: 112px;
+    background: #fff;
+    border: 2px solid var(--card-border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s;
+  }
+
+  .mini-card:nth-child(1) { transform: rotate(-7deg); }
+  .mini-card:nth-child(2) { transform: translateY(-8px); }
+  .mini-card:nth-child(3) { transform: rotate(7deg); }
+
+  .mini-card svg {
+    width: 58px;
+    height: 58px;
+  }
+
+  .mini-card span {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .title-screen h2 {
+    font-size: 2rem;
+    color: #1f3b4d;
+    margin-bottom: 10px;
+    font-weight: 900;
+  }
+
+  .title-screen .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0 auto 24px;
+  }
+
+  .rule-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 720px;
+    margin: 0 auto 28px;
+  }
+
+  .rule-step {
+    background: #f9f4eb;
+    border: 1px solid #e5d8c2;
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .rule-step .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--teal);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .rule-step h3 {
+    font-size: 0.92rem;
+    margin-bottom: 4px;
+  }
+
+  .rule-step p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .primary-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, #e66852 100%);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 36px;
+    font-size: 1.08rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(217, 79, 61, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(217, 79, 61, 0.42);
+  }
+
+  .primary-btn:active {
+    transform: translateY(0);
+  }
+
+  .primary-btn:disabled {
+    background: #b9c1c8;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .secondary-btn {
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid #d5c7b2;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .secondary-btn:hover {
+    background: #f6efe3;
+    border-color: #bfa98b;
+  }
+
+  /* Game Stage (Question & Guess share top area) */
+  .stage-wrap {
+    background:
+      radial-gradient(circle at 50% 0%, #fffaf0 0%, #efe4d2 100%);
+    border: 2px solid #e1d3be;
+    border-radius: 16px;
+    padding: 16px;
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    min-height: 190px;
+  }
+
+  .character-box {
+    width: 170px;
+    height: 176px;
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .character-box svg {
+    width: 164px;
+    height: 168px;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12));
+    transition: transform 0.25s;
+  }
+
+  .character-box.talk svg {
+    animation: bounceTalk 0.38s ease;
+  }
+
+  @keyframes bounceTalk {
+    0% { transform: scale(1) translateY(0); }
+    40% { transform: scale(1.04) translateY(-6px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  .speech-area {
+    flex: 1;
+    min-width: 260px;
+    max-width: 560px;
+  }
+
+  .speech-bubble {
+    position: relative;
+    background: #fff;
+    border: 3px solid #1f3b4d;
+    border-radius: 18px;
+    padding: 16px 20px;
+    box-shadow: 0 6px 0 rgba(31, 59, 77, 0.1);
+    min-height: 108px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+
+  .speech-bubble.pop {
+    animation: popIn 0.28s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.92); opacity: 0.6; }
+    70% { transform: scale(1.02); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 42px;
+    border-width: 10px 16px 10px 0;
+    border-style: solid;
+    border-color: transparent #1f3b4d transparent transparent;
+  }
+
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    left: -11px;
+    top: 44px;
+    border-width: 8px 13px 8px 0;
+    border-style: solid;
+    border-color: transparent #fff transparent transparent;
+  }
+
+  .speech-meta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+
+  .speech-text {
+    font-size: 1.08rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .speech-text .answer-word {
+    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: #fff3ef;
+    padding: 1px 10px;
+    border-radius: 8px;
+    border: 2px solid #f4c3bb;
+    display: inline-block;
+    margin: 0 3px;
+  }
+
+  /* Shown Card Badge inside speech */
+  .shown-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #e3d6c1;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .shown-preview svg {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  /* Table Clue Log */
+  .clue-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .clue-slot {
+    background: rgba(255, 255, 255, 0.85);
+    border: 2px dashed #cdbda5;
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 60px;
+  }
+
+  .clue-slot.filled {
+    border-style: solid;
+    border-color: var(--teal);
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(29, 111, 114, 0.08);
+  }
+
+  .clue-slot-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #d9cbb6;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .clue-slot.filled .clue-slot-num {
+    background: var(--teal);
+  }
+
+  .clue-slot-icon svg {
+    width: 36px;
+    height: 36px;
+    display: block;
+  }
+
+  .clue-slot-body {
+    overflow: hidden;
+  }
+
+  .clue-slot-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .clue-slot-answer {
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .clue-slot-empty {
+    font-size: 0.78rem;
+    color: #9b8c76;
+    font-weight: 600;
+  }
+
+  /* Hand Section */
+  .hand-section {
+    text-align: center;
+  }
+
+  .hand-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 4px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hand-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #1f3b4d;
+  }
+
+  .turn-indicator {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--teal);
+    background: #e6f4f4;
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+
+  .hand-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .play-card {
+    background: #fff;
+    border: 3px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 12px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 6px 14px rgba(36, 48, 60, 0.08);
+    transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2), border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+    user-select: none;
+  }
+
+  .play-card:hover:not(:disabled) {
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--accent);
+    box-shadow: 0 14px 24px rgba(217, 79, 61, 0.18);
+  }
+
+  .play-card:active:not(:disabled) {
+    transform: translateY(-4px) scale(0.99);
+  }
+
+  .play-card:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .play-card.entering {
+    animation: cardEnter 0.35s ease;
+  }
+
+  @keyframes cardEnter {
+    0% { transform: translateY(24px) scale(0.88); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .card-power {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #fff3d6;
+    color: #9a6404;
+    border: 1px solid #f0d28a;
+  }
+
+  .card-power.super {
+    background: #ffe9e6;
+    color: #b33a2b;
+    border-color: #f3b5ac;
+  }
+
+  .card-art {
+    width: 112px;
+    height: 112px;
+    background: #faf6ef;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 10px;
+    border: 1px solid #ebe0cf;
+  }
+
+  .card-art svg {
+    width: 96px;
+    height: 96px;
+  }
+
+  .card-prompt {
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .card-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .card-cta {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--accent);
+    background: #fff3ef;
+    padding: 3px 12px;
+    border-radius: 999px;
+  }
+
+  .guess-cta-bar {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Guess Section: Tile Map of Japan */
+  .guess-section {
+    display: none;
+  }
+
+  .guess-section.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .guess-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .guess-toolbar h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #1f3b4d;
+  }
+
+  .filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--teal);
+    background: #e9f5f5;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid #b8dede;
+    user-select: none;
+  }
+
+  .filter-toggle input {
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+
+  .region-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .map-scroll {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .japan-map {
+    display: grid;
+    grid-template-columns: repeat(15, minmax(46px, 1fr));
+    grid-template-rows: repeat(11, 34px);
+    gap: 4px;
+    min-width: 720px;
+    background: #eaf4f8;
+    border: 2px solid #c9dee7;
+    border-radius: 14px;
+    padding: 10px;
+  }
+
+  .pref-tile {
+    border: 2px solid transparent;
+    border-radius: 7px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.12s, box-shadow 0.12s, opacity 0.2s, filter 0.2s;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    padding: 0 2px;
+  }
+
+  .pref-tile:hover {
+    transform: scale(1.12);
+    z-index: 5;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+
+  .pref-tile.selected {
+    border-color: #111827;
+    box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(0, 0, 0, 0.28);
+    transform: scale(1.14);
+    z-index: 10;
+  }
+
+  .pref-tile.dimmed {
+    opacity: 0.22;
+    filter: grayscale(0.7);
+  }
+
+  .pref-tile.r-hokkaido { background: var(--reg-hokkaido); }
+  .pref-tile.r-tohoku { background: var(--reg-tohoku); }
+  .pref-tile.r-kanto { background: var(--reg-kanto); }
+  .pref-tile.r-chubu { background: var(--reg-chubu); }
+  .pref-tile.r-kinki { background: var(--reg-kinki); }
+  .pref-tile.r-chugoku { background: var(--reg-chugoku); }
+  .pref-tile.r-shikoku { background: var(--reg-shikoku); }
+  .pref-tile.r-kyushu { background: var(--reg-kyushu); }
+
+  .guess-confirm-bar {
+    margin-top: 12px;
+    background: #f9f3e8;
+    border: 2px solid #e1d3be;
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .selected-info {
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
+  .selected-info .pick-name {
+    color: var(--accent);
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin-left: 6px;
+  }
+
+  /* Result Screen */
+  .result-banner {
+    text-align: center;
+    padding: 18px 16px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+  }
+
+  .result-banner.perfect {
+    background: linear-gradient(135deg, #fff5d6 0%, #ffe6a8 100%);
+    border: 3px solid var(--gold);
+  }
+
+  .result-banner.close {
+    background: linear-gradient(135deg, #e7f6f6 0%, #d2efef 100%);
+    border: 3px solid var(--teal);
+  }
+
+  .result-banner.miss {
+    background: linear-gradient(135deg, #fceceb 0%, #f7dbd9 100%);
+    border: 3px solid #d97b74;
+  }
+
+  .result-banner .verdict {
+    font-size: 1.7rem;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+
+  .result-banner .score-gain {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #1f3b4d;
+  }
+
+  .answer-compare {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .compare-box {
+    background: #f9f4eb;
+    border: 2px solid #e3d6c0;
+    border-radius: 14px;
+    padding: 12px 16px;
+    text-align: center;
+  }
+
+  .compare-box .lbl {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .compare-box .val {
+    font-size: 1.45rem;
+    font-weight: 900;
+    margin-top: 2px;
+    color: #1f3b4d;
+  }
+
+  .compare-box.truth {
+    border-color: var(--accent);
+    background: #fff5f3;
+  }
+
+  .compare-box.truth .val {
+    color: var(--accent);
+  }
+
+  .explanation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .exp-item {
+    background: #fff;
+    border: 2px solid #e8dfd0;
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .exp-icon {
+    width: 44px;
+    height: 44px;
+    background: #faf5ec;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .exp-icon svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .exp-body h4 {
+    font-size: 0.94rem;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+
+  .exp-body .exp-ans {
+    color: var(--accent);
+  }
+
+  .exp-body p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Confetti Canvas */
+  #confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* Footer note */
+  .note {
+    margin-top: 10px;
+    font-size: 0.72rem;
+    color: #8b7e6b;
+    text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    header h1 { font-size: 1.02rem; }
+    .rule-steps { grid-template-columns: 1fr; }
+    .hand-cards { grid-template-columns: 1fr; max-width: 340px; }
+    .play-card { flex-direction: row; text-align: left; gap: 12px; padding: 10px 12px; }
+    .card-art { width: 70px; height: 70px; margin: 0; flex-shrink: 0; }
+    .card-art svg { width: 58px; height: 58px; }
+    .card-cta { display: none; }
+    .clue-bar { grid-template-columns: 1fr; }
+    .speech-bubble::before, .speech-bubble::after { display: none; }
+    .answer-compare { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <canvas id="confetti"></canvas>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">NO.75</span>
+      <h1>なんて呼ぶ？ 出身地あてゲーム</h1>
+    </div>
+    <div class="hud">
+      <div class="hud-pill">スコア: <span id="hud-score">0</span></div>
+      <div class="hud-pill">連続正解: <span id="hud-streak">0</span></div>
+      <div class="hud-pill">問題 <span id="hud-round">1</span></div>
+      <button class="icon-btn" id="sound-toggle" title="サウンド切替">🔊 ON</button>
+    </div>
+  </header>
+
+  <!-- TITLE SCREEN -->
+  <section class="screen active title-screen" id="screen-title">
+    <div class="title-hero" id="title-preview-cards"></div>
+    <h2>その呼び方、どこ出身！？</h2>
+    <p class="subtitle">
+      目の前の人に<strong>イラストカード</strong>を3回見せて、そのモノを「なんて呼ぶか」を聞き出そう。<br>
+      方言や地域特有の呼び名を手がかりに、47都道府県から出身地を推理するゲームです！
+    </p>
+
+    <div class="rule-steps">
+      <div class="rule-step">
+        <div class="num">1</div>
+        <h3>3枚のカードから選ぶ</h3>
+        <p>今川焼・絆創膏・上履きなどのイラストカードから1枚を選んで相手に見せます。</p>
+      </div>
+      <div class="rule-step">
+        <div class="num">2</div>
+        <h3>呼び名から推理する</h3>
+        <p>相手がその呼び名を教えてくれます。使ったカードは補充され、合計3回質問できます。</p>
+      </div>
+      <div class="rule-step">
+        <div class="num">3</div>
+        <h3>都道府県を当てる！</h3>
+        <p>3つのヒントをもとに日本地図から出身地を選択！同じ地方なら惜しいボーナス！</p>
+      </div>
+    </div>
+
+    <button class="primary-btn" id="btn-start">ゲームスタート</button>
+  </section>
+
+  <!-- PLAY SCREEN -->
+  <section class="screen" id="screen-play">
+    <div class="stage-wrap">
+      <div class="stage-top">
+        <div class="character-box" id="character-box"></div>
+        <div class="speech-area">
+          <div class="speech-bubble" id="speech-bubble">
+            <div class="speech-meta" id="speech-meta">初対面の相手</div>
+            <div class="speech-text" id="speech-text">
+              こんにちは！下のカードから1枚見せてくれたら、地元でなんて呼ぶか答えるよ！
+            </div>
+            <div class="shown-preview" id="shown-preview" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clue-bar" id="clue-bar">
+        <!-- 3 clue slots injected by JS -->
+      </div>
+    </div>
+
+    <!-- Hand phase -->
+    <div class="hand-section" id="hand-section">
+      <div class="hand-header">
+        <div class="hand-title">🃏 手札のイラストカード（クリックして質問）</div>
+        <div class="turn-indicator" id="turn-indicator">残り質問 3回</div>
+      </div>
+      <div class="hand-cards" id="hand-cards"></div>
+      <div class="guess-cta-bar" id="guess-cta-bar" style="display:none;">
+        <button class="primary-btn" id="btn-go-guess">出身地を推理する！ →</button>
+      </div>
+    </div>
+
+    <!-- Guess phase -->
+    <div class="guess-section" id="guess-section">
+      <div class="guess-toolbar">
+        <h3>🗾 この人の出身地はどの都道府県？</h3>
+        <label class="filter-toggle" title="ONにすると、これまでの回答が代表的な都道府県以外を薄く表示します">
+          <input type="checkbox" id="toggle-filter">
+          💡 ヒントで候補を絞る
+        </label>
+      </div>
+
+      <div class="region-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-hokkaido)"></span>北海道</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-tohoku)"></span>東北</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-kanto)"></span>関東</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-chubu)"></span>中部</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-kinki)"></span>近畿</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-chugoku)"></span>中国</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-shikoku)"></span>四国</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--reg-kyushu)"></span>九州・沖縄</span>
+      </div>
+
+      <div class="map-scroll">
+        <div class="japan-map" id="japan-map"></div>
+      </div>
+
+      <div class="guess-confirm-bar">
+        <div class="selected-info">
+          選択中：<span class="pick-name" id="selected-pref-name">まだ選ばれていません</span>
+        </div>
+        <button class="primary-btn" id="btn-submit-guess" disabled>この都道府県に決定！</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT SCREEN -->
+  <section class="screen" id="screen-result">
+    <div class="result-banner" id="result-banner">
+      <div class="verdict" id="result-verdict">ドンピシャ正解！</div>
+      <div class="score-gain" id="result-score-gain">+1000点</div>
+    </div>
+
+    <div class="answer-compare">
+      <div class="compare-box">
+        <div class="lbl">あなたの予想</div>
+        <div class="val" id="res-guess">北海道</div>
+      </div>
+      <div class="compare-box truth">
+        <div class="lbl">相手の出身地</div>
+        <div class="val" id="res-truth">北海道</div>
+      </div>
+    </div>
+
+    <div class="stage-wrap" style="padding:12px 16px; margin-bottom:14px;">
+      <div class="stage-top" style="min-height:110px;">
+        <div class="character-box" id="res-character-box" style="width:110px; height:114px;"></div>
+        <div class="speech-area">
+          <div class="speech-bubble" style="min-height:80px;">
+            <div class="speech-meta" id="res-speech-meta">答え合わせ</div>
+            <div class="speech-text" id="res-speech-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="explanation-list" id="explanation-list"></div>
+
+    <div class="result-actions">
+      <button class="secondary-btn" id="btn-to-title">タイトルへ</button>
+      <button class="primary-btn" id="btn-next-round">次の人に質問する →</button>
+    </div>
+  </section>
+</div>
+
+<p class="note">※地域ごとの呼び名には個人差・世代差・同一県内での違いがあります。ゲーム上の代表的な傾向をもとに作成しています。</p>
+
+<script>
+// =====================================================
+// Sound Effects (Web Audio API)
+// =====================================================
+let audioCtx = null;
+let soundOn = true;
+
+function playTone(freq, duration = 0.12, type = "triangle", gainVal = 0.12, delay = 0) {
+  if (!soundOn) return;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = new Ctx();
+  }
+  const now = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(gainVal, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+function sfxCard() {
+  playTone(520, 0.08, "triangle", 0.1);
+  playTone(680, 0.12, "triangle", 0.1, 0.05);
+}
+function sfxAnswer() {
+  playTone(440, 0.09, "sine", 0.1, 0.08);
+  playTone(587, 0.14, "sine", 0.12, 0.16);
+}
+function sfxClick() {
+  playTone(620, 0.05, "sine", 0.08);
+}
+function sfxPerfect() {
+  [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, "triangle", 0.13, i * 0.09));
+}
+function sfxClose() {
+  [440, 523, 659].forEach((f, i) => playTone(f, 0.18, "sine", 0.11, i * 0.09));
+}
+function sfxMiss() {
+  playTone(300, 0.22, "sawtooth", 0.07, 0);
+  playTone(240, 0.3, "sawtooth", 0.07, 0.16);
+}
+
+// =====================================================
+// 47 Prefectures Data (Grid Tile Map Layout)
+// =====================================================
+// grid: [col (1..15), row (1..11)]
+const PREFS = [
+  // Hokkaido
+  { id: "北海道", short: "北海", region: "hokkaido", regName: "北海道", col: 13, row: 1, colSpan: 2, rowSpan: 2, tone: "〜だべさ" },
+
+  // Tohoku
+  { id: "青森県", short: "青森", region: "tohoku", regName: "東北", col: 13, row: 3, tone: "〜だじゃ" },
+  { id: "秋田県", short: "秋田", region: "tohoku", regName: "東北", col: 13, row: 4, tone: "〜だべ" },
+  { id: "岩手県", short: "岩手", region: "tohoku", regName: "東北", col: 14, row: 4, tone: "〜だべ" },
+  { id: "山形県", short: "山形", region: "tohoku", regName: "東北", col: 13, row: 5, tone: "〜だず" },
+  { id: "宮城県", short: "宮城", region: "tohoku", regName: "東北", col: 14, row: 5, tone: "〜だっちゃ" },
+  { id: "福島県", short: "福島", region: "tohoku", regName: "東北", col: 13, row: 6, colSpan: 2, tone: "〜だべ" },
+
+  // Kanto
+  { id: "栃木県", short: "栃木", region: "kanto", regName: "関東", col: 13, row: 7, tone: "〜だっぺ" },
+  { id: "茨城県", short: "茨城", region: "kanto", regName: "関東", col: 14, row: 7, tone: "〜だっぺ" },
+  { id: "群馬県", short: "群馬", region: "kanto", regName: "関東", col: 12, row: 7, tone: "〜だんべ" },
+  { id: "埼玉県", short: "埼玉", region: "kanto", regName: "関東", col: 12, row: 8, colSpan: 2, tone: "〜だよ" },
+  { id: "千葉県", short: "千葉", region: "kanto", regName: "関東", col: 14, row: 8, rowSpan: 2, tone: "〜だっぺ" },
+  { id: "東京都", short: "東京", region: "kanto", regName: "関東", col: 12, row: 9, colSpan: 2, tone: "〜だよ" },
+  { id: "神奈川県", short: "神奈", region: "kanto", regName: "関東", col: 12, row: 10, colSpan: 2, tone: "〜じゃん" },
+
+  // Chubu
+  { id: "新潟県", short: "新潟", region: "chubu", regName: "中部", col: 12, row: 6, tone: "〜らて" },
+  { id: "富山県", short: "富山", region: "chubu", regName: "中部", col: 10, row: 6, tone: "〜ちゃ" },
+  { id: "石川県", short: "石川", region: "chubu", regName: "中部", col: 9, row: 6, tone: "〜やぞ" },
+  { id: "福井県", short: "福井", region: "chubu", regName: "中部", col: 8, row: 7, tone: "〜やで" },
+  { id: "長野県", short: "長野", region: "chubu", regName: "中部", col: 11, row: 7, tone: "〜だに" },
+  { id: "山梨県", short: "山梨", region: "chubu", regName: "中部", col: 11, row: 8, tone: "〜じゃん" },
+  { id: "岐阜県", short: "岐阜", region: "chubu", regName: "中部", col: 10, row: 7, tone: "〜やよ" },
+  { id: "静岡県", short: "静岡", region: "chubu", regName: "中部", col: 11, row: 9, tone: "〜だら" },
+  { id: "愛知県", short: "愛知", region: "chubu", regName: "中部", col: 10, row: 8, tone: "〜だで" },
+
+  // Kinki
+  { id: "滋賀県", short: "滋賀", region: "kinki", regName: "近畿", col: 8, row: 8, tone: "〜やで" },
+  { id: "京都府", short: "京都", region: "kinki", regName: "近畿", col: 7, row: 7, tone: "〜やで" },
+  { id: "三重県", short: "三重", region: "kinki", regName: "近畿", col: 9, row: 8, rowSpan: 2, tone: "〜やな" },
+  { id: "大阪府", short: "大阪", region: "kinki", regName: "近畿", col: 7, row: 8, tone: "〜やで" },
+  { id: "兵庫県", short: "兵庫", region: "kinki", regName: "近畿", col: 6, row: 7, rowSpan: 2, tone: "〜やで" },
+  { id: "奈良県", short: "奈良", region: "kinki", regName: "近畿", col: 8, row: 9, tone: "〜やで" },
+  { id: "和歌山県", short: "和歌", region: "kinki", regName: "近畿", col: 7, row: 9, colSpan: 2, rowSpan: 1, tone: "〜やで" },
+
+  // Chugoku
+  { id: "鳥取県", short: "鳥取", region: "chugoku", regName: "中国", col: 5, row: 7, tone: "〜だで" },
+  { id: "島根県", short: "島根", region: "chugoku", regName: "中国", col: 4, row: 7, tone: "〜だわ" },
+  { id: "岡山県", short: "岡山", region: "chugoku", regName: "中国", col: 5, row: 8, tone: "〜じゃ" },
+  { id: "広島県", short: "広島", region: "chugoku", regName: "中国", col: 4, row: 8, tone: "〜じゃけん" },
+  { id: "山口県", short: "山口", region: "chugoku", regName: "中国", col: 3, row: 8, tone: "〜ちゃ" },
+
+  // Shikoku
+  { id: "香川県", short: "香川", region: "shikoku", regName: "四国", col: 5, row: 9, tone: "〜やけん" },
+  { id: "徳島県", short: "徳島", region: "shikoku", regName: "四国", col: 6, row: 9, tone: "〜じょ" },
+  { id: "愛媛県", short: "愛媛", region: "shikoku", regName: "四国", col: 4, row: 9, tone: "〜やけん" },
+  { id: "高知県", short: "高知", region: "shikoku", regName: "四国", col: 5, row: 10, colSpan: 2, tone: "〜やき" },
+
+  // Kyushu & Okinawa
+  { id: "福岡県", short: "福岡", region: "kyushu", regName: "九州・沖縄", col: 2, row: 7, tone: "〜ばい" },
+  { id: "佐賀県", short: "佐賀", region: "kyushu", regName: "九州・沖縄", col: 1, row: 7, tone: "〜ばい" },
+  { id: "長崎県", short: "長崎", region: "kyushu", regName: "九州・沖縄", col: 1, row: 8, tone: "〜ばい" },
+  { id: "大分県", short: "大分", region: "kyushu", regName: "九州・沖縄", col: 3, row: 9, tone: "〜やけん" },
+  { id: "熊本県", short: "熊本", region: "kyushu", regName: "九州・沖縄", col: 2, row: 8, tone: "〜たい" },
+  { id: "宮崎県", short: "宮崎", region: "kyushu", regName: "九州・沖縄", col: 3, row: 10, tone: "〜やね" },
+  { id: "鹿児島県", short: "鹿児", region: "kyushu", regName: "九州・沖縄", col: 2, row: 9, rowSpan: 2, tone: "〜ごわす" },
+  { id: "沖縄県", short: "沖縄", region: "kyushu", regName: "九州・沖縄", col: 1, row: 11, colSpan: 2, tone: "〜さー" },
+];
+
+// Adjust Wakayama so it doesn't overlap Nara
+PREFS.find(p => p.id === "和歌山県").col = 7;
+PREFS.find(p => p.id === "和歌山県").row = 9;
+PREFS.find(p => p.id === "和歌山県").colSpan = 1;
+PREFS.find(p => p.id === "奈良県").col = 8;
+PREFS.find(p => p.id === "奈良県").row = 9;
+// Make Wakayama visually below Osaka/Nara cleanly
+PREFS.find(p => p.id === "和歌山県").col = 7;
+PREFS.find(p => p.id === "和歌山県").row = 10;
+PREFS.find(p => p.id === "和歌山県").colSpan = 2;
+
+const PREF_MAP = Object.fromEntries(PREFS.map(p => [p.id, p]));
+
+// =====================================================
+// Illustration Cards & Regional Calling Name Data
+// =====================================================
+const CARDS = [
+  {
+    id: "imagawayaki",
+    prompt: "丸いあんこ焼き",
+    sub: "おやつ・和菓子",
+    power: "超強",
+    powerClass: "super",
+    desc: "関東は「今川焼」、関西・九州は「回転焼き」、兵庫は「御座候」、山形・秋田は「あじまん」、北海道・東北一部は「おやき」、静岡は「じまん焼き」、熊本は「蜂楽饅頭」など地域差が非常に大きい定番ネタ。",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="60" rx="34" ry="20" fill="#b9752f"/>
+      <rect x="16" y="38" width="68" height="22" fill="#e5b064"/>
+      <ellipse cx="50" cy="38" rx="34" ry="18" fill="#c97d31"/>
+      <ellipse cx="50" cy="38" rx="28" ry="13" fill="#b06521"/>
+      <ellipse cx="50" cy="36" rx="24" ry="10" fill="#d48c3e"/>
+      <path d="M24 52 Q50 64 76 52" fill="none" stroke="#5a2e1f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M35 20 Q32 13 36 8" fill="none" stroke="#d8cfc2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50 18 Q47 10 51 5" fill="none" stroke="#d8cfc2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M65 20 Q62 13 66 8" fill="none" stroke="#d8cfc2" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    getAnswer(pref) {
+      const m = {
+        "北海道": "おやき",
+        "青森県": "おやき", "岩手県": "おやき",
+        "秋田県": "あじまん", "山形県": "あじまん",
+        "宮城県": "大判焼き", "福島県": "大判焼き",
+        "静岡県": "じまん焼き", "長野県": "おやき",
+        "兵庫県": "御座候", "大阪府": "回転焼き", "京都府": "回転焼き", "奈良県": "回転焼き", "滋賀県": "回転焼き", "和歌山県": "回転焼き", "三重県": "御座候",
+        "愛媛県": "夫婦まんじゅう", "香川県": "太鼓まんじゅう", "徳島県": "太鼓まんじゅう", "高知県": "大判焼き",
+        "岡山県": "大判焼き", "広島県": "二重焼き", "山口県": "太鼓まんじゅう", "鳥取県": "大判焼き", "島根県": "大判焼き",
+        "福岡県": "回転焼き", "佐賀県": "回転焼き", "長崎県": "回転焼き", "大分県": "回転焼き",
+        "熊本県": "蜂楽饅頭", "宮崎県": "蜂楽饅頭", "鹿児島県": "回転焼き", "沖縄県": "回転焼き",
+        "富山県": "大判焼き", "石川県": "大判焼き", "福井県": "大判焼き", "新潟県": "大判焼き",
+        "愛知県": "大判焼き", "岐阜県": "大判焼き", "山梨県": "大判焼き",
+      };
+      return m[pref] || "今川焼";
+    }
+  },
+  {
+    id: "bandage",
+    prompt: "傷に貼るアレ",
+    sub: "救急箱の定番",
+    power: "超強",
+    powerClass: "super",
+    desc: "関東・関西は「バンドエイド」、北海道・広島は「サビオ」、東北・山陰・静岡は「カットバン」、熊本など九州北部・奈良は「リバテープ」、富山は「キズバン」と呼ばれることで有名！",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-35 50 50)">
+        <rect x="10" y="34" width="80" height="32" rx="16" fill="#f3cfa6" stroke="#c89660" stroke-width="2.5"/>
+        <rect x="35" y="34" width="30" height="32" fill="#fff9ef" stroke="#d9c2a3" stroke-width="1.5"/>
+        <circle cx="22" cy="44" r="2" fill="#c89660"/><circle cx="22" cy="56" r="2" fill="#c89660"/>
+        <circle cx="28" cy="50" r="2" fill="#c89660"/>
+        <circle cx="78" cy="44" r="2" fill="#c89660"/><circle cx="78" cy="56" r="2" fill="#c89660"/>
+        <circle cx="72" cy="50" r="2" fill="#c89660"/>
+        <rect x="40" y="39" width="20" height="22" rx="3" fill="#f8efe2"/>
+      </g>
+    </svg>`,
+    getAnswer(pref) {
+      const m = {
+        "北海道": "サビオ",
+        "青森県": "カットバン", "岩手県": "カットバン", "宮城県": "カットバン", "秋田県": "カットバン", "山形県": "カットバン", "福島県": "カットバン",
+        "新潟県": "カットバン", "富山県": "キズバン", "石川県": "カットバン", "福井県": "カットバン",
+        "静岡県": "カットバン", "長野県": "バンソーコー", "山梨県": "リバテープ",
+        "奈良県": "リバテープ",
+        "鳥取県": "カットバン", "島根県": "カットバン", "広島県": "サビオ", "山口県": "カットバン",
+        "徳島県": "バンドエイド", "香川県": "バンドエイド", "愛媛県": "バンドエイド", "高知県": "カットバン",
+        "福岡県": "リバテープ", "佐賀県": "リバテープ", "長崎県": "カットバン", "熊本県": "リバテープ", "大分県": "リバテープ", "宮崎県": "カットバン", "鹿児島県": "リバテープ", "沖縄県": "バンドエイド",
+      };
+      return m[pref] || "バンドエイド";
+    }
+  },
+  {
+    id: "uwabaki",
+    prompt: "学校で履くくつ",
+    sub: "教室・廊下用",
+    power: "強",
+    powerClass: "",
+    desc: "関東は「上履き」、北海道・東北・北陸は「ズック」、関西・中国は「上靴」、九州や岡山は「バレーシューズ」と呼ぶ傾向があります。",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 64 C16 48, 28 38, 42 40 L48 48 C58 50, 78 52, 86 60 C89 63, 88 70, 82 72 L20 72 C16 72, 16 68, 16 64 Z" fill="#ffffff" stroke="#3b4958" stroke-width="3"/>
+      <path d="M16 66 L86 66 L84 72 L18 72 Z" fill="#2d72d2"/>
+      <path d="M48 48 Q64 46 72 58" fill="none" stroke="#e04f4f" stroke-width="4" stroke-linecap="round"/>
+      <path d="M18 60 Q28 54 34 62" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+    </svg>`,
+    getAnswer(pref) {
+      const m = {
+        "北海道": "ズック",
+        "青森県": "ズック", "岩手県": "ズック", "宮城県": "ズック", "秋田県": "ズック", "山形県": "ズック", "福島県": "ズック",
+        "新潟県": "ズック", "富山県": "ズック", "石川県": "ズック", "福井県": "バレーシューズ",
+        "滋賀県": "上靴", "京都府": "上靴", "大阪府": "上靴", "兵庫県": "上靴", "奈良県": "上靴", "和歌山県": "上靴", "三重県": "上靴",
+        "鳥取県": "上靴", "島根県": "上靴", "岡山県": "バレーシューズ", "広島県": "上靴", "山口県": "上靴",
+        "香川県": "上靴", "徳島県": "上靴", "愛媛県": "上靴", "高知県": "上靴",
+        "福岡県": "バレーシューズ", "佐賀県": "バレーシューズ", "長崎県": "バレーシューズ", "熊本県": "バレーシューズ", "大分県": "バレーシューズ", "宮崎県": "バレーシューズ", "鹿児島県": "バレーシューズ", "沖縄県": "バレーシューズ",
+      };
+      return m[pref] || "上履き";
+    }
+  },
+  {
+    id: "mozoshi",
+    prompt: "発表で使うデカい紙",
+    sub: "文化祭・自由研究",
+    power: "ピンポイント強",
+    powerClass: "super",
+    desc: "全国的には「模造紙」ですが、愛知・岐阜・三重では「B紙」、香川・長野などでは「大判紙」、広島では「広用紙」、福岡・佐賀では「鳥の子紙」と呼ばれることがあります。",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="16" width="60" height="68" rx="4" fill="#fffaf0" stroke="#9b8c76" stroke-width="2.5"/>
+      <ellipse cx="20" cy="78" rx="6" ry="8" fill="#efe4d2" stroke="#9b8c76" stroke-width="2"/>
+      <rect x="28" y="26" width="44" height="6" rx="2" fill="#d94f3d" opacity="0.8"/>
+      <line x1="28" y1="42" x2="72" y2="42" stroke="#cbd5e1" stroke-width="3"/>
+      <line x1="28" y1="52" x2="64" y2="52" stroke="#cbd5e1" stroke-width="3"/>
+      <line x1="28" y1="62" x2="70" y2="62" stroke="#cbd5e1" stroke-width="3"/>
+      <circle cx="64" cy="70" r="8" fill="#1d6f72" opacity="0.25"/>
+    </svg>`,
+    getAnswer(pref) {
+      const m = {
+        "愛知県": "B紙", "岐阜県": "B紙", "三重県": "B紙",
+        "長野県": "大判紙", "石川県": "大判紙",
+        "香川県": "大判紙", "愛媛県": "大判紙", "高知県": "大判紙", "徳島県": "大判紙",
+        "広島県": "広用紙",
+        "鳥取県": "ガンピ", "島根県": "ガンピ",
+        "福岡県": "鳥の子紙", "佐賀県": "鳥の子紙",
+        "青森県": "全紙", "秋田県": "全紙",
+      };
+      return m[pref] || "模造紙";
+    }
+  },
+  {
+    id: "scoop",
+    prompt: "大きい穴掘り道具",
+    sub: "雪かき・工事サイズ",
+    power: "中",
+    powerClass: "",
+    desc: "東日本は大きい方を「スコップ」、小さい園芸用を「シャベル」と呼ぶのに対し、西日本は大きい方が「シャベル」、小さい方が「スコップ」と逆転する有名なネタ！",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="28" y1="72" x2="70" y2="30" stroke="#9a6b3e" stroke-width="8" stroke-linecap="round"/>
+      <path d="M66 24 L76 14 L86 24 L76 34 Z" fill="none" stroke="#c84b31" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M18 62 L38 82 C28 90, 14 90, 10 86 C6 82, 10 70, 18 62 Z" fill="#6e7b8b" stroke="#3b4654" stroke-width="2.5"/>
+      <line x1="22" y1="68" x2="32" y2="78" stroke="#94a3b8" stroke-width="2"/>
+    </svg>`,
+    getAnswer(pref) {
+      const west = ["滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","三重県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県","愛知県","岐阜県","福井県"];
+      return west.includes(pref) ? "シャベル" : "スコップ";
+    }
+  },
+  {
+    id: "mcd",
+    prompt: "ハンバーガーのお店",
+    sub: "赤い看板のM",
+    power: "強",
+    powerClass: "",
+    desc: "全国的には「マック」が多数派ですが、大阪・京都・兵庫・奈良・滋賀・和歌山・三重の近畿圏では「マクド」と略すのが定番！",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="14" y="14" width="72" height="72" rx="16" fill="#d93829"/>
+      <path d="M26 70 Q26 28 38 28 Q50 28 50 58 Q50 28 62 28 Q74 28 74 70" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    getAnswer(pref) {
+      const makudo = ["大阪府","京都府","兵庫県","奈良県","滋賀県","和歌山県","三重県"];
+      return makudo.includes(pref) ? "マクド" : "マック";
+    }
+  },
+  {
+    id: "nikuman",
+    prompt: "コンビニの白いアレ",
+    sub: "冬のレジ横",
+    power: "強",
+    powerClass: "",
+    desc: "東日本や九州などは「肉まん」ですが、関西（大阪・京都・兵庫・奈良・滋賀・和歌山）では「豚まん」と呼ぶのが一般的！",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 68 C16 40, 32 24, 50 24 C68 24, 84 40, 82 68 C82 76, 70 80, 50 80 C30 80, 18 76, 18 68 Z" fill="#fffaf0" stroke="#cbbba0" stroke-width="2.5"/>
+      <path d="M50 24 Q42 36 46 44 M50 24 Q58 36 54 44 M50 24 L50 42" fill="none" stroke="#d5c6ac" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="22" y="76" width="56" height="8" rx="3" fill="#e5d8c2"/>
+      <path d="M36 16 Q33 10 38 6" fill="none" stroke="#d8cfc2" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M60 15 Q57 9 62 5" fill="none" stroke="#d8cfc2" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    getAnswer(pref) {
+      const butaman = ["大阪府","京都府","兵庫県","奈良県","滋賀県","和歌山県"];
+      return butaman.includes(pref) ? "豚まん" : "肉まん";
+    }
+  },
+  {
+    id: "thumbtack",
+    prompt: "壁に貼る針のアレ",
+    sub: "掲示板・ポスター",
+    power: "中",
+    powerClass: "",
+    desc: "東日本を中心に「画鋲（がびょう）」、関西・中国・四国・九州など西日本を中心に「押しピン」と呼ばれることが多いです。",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,86 44,58 56,58" fill="#7c8a99"/>
+      <ellipse cx="50" cy="56" rx="22" ry="8" fill="#d94f3d"/>
+      <rect x="38" y="30" width="24" height="24" rx="4" fill="#e6604e"/>
+      <ellipse cx="50" cy="28" rx="20" ry="7" fill="#f07e6e"/>
+      <ellipse cx="44" cy="26" rx="6" ry="2" fill="#ffd2cc" opacity="0.7"/>
+    </svg>`,
+    getAnswer(pref) {
+      const oshipin = ["愛知県","岐阜県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+      return oshipin.includes(pref) ? "押しピン" : "画鋲";
+    }
+  },
+  {
+    id: "bicycle",
+    prompt: "ペダルをこぐ乗り物",
+    sub: "通学・おでかけ",
+    power: "ピンポイント強",
+    powerClass: "super",
+    desc: "全国的には「チャリ」「チャリンコ」などですが、愛知・岐阜・三重では「ケッタ（ケッタマシーン）」という超ユニークな呼び名が超有名！",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="64" r="15" fill="none" stroke="#2d3b48" stroke-width="4.5"/>
+      <circle cx="76" cy="64" r="15" fill="none" stroke="#2d3b48" stroke-width="4.5"/>
+      <path d="M24 64 L44 64 L58 42 L36 42 Z" fill="none" stroke="#1d6f72" stroke-width="4.5" stroke-linejoin="round"/>
+      <line x1="58" y1="42" x2="76" y2="64" stroke="#1d6f72" stroke-width="4.5"/>
+      <line x1="54" y1="32" x2="66" y2="32" stroke="#2d3b48" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="58" y1="42" x2="55" y2="32" stroke="#2d3b48" stroke-width="4"/>
+      <line x1="30" y1="38" x2="42" y2="38" stroke="#d94f3d" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+    getAnswer(pref) {
+      if (["愛知県","岐阜県","三重県"].includes(pref)) return "ケッタ";
+      if (["大阪府","京都府","兵庫県","奈良県","滋賀県","和歌山県","北海道"].includes(pref)) return "チャリンコ";
+      return "チャリ";
+    }
+  },
+  {
+    id: "gymclothes",
+    prompt: "体育の時間の服",
+    sub: "運動会・体育館",
+    power: "中",
+    powerClass: "",
+    desc: "全国的には「体操服」「体操着」が多いですが、東北・北海道・新潟などでは「運動着」や「ジャージ」と呼ぶ地域もあります。",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 22 L14 34 L22 48 L32 42 L32 80 L68 80 L68 42 L78 48 L86 34 L70 22 L60 22 Q50 32 40 22 Z" fill="#ffffff" stroke="#2c3e50" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 22 Q50 32 60 22" fill="none" stroke="#2d72d2" stroke-width="4"/>
+      <rect x="38" y="42" width="24" height="14" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="42" y1="49" x2="58" y2="49" stroke="#2c3e50" stroke-width="2"/>
+    </svg>`,
+    getAnswer(pref) {
+      if (["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","新潟県","長野県"].includes(pref)) return "運動着";
+      if (["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県","静岡県","愛知県","岐阜県"].includes(pref)) return "体操着";
+      return "体操服";
+    }
+  },
+];
+
+// =====================================================
+// Random Character SVG Generator
+// =====================================================
+function generateCharacterAppearance() {
+  const skinColors = ["#fde0c4", "#f7d2b4", "#ecc19c"];
+  const hairColors = ["#2b211a", "#4a3326", "#1d2430", "#61412f", "#3d2c35"];
+  const shirtColors = ["#2f7a78", "#c8553d", "#3b6fa0", "#6c5b7b", "#4f772d", "#d4882a"];
+  const hairStyles = ["short", "bob", "parted", "curly"];
+  return {
+    skin: skinColors[Math.floor(Math.random() * skinColors.length)],
+    hair: hairColors[Math.floor(Math.random() * hairColors.length)],
+    shirt: shirtColors[Math.floor(Math.random() * shirtColors.length)],
+    style: hairStyles[Math.floor(Math.random() * hairStyles.length)],
+    glasses: Math.random() < 0.35,
+  };
+}
+
+function renderCharacterSVG(app, mood = "idle") {
+  let hairBack = "";
+  let hairFront = "";
+  if (app.style === "bob") {
+    hairBack = `<path d="M36 58 Q34 26 70 26 Q106 26 104 58 L108 108 Q96 104 92 94 L48 94 Q44 104 32 108 Z" fill="${app.hair}"/>`;
+    hairFront = `<path d="M38 60 Q48 42 70 46 Q92 42 102 60 Q100 32 70 32 Q40 32 38 60 Z" fill="${app.hair}"/>`;
+  } else if (app.style === "parted") {
+    hairFront = `<path d="M38 62 Q38 28 70 28 Q102 28 102 62 Q94 44 74 44 Q58 44 44 58 Z" fill="${app.hair}"/>`;
+  } else if (app.style === "curly") {
+    hairFront = `<circle cx="48" cy="40" r="14" fill="${app.hair}"/><circle cx="70" cy="34" r="16" fill="${app.hair}"/><circle cx="92" cy="40" r="14" fill="${app.hair}"/><circle cx="40" cy="54" r="11" fill="${app.hair}"/><circle cx="100" cy="54" r="11" fill="${app.hair}"/>`;
+  } else {
+    hairFront = `<path d="M38 58 Q40 28 70 26 Q100 28 102 58 Q96 42 84 44 Q70 38 54 46 Q44 44 38 58 Z" fill="${app.hair}"/>`;
+  }
+
+  let eyes = `<circle cx="57" cy="68" r="4" fill="#1f2937"/><circle cx="83" cy="68" r="4" fill="#1f2937"/>
+              <circle cx="58.5" cy="66.5" r="1.3" fill="#fff"/><circle cx="84.5" cy="66.5" r="1.3" fill="#fff"/>`;
+  let mouth = `<path d="M62 84 Q70 90 78 84" fill="none" stroke="#8b4d3b" stroke-width="3" stroke-linecap="round"/>`;
+
+  if (mood === "talk") {
+    mouth = `<ellipse cx="70" cy="86" rx="8" ry="6" fill="#b94a48"/>
+             <path d="M64 83 L76 83" stroke="#fff" stroke-width="2"/>`;
+  } else if (mood === "happy") {
+    eyes = `<path d="M51 68 Q57 62 63 68" fill="none" stroke="#1f2937" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M77 68 Q83 62 89 68" fill="none" stroke="#1f2937" stroke-width="3.2" stroke-linecap="round"/>`;
+    mouth = `<path d="M60 82 Q70 95 80 82 Z" fill="#c94b4b"/>`;
+  } else if (mood === "surprised") {
+    eyes = `<circle cx="57" cy="68" r="4.8" fill="#1f2937"/><circle cx="83" cy="68" r="4.8" fill="#1f2937"/>
+            <circle cx="58.5" cy="66" r="1.5" fill="#fff"/><circle cx="84.5" cy="66" r="1.5" fill="#fff"/>`;
+    mouth = `<ellipse cx="70" cy="87" rx="5.5" ry="6.5" fill="#8b4d3b"/>`;
+  }
+
+  const glasses = app.glasses
+    ? `<circle cx="57" cy="68" r="9.5" fill="none" stroke="#2d3748" stroke-width="2.4"/>
+       <circle cx="83" cy="68" r="9.5" fill="none" stroke="#2d3748" stroke-width="2.4"/>
+       <line x1="66.5" y1="68" x2="73.5" y2="68" stroke="#2d3748" stroke-width="2.4"/>`
+    : "";
+
+  return `<svg viewBox="0 0 140 150" xmlns="http://www.w3.org/2000/svg">
+    ${hairBack}
+    <!-- Body -->
+    <path d="M22 148 Q26 108 70 108 Q114 108 118 148 Z" fill="${app.shirt}"/>
+    <path d="M56 108 L70 124 L84 108" fill="#ffffff" opacity="0.9"/>
+    <!-- Neck -->
+    <rect x="61" y="94" width="18" height="18" rx="6" fill="${app.skin}"/>
+    <!-- Ears -->
+    <circle cx="38" cy="70" r="8" fill="${app.skin}"/>
+    <circle cx="102" cy="70" r="8" fill="${app.skin}"/>
+    <!-- Face -->
+    <rect x="40" y="38" width="60" height="62" rx="28" fill="${app.skin}"/>
+    <!-- Cheeks -->
+    <ellipse cx="49" cy="78" rx="6" ry="3.5" fill="#f39c9c" opacity="0.45"/>
+    <ellipse cx="91" cy="78" rx="6" ry="3.5" fill="#f39c9c" opacity="0.45"/>
+    ${hairFront}
+    ${eyes}
+    ${glasses}
+    ${mouth}
+  </svg>`;
+}
+
+// =====================================================
+// Game State
+// =====================================================
+const state = {
+  score: 0,
+  streak: 0,
+  round: 1,
+  targetPref: null,
+  character: null,
+  deck: [],
+  hand: [],
+  clues: [], // { card, answer }
+  selectedPref: null,
+  phase: "title", // title | ask | ready | guess | result
+  animating: false,
+};
+
+// DOM refs
+const $ = id => document.getElementById(id);
+
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  $("screen-" + name).classList.add("active");
+}
+
+function updateHUD() {
+  $("hud-score").textContent = state.score;
+  $("hud-streak").textContent = state.streak;
+  $("hud-round").textContent = state.round;
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Build Japan tile map once
+function buildJapanMap() {
+  const map = $("japan-map");
+  map.innerHTML = "";
+  PREFS.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = `pref-tile r-${p.region}`;
+    btn.textContent = p.short;
+    btn.title = `${p.id}（${p.regName}）`;
+    btn.dataset.pref = p.id;
+    btn.style.gridColumn = `${p.col} / span ${p.colSpan || 1}`;
+    btn.style.gridRow = `${p.row} / span ${p.rowSpan || 1}`;
+    btn.addEventListener("click", () => selectPref(p.id));
+    map.appendChild(btn);
+  });
+}
+
+function selectPref(prefId) {
+  sfxClick();
+  state.selectedPref = prefId;
+  document.querySelectorAll(".pref-tile").forEach(el => {
+    el.classList.toggle("selected", el.dataset.pref === prefId);
+  });
+  const p = PREF_MAP[prefId];
+  $("selected-pref-name").textContent = `${prefId}（${p.regName}）`;
+  $("btn-submit-guess").disabled = false;
+}
+
+function applyMapFilter() {
+  const enabled = $("toggle-filter").checked;
+  document.querySelectorAll(".pref-tile").forEach(el => {
+    if (!enabled) {
+      el.classList.remove("dimmed");
+      return;
+    }
+    const prefId = el.dataset.pref;
+    const match = state.clues.every(c => c.card.getAnswer(prefId) === c.answer);
+    el.classList.toggle("dimmed", !match);
+  });
+}
+
+// Prepare deck biased slightly so target prefecture has informative answers
+function prepareDeck(prefId) {
+  const freqMap = {};
+  CARDS.forEach(card => {
+    const ans = card.getAnswer(prefId);
+    const count = PREFS.filter(p => card.getAnswer(p.id) === ans).length;
+    freqMap[card.id] = count;
+  });
+
+  // Sort cards into "distinctive" (<= 18 prefs share this answer) and "common"
+  const distinctive = shuffle(CARDS.filter(c => freqMap[c.id] <= 18));
+  const common = shuffle(CARDS.filter(c => freqMap[c.id] > 18));
+
+  // Ensure initial hand & early draws have at least 2 distinctive cards
+  const ordered = [];
+  if (distinctive.length >= 2) {
+    ordered.push(distinctive.shift(), distinctive.shift());
+  }
+  const rest = shuffle([...distinctive, ...common]);
+  ordered.push(...rest);
+  return shuffle(ordered.slice(0, 3)).concat(ordered.slice(3));
+}
+
+function startRound() {
+  state.targetPref = PREFS[Math.floor(Math.random() * PREFS.length)];
+  state.character = generateCharacterAppearance();
+  state.deck = prepareDeck(state.targetPref.id);
+  state.hand = state.deck.splice(0, 3);
+  state.clues = [];
+  state.selectedPref = null;
+  state.phase = "ask";
+  state.animating = false;
+
+  updateHUD();
+  $("character-box").innerHTML = renderCharacterSVG(state.character, "idle");
+  $("speech-meta").textContent = "初対面の相手";
+  $("speech-text").innerHTML = `こんにちは！下のカードから1枚見せてくれたら、地元でなんて呼ぶか答えるよ！`;
+  $("shown-preview").style.display = "none";
+
+  $("hand-section").style.display = "block";
+  $("guess-cta-bar").style.display = "none";
+  $("guess-section").classList.remove("active");
+  $("toggle-filter").checked = false;
+  $("selected-pref-name").textContent = "まだ選ばれていません";
+  $("btn-submit-guess").disabled = true;
+  document.querySelectorAll(".pref-tile").forEach(el => {
+    el.classList.remove("selected", "dimmed");
+  });
+
+  renderClueBar();
+  renderHand(true);
+  showScreen("play");
+}
+
+function renderClueBar() {
+  const bar = $("clue-bar");
+  bar.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const clue = state.clues[i];
+    const slot = document.createElement("div");
+    slot.className = "clue-slot" + (clue ? " filled" : "");
+    if (clue) {
+      slot.innerHTML = `
+        <div class="clue-slot-num">${i + 1}</div>
+        <div class="clue-slot-icon">${clue.card.svg}</div>
+        <div class="clue-slot-body">
+          <div class="clue-slot-label">${clue.card.prompt}</div>
+          <div class="clue-slot-answer">「${clue.answer}」</div>
+        </div>
+      `;
+    } else {
+      slot.innerHTML = `
+        <div class="clue-slot-num">${i + 1}</div>
+        <div class="clue-slot-empty">質問 ${i + 1} の記録</div>
+      `;
+    }
+    bar.appendChild(slot);
+  }
+}
+
+function renderHand(enteringAll = false, enteredIndex = -1) {
+  const remain = 3 - state.clues.length;
+  $("turn-indicator").textContent = remain > 0 ? `残り質問 ${remain}回` : "質問終了！";
+
+  const container = $("hand-cards");
+  container.innerHTML = "";
+  state.hand.forEach((card, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "play-card";
+    if (enteringAll || idx === enteredIndex) {
+      btn.classList.add("entering");
+    }
+    btn.disabled = remain <= 0 || state.animating;
+    btn.innerHTML = `
+      <span class="card-power ${card.powerClass}">${card.power}</span>
+      <div class="card-art">${card.svg}</div>
+      <div>
+        <div class="card-prompt">${card.prompt}</div>
+        <div class="card-sub">${card.sub}</div>
+        <div class="card-cta">これを見せる</div>
+      </div>
+    `;
+    btn.addEventListener("click", () => askCard(idx));
+    container.appendChild(btn);
+  });
+}
+
+function askCard(handIndex) {
+  if (state.phase !== "ask" || state.animating || state.clues.length >= 3) return;
+  state.animating = true;
+  sfxCard();
+
+  const card = state.hand[handIndex];
+  const answer = card.getAnswer(state.targetPref.id);
+  state.clues.push({ card, answer });
+
+  // Draw replacement card from deck
+  if (state.deck.length > 0) {
+    state.hand[handIndex] = state.deck.shift();
+  }
+
+  // Character reaction
+  const charBox = $("character-box");
+  charBox.innerHTML = renderCharacterSVG(state.character, "talk");
+  charBox.classList.remove("talk");
+  void charBox.offsetWidth;
+  charBox.classList.add("talk");
+
+  const bubble = $("speech-bubble");
+  bubble.classList.remove("pop");
+  void bubble.offsetWidth;
+  bubble.classList.add("pop");
+
+  const lines = [
+    `あぁ、それなら地元では <span class="answer-word">${answer}</span> って呼ぶよ！`,
+    `んー、それは <span class="answer-word">${answer}</span> だね！`,
+    `それ？ 私はずっと <span class="answer-word">${answer}</span> って呼んでたよ！`,
+    `懐かしいな〜。うちの方だと <span class="answer-word">${answer}</span> かな！`,
+  ];
+  const msg = lines[Math.floor(Math.random() * lines.length)];
+
+  $("speech-meta").textContent = `質問 ${state.clues.length} / 3 への回答`;
+  $("speech-text").innerHTML = msg;
+  const preview = $("shown-preview");
+  preview.style.display = "flex";
+  preview.innerHTML = `${card.svg}<span>見せたカード：<strong>${card.prompt}</strong></span>`;
+
+  renderClueBar();
+  sfxAnswer();
+
+  setTimeout(() => {
+    state.animating = false;
+    if (state.clues.length >= 3) {
+      state.phase = "ready";
+      $("guess-cta-bar").style.display = "flex";
+      renderHand(false, -1);
+    } else {
+      renderHand(false, handIndex);
+    }
+  }, 320);
+}
+
+function goToGuessPhase() {
+  sfxClick();
+  state.phase = "guess";
+  $("hand-section").style.display = "none";
+  $("guess-section").classList.add("active");
+  $("speech-meta").textContent = "さあ、推理タイム！";
+  $("speech-text").innerHTML = `3つのヒントが出揃ったよ。私はどこの都道府県出身でしょう？`;
+  $("shown-preview").style.display = "none";
+  applyMapFilter();
+}
+
+function submitGuess() {
+  if (!state.selectedPref) return;
+  const guessPref = PREF_MAP[state.selectedPref];
+  const truth = state.targetPref;
+  const banner = $("result-banner");
+  banner.className = "result-banner";
+
+  let gained = 0;
+  let mood = "idle";
+  let verdict = "";
+  let line = "";
+
+  if (guessPref.id === truth.id) {
+    gained = 1000;
+    state.streak += 1;
+    verdict = "🎉 ドンピシャ正解！";
+    banner.classList.add("perfect");
+    mood = "happy";
+    line = `すごい！大正解！<strong>${truth.id}</strong>出身なんだよ！よくわかったね！`;
+    sfxPerfect();
+    launchConfetti();
+  } else if (guessPref.region === truth.region) {
+    gained = 400;
+    state.streak = 0;
+    verdict = `👍 おしい！同じ「${truth.regName}」地方！`;
+    banner.classList.add("close");
+    mood = "surprised";
+    line = `惜しい〜！同じ${truth.regName}地方だけど、正解は<strong>${truth.id}</strong>でした！`;
+    sfxClose();
+  } else {
+    gained = 100;
+    state.streak = 0;
+    verdict = "😅 残念！ハズレ…";
+    banner.classList.add("miss");
+    mood = "idle";
+    line = `ざんねん！正解は<strong>${truth.id}（${truth.regName}）</strong>でした！`;
+    sfxMiss();
+  }
+
+  state.score += gained;
+  updateHUD();
+
+  $("result-verdict").textContent = verdict;
+  $("result-score-gain").textContent = `+${gained}点（累計 ${state.score}点）`;
+  $("res-guess").textContent = guessPref.id;
+  $("res-truth").textContent = truth.id;
+  $("res-character-box").innerHTML = renderCharacterSVG(state.character, mood);
+  $("res-speech-meta").textContent = `${truth.id}出身（${truth.regName}）`;
+  $("res-speech-text").innerHTML = line;
+
+  // Render explanations for the 3 clues
+  const expList = $("explanation-list");
+  expList.innerHTML = "";
+  state.clues.forEach(c => {
+    const item = document.createElement("div");
+    item.className = "exp-item";
+    item.innerHTML = `
+      <div class="exp-icon">${c.card.svg}</div>
+      <div class="exp-body">
+        <h4>${c.card.prompt} → <span class="exp-ans">「${c.answer}」</span></h4>
+        <p>${c.card.desc}</p>
+      </div>
+    `;
+    expList.appendChild(item);
+  });
+
+  state.phase = "result";
+  showScreen("result");
+}
+
+// =====================================================
+// Confetti Effect
+// =====================================================
+function launchConfetti() {
+  const canvas = $("confetti");
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  const ctx = canvas.getContext("2d");
+  const colors = ["#d94f3d", "#e8a838", "#1d6f72", "#3b82f6", "#9333ea", "#16a34a"];
+  const pieces = Array.from({ length: 90 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 80,
+    w: 6 + Math.random() * 6,
+    h: 8 + Math.random() * 8,
+    vx: (Math.random() - 0.5) * 4,
+    vy: 3 + Math.random() * 4,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.25,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  let frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 110) {
+      requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+  tick();
+}
+
+// =====================================================
+// Init
+// =====================================================
+function init() {
+  // Title preview cards
+  const previewWrap = $("title-preview-cards");
+  ["imagawayaki", "bandage", "uwabaki"].forEach(id => {
+    const c = CARDS.find(x => x.id === id);
+    const el = document.createElement("div");
+    el.className = "mini-card";
+    el.innerHTML = `${c.svg}<span>${c.prompt}</span>`;
+    previewWrap.appendChild(el);
+  });
+
+  buildJapanMap();
+
+  $("btn-start").addEventListener("click", () => {
+    sfxClick();
+    state.score = 0;
+    state.streak = 0;
+    state.round = 1;
+    startRound();
+  });
+
+  $("btn-go-guess").addEventListener("click", goToGuessPhase);
+  $("btn-submit-guess").addEventListener("click", submitGuess);
+  $("toggle-filter").addEventListener("change", () => {
+    sfxClick();
+    applyMapFilter();
+  });
+
+  $("btn-next-round").addEventListener("click", () => {
+    sfxClick();
+    state.round += 1;
+    startRound();
+  });
+
+  $("btn-to-title").addEventListener("click", () => {
+    sfxClick();
+    showScreen("title");
+  });
+
+  $("sound-toggle").addEventListener("click", () => {
+    soundOn = !soundOn;
+    $("sound-toggle").textContent = soundOn ? "🔊 ON" : "🔇 OFF";
+  });
+}
+
+init();
+</script>
+</body>
+</html>

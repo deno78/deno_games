@@ -85,3 +85,4 @@ Deno/Web games collection.
 - [72. ハロウィーン・ドアベル・パニック (Halloween Doorbell Panic)](./72/index.html)
 - [73. 山手線タイムトラベラー・ミッション (Yamanote Line Time Traveler Mission)](./73/index.html)
 - [74. システム規模ステップ数解析ツール (Digital Agency Style System Step Analyzer)](./74/index.html)
+- [75. なんて呼ぶ？ 出身地あてゲーム (Regional Calling Name Deduction)](./75/index.html)
