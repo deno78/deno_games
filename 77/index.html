@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旗印・方言統一伝 | NO.77</title>
+<style>
+  :root {
+    --bg: #f4ece0;
+    --panel: #fffdf8;
+    --ink: #1f2937;
+    --muted: #64707d;
+    --border: #dfd1bb;
+    --gold: #d99b26;
+    --gold-light: #fef3c7;
+
+    --player: #2563eb;
+    --player-dark: #1d4ed8;
+    --player-soft: #dbeafe;
+    --player-1: #93c5fd;
+    --player-2: #3b82f6;
+    --player-3: #1d4ed8;
+
+    --cpu: #dc2626;
+    --cpu-dark: #b91c1c;
+    --cpu-soft: #fee2e2;
+
+    --battle: #7c3aed;
+    --battle-soft: #ede9fe;
+
+    --neutral: #d8dee6;
+    --neutral-ink: #475569;
+
+    --shadow: 0 10px 28px rgba(31, 41, 55, 0.12);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(220, 38, 38, 0.08), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(217, 155, 38, 0.12), transparent 45%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1040px;
+    background: var(--panel);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    border: 2px solid #e3d5be;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #confetti {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1b2a4a 0%, #2b3f6b 60%, #4c2330 100%);
+    color: #fff;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    background: var(--gold);
+    color: #1f2937;
+    font-weight: 900;
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+  }
+
+  header h1 {
+    font-size: 1.18rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.15s;
+  }
+
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  /* Screens */
+  .screen {
+    display: none;
+    padding: 18px;
+  }
+
+  .screen.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Buttons */
+  .primary-btn {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 34px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  .primary-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.42);
+  }
+
+  .primary-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .primary-btn:disabled {
+    background: #b6c0ce;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .accent-btn {
+    background: linear-gradient(135deg, #d94f3d 0%, #b91c1c 100%);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 34px;
+    font-size: 1.05rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(185, 28, 28, 0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .accent-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(185, 28, 28, 0.45);
+  }
+
+  .accent-btn:disabled {
+    background: #b6c0ce;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .secondary-btn {
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid #d5c6ad;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .secondary-btn:hover {
+    background: #f7f0e4;
+    border-color: #bfa986;
+  }
+
+  .mini-btn {
+    background: #fff;
+    color: #1b2a4a;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .mini-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  /* Title Screen */
+  .title-screen {
+    text-align: center;
+    padding: 30px 20px 36px;
+  }
+
+  .title-hero {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .banner-card {
+    width: 96px;
+    height: 118px;
+    background: linear-gradient(180deg, #fff 0%, #faf3e6 100%);
+    border: 2px solid #d5c4a7;
+    border-radius: 12px 12px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    box-shadow: 0 8px 16px rgba(31, 41, 55, 0.1);
+    position: relative;
+  }
+
+  .banner-card::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 10px;
+    right: 10px;
+    height: 6px;
+    border-radius: 4px;
+    background: #5b3f30;
+  }
+
+  .banner-card:nth-child(1) { transform: rotate(-7deg); border-top: 4px solid var(--player); }
+  .banner-card:nth-child(2) { transform: translateY(-8px); border-top: 4px solid var(--gold); }
+  .banner-card:nth-child(3) { transform: rotate(7deg); border-top: 4px solid var(--cpu); }
+
+  .banner-card svg {
+    width: 58px;
+    height: 58px;
+  }
+
+  .banner-card span {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #374151;
+    margin-top: 4px;
+  }
+
+  .title-kicker {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.14em;
+    background: #1b2a4a;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .title-screen h2 {
+    font-size: 2.1rem;
+    font-weight: 900;
+    color: #1b2a4a;
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .title-screen .subtitle {
+    color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.7;
+    max-width: 580px;
+    margin: 0 auto 22px;
+  }
+
+  .rule-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 720px;
+    margin: 0 auto 22px;
+  }
+
+  .rule-step {
+    background: #f9f4eb;
+    border: 1.5px solid #e5d6bd;
+    border-radius: 14px;
+    padding: 13px 12px;
+    text-align: center;
+  }
+
+  .rule-step .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1b2a4a;
+    color: var(--gold);
+    font-weight: 900;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .rule-step h3 {
+    font-size: 0.92rem;
+    margin-bottom: 4px;
+    color: #1b2a4a;
+  }
+
+  .rule-step p {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f3ecdf;
+    border: 1.5px solid #dfd0b8;
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .mode-switch button {
+    border: none;
+    background: transparent;
+    color: #4b5563;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .mode-switch button.active {
+    background: #1b2a4a;
+    color: #fff;
+  }
+
+  /* Power Gauge */
+  .power-panel {
+    background: #f8f3ea;
+    border: 1.5px solid #e2d3bc;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+
+  .power-labels {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .power-side {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .power-side.player { color: var(--player-dark); }
+  .power-side.cpu { color: var(--cpu-dark); }
+  .power-center { color: var(--muted); font-size: 0.76rem; font-weight: 800; }
+
+  .gauge-track {
+    width: 100%;
+    height: 16px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid #cbd5e1;
+  }
+
+  .gauge-seg {
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .gauge-seg.player { background: linear-gradient(90deg, #1d4ed8, #3b82f6); }
+  .gauge-seg.battle { background: var(--battle); }
+  .gauge-seg.neutral { background: #cbd5e1; }
+  .gauge-seg.cpu { background: linear-gradient(90deg, #ef4444, #b91c1c); }
+
+  /* Phase Status Banner */
+  .phase-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .phase-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1b2a4a;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 900;
+  }
+
+  .phase-badge.battle { background: linear-gradient(90deg, #1d4ed8, #b91c1c); }
+  .phase-badge.win { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
+  .phase-badge.lose { background: linear-gradient(90deg, #b91c1c, #dc2626); }
+
+  .phase-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Map Area */
+  .map-frame {
+    background: #e9f2f7;
+    border: 2px solid #c6dbe7;
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #475569;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+  }
+
+  .map-scroll {
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .japan-map {
+    display: grid;
+    grid-template-columns: repeat(15, minmax(46px, 1fr));
+    grid-template-rows: repeat(11, 33px);
+    gap: 4px;
+    min-width: 720px;
+    padding: 4px;
+  }
+
+  .pref-tile {
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 7px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--neutral-ink);
+    background: var(--neutral);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background-color 0.3s ease, color 0.25s ease, transform 0.18s ease, box-shadow 0.3s ease, border-color 0.25s ease;
+    padding: 0 2px;
+    user-select: none;
+  }
+
+  .pref-tile:hover {
+    transform: scale(1.12);
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+
+  .pref-tile.selected-info {
+    border-color: #111827 !important;
+    box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(0, 0, 0, 0.25);
+    z-index: 12;
+  }
+
+  /* Preview Glow States */
+  .pref-tile.preview-1 {
+    background: var(--player-1);
+    color: #0f172a;
+    border-color: #60a5fa;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.35);
+  }
+
+  .pref-tile.preview-2 {
+    background: var(--player-2);
+    color: #fff;
+    border-color: #93c5fd;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.5);
+  }
+
+  .pref-tile.preview-3 {
+    background: var(--player-3);
+    color: #fff;
+    border-color: var(--gold);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 16px rgba(29, 78, 216, 0.72), 0 0 4px rgba(217, 155, 38, 0.8);
+    animation: pulseGlow 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.14); }
+  }
+
+  /* Battle / Final Ownership States */
+  .pref-tile.owner-player {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    border-color: #93c5fd;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .pref-tile.owner-player.strong {
+    background: linear-gradient(135deg, #1e40af, #1d4ed8);
+    border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(217, 155, 38, 0.45);
+  }
+
+  .pref-tile.owner-cpu {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    border-color: #fca5a5;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .pref-tile.owner-cpu.strong {
+    background: linear-gradient(135deg, #991b1b, #dc2626);
+    border-color: #fde68a;
+  }
+
+  .pref-tile.owner-battle {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: #fff;
+    border-color: #ddd6fe;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .pref-tile.owner-neutral {
+    background: #e2e8f0;
+    color: #64748b;
+    border-color: #cbd5e1;
+  }
+
+  .pref-tile.capturing {
+    animation: tilePop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 8;
+  }
+
+  @keyframes tilePop {
+    0% { transform: scale(0.82); filter: brightness(1.5); }
+    55% { transform: scale(1.22); filter: brightness(1.2); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
+
+  .pref-tile.is-capital::after {
+    content: "👑";
+    position: absolute;
+    top: -10px;
+    right: -6px;
+    font-size: 0.85rem;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+    z-index: 15;
+  }
+
+  /* Tooltip / Inspector Bar under map */
+  .inspector {
+    margin-top: 8px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid #d5e2ea;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-height: 40px;
+  }
+
+  .inspector-name {
+    font-weight: 900;
+    color: #1b2a4a;
+    margin-right: 6px;
+  }
+
+  .inspector-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .ins-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+  }
+
+  .ins-tag.p-hit {
+    background: var(--player-soft);
+    color: var(--player-dark);
+    border-color: #93c5fd;
+  }
+
+  .ins-tag.c-hit {
+    background: var(--cpu-soft);
+    color: var(--cpu-dark);
+    border-color: #fca5a5;
+  }
+
+  .ins-tag.both-hit {
+    background: var(--battle-soft);
+    color: #5b21b6;
+    border-color: #c4b5fd;
+  }
+
+  /* Versus Banner (CPU Reveal & Battle) */
+  .vs-banner {
+    display: none;
+    background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 50%, #fef2f2 100%);
+    border: 2px solid #d8cbb8;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .vs-banner.active {
+    display: block;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .vs-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .army-box {
+    border-radius: 12px;
+    padding: 10px;
+    border: 2px solid transparent;
+  }
+
+  .army-box.player {
+    background: rgba(219, 234, 254, 0.55);
+    border-color: #93c5fd;
+  }
+
+  .army-box.cpu {
+    background: rgba(254, 226, 226, 0.55);
+    border-color: #fca5a5;
+  }
+
+  .army-title {
+    font-size: 0.78rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .army-box.player .army-title { color: var(--player-dark); }
+  .army-box.cpu .army-title { color: var(--cpu-dark); justify-content: flex-end; }
+
+  .flag-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .army-box.cpu .flag-pills {
+    justify-content: flex-end;
+  }
+
+  .flag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  .flag-pill.revealed {
+    animation: popFlag 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flag-pill.player { border-color: #60a5fa; color: #1e3a8a; }
+  .flag-pill.cpu { border-color: #f87171; color: #7f1d1d; }
+  .flag-pill.hidden { color: #94a3b8; border-style: dashed; }
+
+  .flag-pill svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  @keyframes popFlag {
+    0% { transform: scale(0.7) translateY(-4px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .vs-mark {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--gold);
+    background: #1b2a4a;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
+  }
+
+  /* Deck Selection Panel */
+  .deck-panel {
+    display: block;
+  }
+
+  .deck-panel.hidden {
+    display: none;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .theme-card {
+    background: #fff;
+    border: 2px solid #e0d2bb;
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .theme-card.picked {
+    border-color: var(--player);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.14);
+  }
+
+  .theme-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .theme-art {
+    width: 52px;
+    height: 52px;
+    background: #faf4ea;
+    border: 1.5px solid #e5d7c1;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .theme-art svg {
+    width: 42px;
+    height: 42px;
+  }
+
+  .theme-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .theme-slot {
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .theme-title {
+    font-size: 0.94rem;
+    font-weight: 900;
+    color: #1b2a4a;
+  }
+
+  .theme-picked-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--player-dark);
+    margin-top: 2px;
+  }
+
+  .option-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .opt-btn {
+    background: #f8f5ef;
+    border: 1.5px solid #d5c7b0;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .opt-btn:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: var(--player-dark);
+  }
+
+  .opt-btn.selected {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    border-color: #1e40af;
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+    transform: translateY(-1px);
+  }
+
+  .opt-count {
+    font-size: 0.66rem;
+    opacity: 0.78;
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 5px;
+    border-radius: 999px;
+  }
+
+  .opt-btn.selected .opt-count {
+    background: rgba(255, 255, 255, 0.24);
+    opacity: 1;
+  }
+
+  .deck-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Result Panel */
+  .result-panel {
+    display: none;
+    background: linear-gradient(180deg, #fffaf0 0%, #f5ebd8 100%);
+    border: 2.5px solid #d7c3a1;
+    border-radius: 18px;
+    padding: 18px;
+  }
+
+  .result-panel.active {
+    display: block;
+    animation: fadeIn 0.35s ease;
+  }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .verdict-pill {
+    display: inline-block;
+    padding: 5px 18px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .verdict-pill.win { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+  .verdict-pill.lose { background: linear-gradient(135deg, #dc2626, #991b1b); }
+  .verdict-pill.draw { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+
+  .nation-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .nation-name {
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: #1b2a4a;
+    margin: 4px 0;
+    line-height: 1.3;
+  }
+
+  .capital-line {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #92400e;
+    background: var(--gold-light);
+    border: 1.5px solid #f59e0b;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    margin-top: 4px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1.5px solid #e0d2ba;
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .stat-card.player { border-color: #93c5fd; background: #eff6ff; }
+  .stat-card.cpu { border-color: #fca5a5; background: #fef2f2; }
+  .stat-card.gold { border-color: #fbbf24; background: #fffbeb; }
+
+  .stat-lbl {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+
+  .stat-val {
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #1b2a4a;
+    margin-top: 2px;
+  }
+
+  .stat-card.player .stat-val { color: var(--player-dark); }
+  .stat-card.cpu .stat-val { color: var(--cpu-dark); }
+
+  .stat-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .note {
+    margin-top: 10px;
+    font-size: 0.72rem;
+    color: #827563;
+    text-align: center;
+  }
+
+  @media (max-width: 820px) {
+    .theme-grid { grid-template-columns: 1fr; }
+    .vs-grid { grid-template-columns: 1fr; }
+    .vs-mark { margin: 0 auto; width: 38px; height: 38px; font-size: 1.05rem; }
+    .army-box.cpu .army-title, .army-box.cpu .flag-pills { justify-content: flex-start; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .rule-steps { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.02rem; }
+    .nation-name { font-size: 1.28rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <canvas id="confetti"></canvas>
+
+  <header>
+    <div class="brand">
+      <span class="brand-badge">NO.77</span>
+      <h1>旗印・方言統一伝</h1>
+    </div>
+    <div class="hud">
+      <button class="icon-btn" id="btn-header-title" style="display:none;">タイトルへ</button>
+      <button class="icon-btn" id="sound-toggle" title="サウンド切替">🔊 ON</button>
+    </div>
+  </header>
+
+  <!-- STEP 1: TITLE SCREEN -->
+  <section class="screen active title-screen" id="screen-title">
+    <div class="title-hero" id="title-preview"></div>
+    <div class="title-kicker">方言領地バトル</div>
+    <h2>旗印・方言統一伝</h2>
+    <p class="subtitle">
+      今川焼・マック・絆創膏など、地域で呼び名が分かれる品目から<strong>3つの旗印</strong>を編成しよう。<br>
+      呼び方が一致する47都道府県を味方につけ、CPU勢力と<strong>日本統一</strong>を競う一発勝負！
+    </p>
+
+    <div class="rule-steps">
+      <div class="rule-step">
+        <div class="num">1</div>
+        <h3>3つの旗印を選ぶ</h3>
+        <p>地図がじわっと青く光るプレビューを見ながら、自軍の呼び方を3つ決定。</p>
+      </div>
+      <div class="rule-step">
+        <div class="num">2</div>
+        <h3>CPUと開戦！</h3>
+        <p>敵勢力の旗印が登場！一致数が多い方が都道府県を奪い、同点は激戦地に。</p>
+      </div>
+      <div class="rule-step">
+        <div class="num">3</div>
+        <h3>建国＆首都誕生</h3>
+        <p>勝利勢力が日本を統一！選んだ旗印からオリジナル国名と首都が決まります。</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="mode-switch" role="group" aria-label="勝敗ルール">
+        <button id="mode-pref" class="active" type="button">勝敗：都道府県数</button>
+        <button id="mode-pop" type="button">勝敗：推定人口</button>
+      </div>
+    </div>
+
+    <button class="primary-btn" id="btn-start">出陣する（ゲームスタート）</button>
+  </section>
+
+  <!-- STEP 2-5: GAME SCREEN -->
+  <section class="screen" id="screen-game">
+    <div class="phase-bar">
+      <div class="phase-badge" id="phase-badge">🚩 Step 2：旗印を編成しよう（0 / 3）</div>
+      <div class="phase-actions">
+        <button class="mini-btn" id="btn-shuffle-themes">🎲 お題を変更</button>
+        <button class="mini-btn" id="btn-random-pick">⚡ おまかせ選択</button>
+      </div>
+    </div>
+
+    <!-- Power Gauge -->
+    <div class="power-panel">
+      <div class="power-labels">
+        <div class="power-side player" id="gauge-player-label">自軍（青）: 0県</div>
+        <div class="power-center" id="gauge-center-label">プレビュー中</div>
+        <div class="power-side cpu" id="gauge-cpu-label">敵軍（赤）: -</div>
+      </div>
+      <div class="gauge-track">
+        <div class="gauge-seg player" id="seg-player" style="width:0%"></div>
+        <div class="gauge-seg battle" id="seg-battle" style="width:0%"></div>
+        <div class="gauge-seg neutral" id="seg-neutral" style="width:100%"></div>
+        <div class="gauge-seg cpu" id="seg-cpu" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- VS Banner (Step 3-5) -->
+    <div class="vs-banner" id="vs-banner">
+      <div class="vs-grid">
+        <div class="army-box player">
+          <div class="army-title">🔵 あなたの旗印</div>
+          <div class="flag-pills" id="vs-player-flags"></div>
+        </div>
+        <div class="vs-mark">VS</div>
+        <div class="army-box cpu">
+          <div class="army-title">敵勢力（CPU）の旗印 🔴</div>
+          <div class="flag-pills" id="vs-cpu-flags"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Japan Map -->
+    <div class="map-frame">
+      <div class="map-legend" id="map-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--player-1)"></span>一致1</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--player-2)"></span>一致2</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--player-3); border-color:var(--gold)"></span>完全一致3</span>
+        <span class="legend-item"><span class="legend-dot" style="background:var(--neutral)"></span>不一致</span>
+      </div>
+      <div class="map-scroll">
+        <div class="japan-map" id="japan-map"></div>
+      </div>
+      <div class="inspector" id="inspector">
+        <div><span class="inspector-name">地図の県にカーソル／タップ</span><span style="color:var(--muted);">一致状況や地元の呼び名を確認できます</span></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Deck Panel -->
+    <div class="deck-panel" id="deck-panel">
+      <div class="theme-grid" id="theme-grid"></div>
+      <div class="deck-cta">
+        <button class="accent-btn" id="btn-launch" disabled>この旗印で出陣！</button>
+      </div>
+    </div>
+
+    <!-- Step 5: Result Panel -->
+    <div class="result-panel" id="result-panel">
+      <div class="result-header">
+        <div class="verdict-pill win" id="verdict-pill">日本統一 勝利！</div>
+        <div class="nation-label">建国リザルト</div>
+        <div class="nation-name" id="nation-name">大判焼き・マクド・カットバン連合帝国</div>
+        <div class="capital-line" id="capital-line">👑 首都：東京都（完全一致 3/3）</div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="result-actions">
+        <button class="primary-btn" id="btn-retry-same">もう一度編成して出陣する</button>
+        <button class="secondary-btn" id="btn-retry-new">別のお題で出陣する</button>
+        <button class="secondary-btn" id="btn-to-title">タイトルへ</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<p class="note">※呼び名・人口はゲーム用の代表的な傾向・概算値（万人単位）をもとに作成しています。NO.75のデータ・イラストを流用・拡張しています。</p>
+
+<script>
+// =====================================================
+// Sound Effects (Web Audio API)
+// =====================================================
+let audioCtx = null;
+let soundOn = true;
+
+function playTone(freq, duration = 0.1, type = "triangle", gainVal = 0.1, delay = 0) {
+  if (!soundOn) return;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = new Ctx();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  const now = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(gainVal, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+function sfxPick() {
+  playTone(523, 0.08, "triangle", 0.09);
+  playTone(698, 0.11, "triangle", 0.08, 0.04);
+}
+function sfxDrum() {
+  playTone(130, 0.18, "sawtooth", 0.12);
+  playTone(90, 0.22, "triangle", 0.14, 0.03);
+}
+function sfxReveal(idx) {
+  const notes = [330, 392, 494];
+  playTone(notes[idx % 3], 0.18, "sawtooth", 0.08);
+}
+function sfxCapture(owner) {
+  if (owner === "player") playTone(580 + Math.random() * 140, 0.07, "triangle", 0.07);
+  else if (owner === "cpu") playTone(260 + Math.random() * 60, 0.07, "square", 0.05);
+  else if (owner === "battle") playTone(420, 0.08, "sine", 0.06);
+  else playTone(190, 0.05, "sine", 0.03);
+}
+function sfxWin() {
+  [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.26, "triangle", 0.13, i * 0.1));
+}
+function sfxLose() {
+  [330, 294, 247, 196].forEach((f, i) => playTone(f, 0.28, "sawtooth", 0.07, i * 0.12));
+}
+function sfxDraw() {
+  [440, 440, 523].forEach((f, i) => playTone(f, 0.2, "triangle", 0.09, i * 0.12));
+}
+
+// =====================================================
+// 47 Prefectures Data (from NO.75 + population in 10k)
+// =====================================================
+const PREFS = [
+  { code: "01", id: "北海道", short: "北海", region: "hokkaido", regName: "北海道", pop: 510, col: 13, row: 1, colSpan: 2, rowSpan: 2 },
+  { code: "02", id: "青森県", short: "青森", region: "tohoku", regName: "東北", pop: 120, col: 13, row: 3 },
+  { code: "05", id: "秋田県", short: "秋田", region: "tohoku", regName: "東北", pop: 92, col: 13, row: 4 },
+  { code: "03", id: "岩手県", short: "岩手", region: "tohoku", regName: "東北", pop: 117, col: 14, row: 4 },
+  { code: "06", id: "山形県", short: "山形", region: "tohoku", regName: "東北", pop: 103, col: 13, row: 5 },
+  { code: "04", id: "宮城県", short: "宮城", region: "tohoku", regName: "東北", pop: 227, col: 14, row: 5 },
+  { code: "07", id: "福島県", short: "福島", region: "tohoku", regName: "東北", pop: 178, col: 13, row: 6, colSpan: 2 },
+
+  { code: "09", id: "栃木県", short: "栃木", region: "kanto", regName: "関東", pop: 190, col: 13, row: 7 },
+  { code: "08", id: "茨城県", short: "茨城", region: "kanto", regName: "関東", pop: 283, col: 14, row: 7 },
+  { code: "10", id: "群馬県", short: "群馬", region: "kanto", regName: "関東", pop: 190, col: 12, row: 7 },
+  { code: "11", id: "埼玉県", short: "埼玉", region: "kanto", regName: "関東", pop: 733, col: 12, row: 8, colSpan: 2 },
+  { code: "12", id: "千葉県", short: "千葉", region: "kanto", regName: "関東", pop: 626, col: 14, row: 8, rowSpan: 2 },
+  { code: "13", id: "東京都", short: "東京", region: "kanto", regName: "関東", pop: 1408, col: 12, row: 9, colSpan: 2 },
+  { code: "14", id: "神奈川県", short: "神奈", region: "kanto", regName: "関東", pop: 923, col: 12, row: 10, colSpan: 2 },
+
+  { code: "15", id: "新潟県", short: "新潟", region: "chubu", regName: "中部", pop: 213, col: 12, row: 6 },
+  { code: "16", id: "富山県", short: "富山", region: "chubu", regName: "中部", pop: 101, col: 10, row: 6 },
+  { code: "17", id: "石川県", short: "石川", region: "chubu", regName: "中部", pop: 111, col: 9, row: 6 },
+  { code: "18", id: "福井県", short: "福井", region: "chubu", regName: "中部", pop: 75, col: 8, row: 7 },
+  { code: "20", id: "長野県", short: "長野", region: "chubu", regName: "中部", pop: 201, col: 11, row: 7 },
+  { code: "19", id: "山梨県", short: "山梨", region: "chubu", regName: "中部", pop: 80, col: 11, row: 8 },
+  { code: "21", id: "岐阜県", short: "岐阜", region: "chubu", regName: "中部", pop: 193, col: 10, row: 7 },
+  { code: "22", id: "静岡県", short: "静岡", region: "chubu", regName: "中部", pop: 356, col: 11, row: 9 },
+  { code: "23", id: "愛知県", short: "愛知", region: "chubu", regName: "中部", pop: 749, col: 10, row: 8 },
+
+  { code: "25", id: "滋賀県", short: "滋賀", region: "kinki", regName: "近畿", pop: 141, col: 8, row: 8 },
+  { code: "26", id: "京都府", short: "京都", region: "kinki", regName: "近畿", pop: 254, col: 7, row: 7 },
+  { code: "24", id: "三重県", short: "三重", region: "kinki", regName: "近畿", pop: 173, col: 9, row: 8, rowSpan: 2 },
+  { code: "27", id: "大阪府", short: "大阪", region: "kinki", regName: "近畿", pop: 878, col: 7, row: 8 },
+  { code: "28", id: "兵庫県", short: "兵庫", region: "kinki", regName: "近畿", pop: 538, col: 6, row: 7, rowSpan: 2 },
+  { code: "29", id: "奈良県", short: "奈良", region: "kinki", regName: "近畿", pop: 130, col: 8, row: 9 },
+  { code: "30", id: "和歌山県", short: "和歌", region: "kinki", regName: "近畿", pop: 89, col: 7, row: 10, colSpan: 2 },
+
+  { code: "31", id: "鳥取県", short: "鳥取", region: "chugoku", regName: "中国", pop: 54, col: 5, row: 7 },
+  { code: "32", id: "島根県", short: "島根", region: "chugoku", regName: "中国", pop: 65, col: 4, row: 7 },
+  { code: "33", id: "岡山県", short: "岡山", region: "chugoku", regName: "中国", pop: 185, col: 5, row: 8 },
+  { code: "34", id: "広島県", short: "広島", region: "chugoku", regName: "中国", pop: 274, col: 4, row: 8 },
+  { code: "35", id: "山口県", short: "山口", region: "chugoku", regName: "中国", pop: 130, col: 3, row: 8 },
+
+  { code: "37", id: "香川県", short: "香川", region: "shikoku", regName: "四国", pop: 93, col: 5, row: 9 },
+  { code: "36", id: "徳島県", short: "徳島", region: "shikoku", regName: "四国", pop: 70, col: 6, row: 9 },
+  { code: "38", id: "愛媛県", short: "愛媛", region: "shikoku", regName: "四国", pop: 130, col: 4, row: 9 },
+  { code: "39", id: "高知県", short: "高知", region: "shikoku", regName: "四国", pop: 67, col: 5, row: 10, colSpan: 2 },
+
+  { code: "40", id: "福岡県", short: "福岡", region: "kyushu", regName: "九州・沖縄", pop: 511, col: 2, row: 7 },
+  { code: "41", id: "佐賀県", short: "佐賀", region: "kyushu", regName: "九州・沖縄", pop: 80, col: 1, row: 7 },
+  { code: "42", id: "長崎県", short: "長崎", region: "kyushu", regName: "九州・沖縄", pop: 127, col: 1, row: 8 },
+  { code: "44", id: "大分県", short: "大分", region: "kyushu", regName: "九州・沖縄", pop: 110, col: 3, row: 9 },
+  { code: "43", id: "熊本県", short: "熊本", region: "kyushu", regName: "九州・沖縄", pop: 171, col: 2, row: 8 },
+  { code: "45", id: "宮崎県", short: "宮崎", region: "kyushu", regName: "九州・沖縄", pop: 104, col: 3, row: 10 },
+  { code: "46", id: "鹿児島県", short: "鹿児", region: "kyushu", regName: "九州・沖縄", pop: 155, col: 2, row: 9, rowSpan: 2 },
+  { code: "47", id: "沖縄県", short: "沖縄", region: "kyushu", regName: "九州・沖縄", pop: 147, col: 1, row: 11, colSpan: 2 },
+];
+
+const PREF_MAP = Object.fromEntries(PREFS.map(p => [p.id, p]));
+const PREFS_NORTH_TO_SOUTH = [...PREFS].sort((a, b) => Number(a.code) - Number(b.code));
+
+// =====================================================
+// Themes & SVG Assets (reused & expanded from NO.75)
+// =====================================================
+const THEMES = [
+  {
+    id: "imagawayaki",
+    name: "丸いあんこ焼き",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="60" rx="34" ry="20" fill="#b9752f"/>
+      <rect x="16" y="38" width="68" height="22" fill="#e5b064"/>
+      <ellipse cx="50" cy="38" rx="34" ry="18" fill="#c97d31"/>
+      <ellipse cx="50" cy="38" rx="28" ry="13" fill="#b06521"/>
+      <ellipse cx="50" cy="36" rx="24" ry="10" fill="#d48c3e"/>
+      <path d="M24 52 Q50 64 76 52" fill="none" stroke="#5a2e1f" stroke-width="5" stroke-linecap="round"/>
+      <path d="M35 20 Q32 13 36 8" fill="none" stroke="#d8cfc2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50 18 Q47 10 51 5" fill="none" stroke="#d8cfc2" stroke-width="3" stroke-linecap="round"/>
+      <path d="M65 20 Q62 13 66 8" fill="none" stroke="#d8cfc2" stroke-width="3" stroke-linecap="round"/>
+    </svg>`,
+    getAnswers(pref) {
+      const m = {
+        "北海道": ["おやき"],
+        "青森県": ["おやき"], "岩手県": ["おやき"],
+        "秋田県": ["あじまん"], "山形県": ["あじまん"],
+        "宮城県": ["大判焼き"], "福島県": ["大判焼き"],
+        "静岡県": ["じまん焼き"], "長野県": ["おやき"],
+        "兵庫県": ["御座候"], "大阪府": ["回転焼き", "御座候"],
+        "京都府": ["回転焼き", "御座候"], "奈良県": ["回転焼き"],
+        "滋賀県": ["回転焼き"], "和歌山県": ["回転焼き"], "三重県": ["御座候"],
+        "愛媛県": ["夫婦まんじゅう"], "香川県": ["太鼓まんじゅう"],
+        "徳島県": ["太鼓まんじゅう"], "高知県": ["大判焼き"],
+        "岡山県": ["大判焼き"], "広島県": ["二重焼き"], "山口県": ["太鼓まんじゅう"],
+        "鳥取県": ["大判焼き"], "島根県": ["大判焼き"],
+        "福岡県": ["回転焼き"], "佐賀県": ["回転焼き"], "長崎県": ["回転焼き"], "大分県": ["回転焼き"],
+        "熊本県": ["蜂楽饅頭"], "宮崎県": ["蜂楽饅頭"],
+        "鹿児島県": ["回転焼き"], "沖縄県": ["回転焼き"],
+        "富山県": ["大判焼き"], "石川県": ["大判焼き"], "福井県": ["大判焼き"], "新潟県": ["大判焼き"],
+        "愛知県": ["大判焼き"], "岐阜県": ["大判焼き"], "山梨県": ["大判焼き"],
+      };
+      return m[pref] || ["今川焼"];
+    }
+  },
+  {
+    id: "mcd",
+    name: "大手ハンバーガー店",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="14" y="14" width="72" height="72" rx="16" fill="#d93829"/>
+      <path d="M26 70 Q26 28 38 28 Q50 28 50 58 Q50 28 62 28 Q74 28 74 70" fill="none" stroke="#ffd23f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    getAnswers(pref) {
+      const makudo = ["大阪府","京都府","兵庫県","奈良県","滋賀県","和歌山県","三重県"];
+      return makudo.includes(pref) ? ["マクド"] : ["マック"];
+    }
+  },
+  {
+    id: "bandage",
+    name: "絆創膏",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <g transform="rotate(-35 50 50)">
+        <rect x="10" y="34" width="80" height="32" rx="16" fill="#f3cfa6" stroke="#c89660" stroke-width="2.5"/>
+        <rect x="35" y="34" width="30" height="32" fill="#fff9ef" stroke="#d9c2a3" stroke-width="1.5"/>
+        <circle cx="22" cy="44" r="2" fill="#c89660"/><circle cx="22" cy="56" r="2" fill="#c89660"/>
+        <circle cx="28" cy="50" r="2" fill="#c89660"/>
+        <circle cx="78" cy="44" r="2" fill="#c89660"/><circle cx="78" cy="56" r="2" fill="#c89660"/>
+        <circle cx="72" cy="50" r="2" fill="#c89660"/>
+        <rect x="40" y="39" width="20" height="22" rx="3" fill="#f8efe2"/>
+      </g>
+    </svg>`,
+    getAnswers(pref) {
+      const m = {
+        "北海道": ["サビオ"],
+        "青森県": ["カットバン"], "岩手県": ["カットバン"], "宮城県": ["カットバン"],
+        "秋田県": ["カットバン"], "山形県": ["カットバン"], "福島県": ["カットバン"],
+        "新潟県": ["カットバン"], "富山県": ["キズバン"], "石川県": ["カットバン"], "福井県": ["カットバン"],
+        "静岡県": ["カットバン"], "長野県": ["バンソーコー"], "山梨県": ["リバテープ"],
+        "奈良県": ["リバテープ"],
+        "鳥取県": ["カットバン"], "島根県": ["カットバン"], "広島県": ["サビオ"], "山口県": ["カットバン"],
+        "徳島県": ["バンドエイド"], "香川県": ["バンドエイド"], "愛媛県": ["バンドエイド"], "高知県": ["カットバン"],
+        "福岡県": ["リバテープ"], "佐賀県": ["リバテープ"], "長崎県": ["カットバン"],
+        "熊本県": ["リバテープ"], "大分県": ["リバテープ"], "宮崎県": ["カットバン"],
+        "鹿児島県": ["リバテープ"], "沖縄県": ["バンドエイド"],
+      };
+      return m[pref] || ["バンドエイド"];
+    }
+  },
+  {
+    id: "uwabaki",
+    name: "学校で履くくつ",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 64 C16 48, 28 38, 42 40 L48 48 C58 50, 78 52, 86 60 C89 63, 88 70, 82 72 L20 72 C16 72, 16 68, 16 64 Z" fill="#ffffff" stroke="#3b4958" stroke-width="3"/>
+      <path d="M16 66 L86 66 L84 72 L18 72 Z" fill="#2d72d2"/>
+      <path d="M48 48 Q64 46 72 58" fill="none" stroke="#e04f4f" stroke-width="4" stroke-linecap="round"/>
+      <path d="M18 60 Q28 54 34 62" fill="none" stroke="#cbd5e1" stroke-width="2.5"/>
+    </svg>`,
+    getAnswers(pref) {
+      const m = {
+        "北海道": ["ズック"],
+        "青森県": ["ズック"], "岩手県": ["ズック"], "宮城県": ["ズック"],
+        "秋田県": ["ズック"], "山形県": ["ズック"], "福島県": ["ズック"],
+        "新潟県": ["ズック"], "富山県": ["ズック"], "石川県": ["ズック"], "福井県": ["バレーシューズ"],
+        "滋賀県": ["上靴"], "京都府": ["上靴"], "大阪府": ["上靴"], "兵庫県": ["上靴"],
+        "奈良県": ["上靴"], "和歌山県": ["上靴"], "三重県": ["上靴"],
+        "鳥取県": ["上靴"], "島根県": ["上靴"], "岡山県": ["バレーシューズ"], "広島県": ["上靴"], "山口県": ["上靴"],
+        "香川県": ["上靴"], "徳島県": ["上靴"], "愛媛県": ["上靴"], "高知県": ["上靴"],
+        "福岡県": ["バレーシューズ"], "佐賀県": ["バレーシューズ"], "長崎県": ["バレーシューズ"],
+        "熊本県": ["バレーシューズ"], "大分県": ["バレーシューズ"], "宮崎県": ["バレーシューズ"],
+        "鹿児島県": ["バレーシューズ"], "沖縄県": ["バレーシューズ"],
+      };
+      return m[pref] || ["上履き"];
+    }
+  },
+  {
+    id: "mozoshi",
+    name: "発表で使うデカい紙",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="16" width="60" height="68" rx="4" fill="#fffaf0" stroke="#9b8c76" stroke-width="2.5"/>
+      <ellipse cx="20" cy="78" rx="6" ry="8" fill="#efe4d2" stroke="#9b8c76" stroke-width="2"/>
+      <rect x="28" y="26" width="44" height="6" rx="2" fill="#d94f3d" opacity="0.8"/>
+      <line x1="28" y1="42" x2="72" y2="42" stroke="#cbd5e1" stroke-width="3"/>
+      <line x1="28" y1="52" x2="64" y2="52" stroke="#cbd5e1" stroke-width="3"/>
+      <line x1="28" y1="62" x2="70" y2="62" stroke="#cbd5e1" stroke-width="3"/>
+      <circle cx="64" cy="70" r="8" fill="#1d6f72" opacity="0.25"/>
+    </svg>`,
+    getAnswers(pref) {
+      const m = {
+        "愛知県": ["B紙"], "岐阜県": ["B紙"], "三重県": ["B紙"],
+        "長野県": ["大判紙"], "石川県": ["大判紙"],
+        "香川県": ["大判紙"], "愛媛県": ["大判紙"], "高知県": ["大判紙"], "徳島県": ["大判紙"],
+        "広島県": ["広用紙"],
+        "鳥取県": ["ガンピ"], "島根県": ["ガンピ"],
+        "福岡県": ["鳥の子紙"], "佐賀県": ["鳥の子紙"],
+        "青森県": ["全紙"], "秋田県": ["全紙"],
+      };
+      return m[pref] || ["模造紙"];
+    }
+  },
+  {
+    id: "scoop",
+    name: "大きい穴掘り道具",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <line x1="28" y1="72" x2="70" y2="30" stroke="#9a6b3e" stroke-width="8" stroke-linecap="round"/>
+      <path d="M66 24 L76 14 L86 24 L76 34 Z" fill="none" stroke="#c84b31" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M18 62 L38 82 C28 90, 14 90, 10 86 C6 82, 10 70, 18 62 Z" fill="#6e7b8b" stroke="#3b4654" stroke-width="2.5"/>
+      <line x1="22" y1="68" x2="32" y2="78" stroke="#94a3b8" stroke-width="2"/>
+    </svg>`,
+    getAnswers(pref) {
+      const west = ["滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","三重県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県","愛知県","岐阜県","福井県"];
+      return west.includes(pref) ? ["シャベル"] : ["スコップ"];
+    }
+  },
+  {
+    id: "nikuman",
+    name: "コンビニの白いアレ",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M18 68 C16 40, 32 24, 50 24 C68 24, 84 40, 82 68 C82 76, 70 80, 50 80 C30 80, 18 76, 18 68 Z" fill="#fffaf0" stroke="#cbbba0" stroke-width="2.5"/>
+      <path d="M50 24 Q42 36 46 44 M50 24 Q58 36 54 44 M50 24 L50 42" fill="none" stroke="#d5c6ac" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="22" y="76" width="56" height="8" rx="3" fill="#e5d8c2"/>
+      <path d="M36 16 Q33 10 38 6" fill="none" stroke="#d8cfc2" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M60 15 Q57 9 62 5" fill="none" stroke="#d8cfc2" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    getAnswers(pref) {
+      const butaman = ["大阪府","京都府","兵庫県","奈良県","滋賀県","和歌山県"];
+      return butaman.includes(pref) ? ["豚まん"] : ["肉まん"];
+    }
+  },
+  {
+    id: "thumbtack",
+    name: "壁に貼る針のアレ",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,86 44,58 56,58" fill="#7c8a99"/>
+      <ellipse cx="50" cy="56" rx="22" ry="8" fill="#d94f3d"/>
+      <rect x="38" y="30" width="24" height="24" rx="4" fill="#e6604e"/>
+      <ellipse cx="50" cy="28" rx="20" ry="7" fill="#f07e6e"/>
+      <ellipse cx="44" cy="26" rx="6" ry="2" fill="#ffd2cc" opacity="0.7"/>
+    </svg>`,
+    getAnswers(pref) {
+      const oshipin = ["愛知県","岐阜県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+      return oshipin.includes(pref) ? ["押しピン"] : ["画鋲"];
+    }
+  },
+  {
+    id: "bicycle",
+    name: "ペダルをこぐ乗り物",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="64" r="15" fill="none" stroke="#2d3b48" stroke-width="4.5"/>
+      <circle cx="76" cy="64" r="15" fill="none" stroke="#2d3b48" stroke-width="4.5"/>
+      <path d="M24 64 L44 64 L58 42 L36 42 Z" fill="none" stroke="#1d6f72" stroke-width="4.5" stroke-linejoin="round"/>
+      <line x1="58" y1="42" x2="76" y2="64" stroke="#1d6f72" stroke-width="4.5"/>
+      <line x1="54" y1="32" x2="66" y2="32" stroke="#2d3b48" stroke-width="4.5" stroke-linecap="round"/>
+      <line x1="58" y1="42" x2="55" y2="32" stroke="#2d3b48" stroke-width="4"/>
+      <line x1="30" y1="38" x2="42" y2="38" stroke="#d94f3d" stroke-width="5" stroke-linecap="round"/>
+    </svg>`,
+    getAnswers(pref) {
+      if (["愛知県","岐阜県","三重県"].includes(pref)) return ["ケッタ"];
+      if (["大阪府","京都府","兵庫県","奈良県","滋賀県","和歌山県","北海道"].includes(pref)) return ["チャリンコ"];
+      return ["チャリ"];
+    }
+  },
+  {
+    id: "gymclothes",
+    name: "体育の時間の服",
+    svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 22 L14 34 L22 48 L32 42 L32 80 L68 80 L68 42 L78 48 L86 34 L70 22 L60 22 Q50 32 40 22 Z" fill="#ffffff" stroke="#2c3e50" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M40 22 Q50 32 60 22" fill="none" stroke="#2d72d2" stroke-width="4"/>
+      <rect x="38" y="42" width="24" height="14" rx="2" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="42" y1="49" x2="58" y2="49" stroke="#2c3e50" stroke-width="2"/>
+    </svg>`,
+    getAnswers(pref) {
+      if (["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","新潟県","長野県"].includes(pref)) return ["運動着"];
+      if (["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県","静岡県","愛知県","岐阜県"].includes(pref)) return ["体操着"];
+      return ["体操服"];
+    }
+  },
+];
+
+// Precompute options & prefecture counts for each theme
+THEMES.forEach(t => {
+  const counts = {};
+  PREFS.forEach(p => {
+    t.getAnswers(p.id).forEach(ans => {
+      counts[ans] = (counts[ans] || 0) + 1;
+    });
+  });
+  t.optionCounts = counts;
+  t.options = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+});
+
+const DEFAULT_THEME_IDS = ["imagawayaki", "mcd", "bandage"];
+
+// =====================================================
+// Game State
+// =====================================================
+const state = {
+  phase: "title", // title | select | reveal | battle | result
+  winMode: "pref", // pref | pop
+  activeThemes: [],
+  playerPicks: {}, // themeId -> option string
+  cpuPicks: {},
+  prefResults: {}, // prefId -> { owner, pScore, cScore, pHits, cHits }
+  capitalPref: null,
+  selectedInspectPref: null,
+  timers: [],
+};
+
+const $ = id => document.getElementById(id);
+
+function clearTimers() {
+  state.timers.forEach(t => clearTimeout(t));
+  state.timers = [];
+}
+
+function schedule(fn, ms) {
+  const id = setTimeout(fn, ms);
+  state.timers.push(id);
+  return id;
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(name) {
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  $("screen-" + name).classList.add("active");
+  $("btn-header-title").style.display = name === "game" ? "inline-block" : "none";
+}
+
+// =====================================================
+// Map Rendering
+// =====================================================
+function buildJapanMap() {
+  const map = $("japan-map");
+  map.innerHTML = "";
+  PREFS.forEach(p => {
+    const btn = document.createElement("button");
+    btn.className = "pref-tile";
+    btn.type = "button";
+    btn.textContent = p.short;
+    btn.dataset.pref = p.id;
+    btn.title = `${p.id}（人口 約${p.pop}万人）`;
+    btn.style.gridColumn = `${p.col} / span ${p.colSpan || 1}`;
+    btn.style.gridRow = `${p.row} / span ${p.rowSpan || 1}`;
+    btn.addEventListener("mouseenter", () => inspectPref(p.id, false));
+    btn.addEventListener("click", () => inspectPref(p.id, true));
+    map.appendChild(btn);
+  });
+}
+
+function setLegend(mode) {
+  const el = $("map-legend");
+  if (mode === "preview") {
+    el.innerHTML = `
+      <span class="legend-item"><span class="legend-dot" style="background:var(--player-1)"></span>一致1</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--player-2)"></span>一致2</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--player-3); border-color:var(--gold)"></span>完全一致3</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--neutral)"></span>不一致</span>
+    `;
+  } else {
+    el.innerHTML = `
+      <span class="legend-item"><span class="legend-dot" style="background:var(--player)"></span>自軍領地（青）</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--battle)"></span>激戦地・同点（紫）</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--cpu)"></span>敵軍領地（赤）</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--neutral)"></span>無所属（0一致）</span>
+      <span class="legend-item">👑 首都</span>
+    `;
+  }
+}
+
+function inspectPref(prefId, pinned = false) {
+  if (pinned) {
+    state.selectedInspectPref = prefId;
+    document.querySelectorAll(".pref-tile").forEach(el => {
+      el.classList.toggle("selected-info", el.dataset.pref === prefId);
+    });
+  } else if (state.selectedInspectPref && state.phase === "result") {
+    // Allow hover preview even when something is pinned
+  }
+  const p = PREF_MAP[prefId];
+  const el = $("inspector");
+  const tags = [];
+
+  if (state.phase === "select") {
+    let hitCount = 0;
+    state.activeThemes.forEach(t => {
+      const pick = state.playerPicks[t.id];
+      const answers = t.getAnswers(prefId);
+      const hit = pick && answers.includes(pick);
+      if (hit) hitCount++;
+      tags.push(`<span class="ins-tag ${hit ? "p-hit" : ""}">${hit ? "✓" : "・"} ${answers.join("/")}</span>`);
+    });
+    el.innerHTML = `
+      <div><span class="inspector-name">${p.id}</span><span style="color:var(--muted); font-size:0.76rem;">（一致 ${hitCount} / 人口 約${p.pop}万人）</span></div>
+      <div class="inspector-tags">${tags.join("")}</div>
+    `;
+    return;
+  }
+
+  const r = state.prefResults[prefId];
+  if (!r) return;
+  const ownerLabel = {
+    player: "🔵 自軍領地",
+    cpu: "🔴 敵軍領地",
+    battle: "🟣 激戦地（同点）",
+    neutral: "⚪ 無所属",
+  }[r.owner];
+
+  state.activeThemes.forEach(t => {
+    const pPick = state.playerPicks[t.id];
+    const cPick = state.cpuPicks[t.id];
+    const answers = t.getAnswers(prefId);
+    const pHit = answers.includes(pPick);
+    const cHit = answers.includes(cPick);
+    let cls = "";
+    let mark = "";
+    if (pHit && cHit) { cls = "both-hit"; mark = "🔵🔴"; }
+    else if (pHit) { cls = "p-hit"; mark = "🔵"; }
+    else if (cHit) { cls = "c-hit"; mark = "🔴"; }
+    tags.push(`<span class="ins-tag ${cls}">${mark} ${answers.join("/")}</span>`);
+  });
+
+  el.innerHTML = `
+    <div>
+      <span class="inspector-name">${p.id}${state.capitalPref === prefId ? " 👑首都" : ""}</span>
+      <span style="font-weight:800; font-size:0.78rem; margin-right:6px;">${ownerLabel}</span>
+      <span style="color:var(--muted); font-size:0.74rem;">（青${r.pScore} vs 赤${r.cScore} / 約${p.pop}万人）</span>
+    </div>
+    <div class="inspector-tags">${tags.join("")}</div>
+  `;
+}
+
+// =====================================================
+// Deck & Preview Logic
+// =====================================================
+function renderDeck() {
+  const grid = $("theme-grid");
+  grid.innerHTML = "";
+  state.activeThemes.forEach((t, idx) => {
+    const picked = state.playerPicks[t.id];
+    const card = document.createElement("div");
+    card.className = "theme-card" + (picked ? " picked" : "");
+    const optionsHtml = t.options.map(opt => {
+      const sel = picked === opt ? "selected" : "";
+      const cnt = t.optionCounts[opt];
+      return `<button type="button" class="opt-btn ${sel}" data-theme="${t.id}" data-opt="${opt}">${opt}<span class="opt-count">${cnt}</span></button>`;
+    }).join("");
+    card.innerHTML = `
+      <div class="theme-head">
+        <div class="theme-art">${t.svg}</div>
+        <div class="theme-meta">
+          <div class="theme-slot">旗印 ${idx + 1}</div>
+          <div class="theme-title">${t.name}</div>
+          <div class="theme-picked-label">${picked ? `選択中：「${picked}」` : "1つ選んでください"}</div>
+        </div>
+      </div>
+      <div class="option-list">${optionsHtml}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".opt-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (state.phase !== "select") return;
+      const tid = btn.dataset.theme;
+      const opt = btn.dataset.opt;
+      state.playerPicks[tid] = opt;
+      sfxPick();
+      renderDeck();
+      updatePreviewMap();
+      updateSelectStatus();
+    });
+  });
+}
+
+function updateSelectStatus() {
+  const count = state.activeThemes.filter(t => Boolean(state.playerPicks[t.id])).length;
+  $("phase-badge").className = "phase-badge";
+  $("phase-badge").textContent = count === 3
+    ? "🚩 旗印が完成！出陣できます"
+    : `🚩 Step 2：旗印を編成しよう（${count} / 3）`;
+  $("btn-launch").disabled = count < 3;
+}
+
+function updatePreviewMap() {
+  let match1plus = 0;
+  let match3 = 0;
+  let popSum = 0;
+
+  document.querySelectorAll(".pref-tile").forEach(el => {
+    const prefId = el.dataset.pref;
+    el.className = "pref-tile";
+    let hits = 0;
+    state.activeThemes.forEach(t => {
+      const pick = state.playerPicks[t.id];
+      if (pick && t.getAnswers(prefId).includes(pick)) hits++;
+    });
+    if (hits === 1) el.classList.add("preview-1");
+    else if (hits === 2) el.classList.add("preview-2");
+    else if (hits >= 3) { el.classList.add("preview-3"); match3++; }
+    if (hits >= 1) {
+      match1plus++;
+      popSum += PREF_MAP[prefId].pop;
+    }
+  });
+
+  const pPct = (match1plus / 47) * 100;
+  $("seg-player").style.width = `${pPct}%`;
+  $("seg-battle").style.width = "0%";
+  $("seg-neutral").style.width = `${100 - pPct}%`;
+  $("seg-cpu").style.width = "0%";
+
+  $("gauge-player-label").textContent = `一致候補: ${match1plus}県（約${popSum.toLocaleString()}万人）`;
+  $("gauge-center-label").textContent = match3 > 0 ? `完全一致 ${match3}県！` : "プレビュー中";
+  $("gauge-cpu-label").textContent = "敵軍（赤）: 編成待ち";
+}
+
+function setupGame(useDefaultThemes = false) {
+  clearTimers();
+  stopConfetti();
+  state.phase = "select";
+  state.playerPicks = {};
+  state.cpuPicks = {};
+  state.prefResults = {};
+  state.capitalPref = null;
+  state.selectedInspectPref = null;
+
+  if (useDefaultThemes) {
+    state.activeThemes = DEFAULT_THEME_IDS.map(id => THEMES.find(t => t.id === id));
+  } else if (state.activeThemes.length !== 3) {
+    state.activeThemes = DEFAULT_THEME_IDS.map(id => THEMES.find(t => t.id === id));
+  }
+
+  setLegend("preview");
+  $("vs-banner").classList.remove("active");
+  $("deck-panel").classList.remove("hidden");
+  $("result-panel").classList.remove("active");
+  $("btn-shuffle-themes").style.display = "inline-block";
+  $("btn-random-pick").style.display = "inline-block";
+  $("inspector").innerHTML = `<div><span class="inspector-name">地図の県にカーソル／タップ</span><span style="color:var(--muted);">一致状況や地元の呼び名を確認できます</span></div>`;
+
+  renderDeck();
+  updatePreviewMap();
+  updateSelectStatus();
+  showScreen("game");
+}
+
+function shuffleThemes() {
+  if (state.phase !== "select") return;
+  sfxPick();
+  state.activeThemes = shuffle(THEMES).slice(0, 3);
+  state.playerPicks = {};
+  renderDeck();
+  updatePreviewMap();
+  updateSelectStatus();
+}
+
+function randomPick() {
+  if (state.phase !== "select") return;
+  sfxPick();
+  state.activeThemes.forEach(t => {
+    state.playerPicks[t.id] = t.options[Math.floor(Math.random() * t.options.length)];
+  });
+  renderDeck();
+  updatePreviewMap();
+  updateSelectStatus();
+}
+
+// =====================================================
+// Step 3: CPU Selection & Reveal
+// =====================================================
+function chooseCpuPicks() {
+  const picks = {};
+  state.activeThemes.forEach(t => {
+    const pPick = state.playerPicks[t.id];
+    const others = t.options.filter(o => o !== pPick);
+    if (others.length === 0) {
+      picks[t.id] = pPick;
+      return;
+    }
+    // Weight slightly by prefecture count so CPU stays competitive
+    const weighted = [];
+    others.forEach(o => {
+      const w = Math.max(2, Math.min(18, t.optionCounts[o]));
+      for (let i = 0; i < w; i++) weighted.push(o);
+    });
+    picks[t.id] = weighted[Math.floor(Math.random() * weighted.length)];
+  });
+  return picks;
+}
+
+function launchBattle() {
+  if (state.phase !== "select") return;
+  const ready = state.activeThemes.every(t => Boolean(state.playerPicks[t.id]));
+  if (!ready) return;
+
+  state.phase = "reveal";
+  state.cpuPicks = chooseCpuPicks();
+  sfxDrum();
+
+  $("deck-panel").classList.add("hidden");
+  $("btn-shuffle-themes").style.display = "none";
+  $("btn-random-pick").style.display = "none";
+  $("vs-banner").classList.add("active");
+  $("phase-badge").className = "phase-badge battle";
+  $("phase-badge").textContent = "⚔ Step 3：敵勢力の旗印が登場！";
+
+  // Player flags
+  $("vs-player-flags").innerHTML = state.activeThemes.map(t =>
+    `<span class="flag-pill player">${t.svg}${state.playerPicks[t.id]}</span>`
+  ).join("");
+
+  // Hidden CPU flags first
+  $("vs-cpu-flags").innerHTML = state.activeThemes.map(t =>
+    `<span class="flag-pill hidden" id="cpu-flag-${t.id}">${t.svg}？？？</span>`
+  ).join("");
+
+  // Clear map tiles to neutral before battle
+  setLegend("battle");
+  document.querySelectorAll(".pref-tile").forEach(el => {
+    el.className = "pref-tile";
+  });
+  $("seg-player").style.width = "0%";
+  $("seg-battle").style.width = "0%";
+  $("seg-neutral").style.width = "100%";
+  $("seg-cpu").style.width = "0%";
+  $("gauge-player-label").textContent = "自軍（青）: 0県";
+  $("gauge-center-label").textContent = "開戦準備中…";
+  $("gauge-cpu-label").textContent = "敵軍（赤）: 0県";
+
+  // Reveal CPU flags one by one
+  state.activeThemes.forEach((t, idx) => {
+    schedule(() => {
+      const pill = $(`cpu-flag-${t.id}`);
+      if (!pill) return;
+      pill.className = "flag-pill cpu revealed";
+      pill.innerHTML = `${t.svg}${state.cpuPicks[t.id]}`;
+      sfxReveal(idx);
+    }, 380 + idx * 420);
+  });
+
+  schedule(startSimulation, 1850);
+}
+
+// =====================================================
+// Step 4: Simulation Animation (North -> South)
+// =====================================================
+function evaluatePrefectures() {
+  state.prefResults = {};
+  PREFS.forEach(p => {
+    let pScore = 0;
+    let cScore = 0;
+    const pHits = [];
+    const cHits = [];
+    state.activeThemes.forEach(t => {
+      const answers = t.getAnswers(p.id);
+      if (answers.includes(state.playerPicks[t.id])) {
+        pScore++;
+        pHits.push(state.playerPicks[t.id]);
+      }
+      if (answers.includes(state.cpuPicks[t.id])) {
+        cScore++;
+        cHits.push(state.cpuPicks[t.id]);
+      }
+    });
+    let owner = "neutral";
+    if (pScore > cScore) owner = "player";
+    else if (cScore > pScore) owner = "cpu";
+    else if (pScore > 0) owner = "battle";
+    state.prefResults[p.id] = { owner, pScore, cScore, pHits, cHits };
+  });
+}
+
+function startSimulation() {
+  state.phase = "battle";
+  evaluatePrefectures();
+  $("phase-badge").className = "phase-badge battle";
+  $("phase-badge").textContent = "🔥 Step 4：全国で開戦中…！";
+
+  let pCnt = 0, cCnt = 0, bCnt = 0, nCnt = 0;
+  let pPop = 0, cPop = 0;
+  const stepMs = 52;
+
+  PREFS_NORTH_TO_SOUTH.forEach((p, idx) => {
+    schedule(() => {
+      const r = state.prefResults[p.id];
+      const tile = document.querySelector(`.pref-tile[data-pref="${p.id}"]`);
+      if (tile) {
+        tile.className = `pref-tile owner-${r.owner} capturing`;
+        if ((r.owner === "player" && r.pScore === 3) || (r.owner === "cpu" && r.cScore === 3)) {
+          tile.classList.add("strong");
+        }
+      }
+      if (r.owner === "player") { pCnt++; pPop += p.pop; }
+      else if (r.owner === "cpu") { cCnt++; cPop += p.pop; }
+      else if (r.owner === "battle") { bCnt++; }
+      else { nCnt++; }
+
+      if (idx % 2 === 0 || r.owner === "player" || r.owner === "cpu") {
+        sfxCapture(r.owner);
+      }
+
+      const rem = 47 - (pCnt + cCnt + bCnt + nCnt);
+      $("seg-player").style.width = `${(pCnt / 47) * 100}%`;
+      $("seg-battle").style.width = `${(bCnt / 47) * 100}%`;
+      $("seg-neutral").style.width = `${((nCnt + rem) / 47) * 100}%`;
+      $("seg-cpu").style.width = `${(cCnt / 47) * 100}%`;
+
+      $("gauge-player-label").textContent = `自軍（青）: ${pCnt}県（${pPop.toLocaleString()}万）`;
+      $("gauge-center-label").textContent = `激戦 ${bCnt} / 無所属 ${nCnt}`;
+      $("gauge-cpu-label").textContent = `敵軍（赤）: ${cCnt}県（${cPop.toLocaleString()}万）`;
+
+      if (idx === PREFS_NORTH_TO_SOUTH.length - 1) {
+        schedule(showResult, 420);
+      }
+    }, idx * stepMs);
+  });
+}
+
+// =====================================================
+// Step 5: Result & Nation Generation
+// =====================================================
+function generateNationName(picks) {
+  const words = state.activeThemes.map(t => picks[t.id]);
+  const suffixes = [
+    "連合帝国",
+    "大公国",
+    "統一連邦",
+    "共和幕府",
+    "同盟王国",
+    "方言神国",
+    "大連合",
+  ];
+  const suffix = suffixes[Math.floor(Math.random() * suffixes.length)];
+  return `${words.join("・")}${suffix}`;
+}
+
+function showResult() {
+  state.phase = "result";
+
+  let pCnt = 0, cCnt = 0, bCnt = 0, nCnt = 0;
+  let pPop = 0, cPop = 0;
+  let pPerfect = 0;
+  const perfectPrefs = [];
+  const playerPrefs = [];
+
+  PREFS.forEach(p => {
+    const r = state.prefResults[p.id];
+    if (r.owner === "player") {
+      pCnt++;
+      pPop += p.pop;
+      playerPrefs.push(p);
+    } else if (r.owner === "cpu") {
+      cCnt++;
+      cPop += p.pop;
+    } else if (r.owner === "battle") {
+      bCnt++;
+    } else {
+      nCnt++;
+    }
+    if (r.pScore === 3) {
+      pPerfect++;
+      perfectPrefs.push(p);
+    }
+  });
+
+  // Capital selection: prefer 3/3 match -> highest player score -> random
+  let capitalCandidates = perfectPrefs;
+  if (capitalCandidates.length === 0 && playerPrefs.length > 0) {
+    const maxScore = Math.max(...playerPrefs.map(p => state.prefResults[p.id].pScore));
+    capitalCandidates = playerPrefs.filter(p => state.prefResults[p.id].pScore === maxScore);
+  }
+  const capital = capitalCandidates.length > 0
+    ? capitalCandidates[Math.floor(Math.random() * capitalCandidates.length)]
+    : null;
+  state.capitalPref = capital ? capital.id : null;
+
+  if (capital) {
+    const tile = document.querySelector(`.pref-tile[data-pref="${capital.id}"]`);
+    if (tile) tile.classList.add("is-capital");
+    inspectPref(capital.id, true);
+  }
+
+  // Determine winner
+  const pVal = state.winMode === "pop" ? pPop : pCnt;
+  const cVal = state.winMode === "pop" ? cPop : cCnt;
+  let outcome = "draw";
+  if (pVal > cVal) outcome = "win";
+  else if (cVal > pVal) outcome = "lose";
+
+  const pill = $("verdict-pill");
+  const badge = $("phase-badge");
+  if (outcome === "win") {
+    pill.className = "verdict-pill win";
+    pill.textContent = "🎉 日本統一・勝利！";
+    badge.className = "phase-badge win";
+    badge.textContent = "🏆 Step 5：あなたの勝利！（各県タップで解説）";
+    sfxWin();
+    launchConfetti();
+  } else if (outcome === "lose") {
+    pill.className = "verdict-pill lose";
+    pill.textContent = "💔 敗北… 天下分け目";
+    badge.className = "phase-badge lose";
+    badge.textContent = "📜 Step 5：結果発表（各県タップで解説）";
+    sfxLose();
+  } else {
+    pill.className = "verdict-pill draw";
+    pill.textContent = "⚔ 引き分け！両雄並び立つ";
+    badge.className = "phase-badge battle";
+    badge.textContent = "📜 Step 5：引き分け（各県タップで解説）";
+    sfxDraw();
+  }
+
+  $("nation-name").textContent = generateNationName(state.playerPicks);
+  if (capital) {
+    const capScore = state.prefResults[capital.id].pScore;
+    $("capital-line").textContent = `👑 首都：${capital.id}（一致 ${capScore}/3）`;
+  } else {
+    $("capital-line").textContent = "👑 首都：未定（自軍領地なし）";
+  }
+
+  const modeNote = state.winMode === "pop" ? "（人口判定）" : "（県数判定）";
+  $("stats-grid").innerHTML = `
+    <div class="stat-card player">
+      <div class="stat-lbl">自軍領地 ${modeNote}</div>
+      <div class="stat-val">${pCnt} 県</div>
+      <div class="stat-sub">約 ${pPop.toLocaleString()} 万人</div>
+    </div>
+    <div class="stat-card cpu">
+      <div class="stat-lbl">敵軍領地</div>
+      <div class="stat-val">${cCnt} 県</div>
+      <div class="stat-sub">約 ${cPop.toLocaleString()} 万人</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-lbl">完全一致（3/3）</div>
+      <div class="stat-val">${pPerfect} 県</div>
+      <div class="stat-sub">自軍の聖地</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-lbl">激戦地 / 無所属</div>
+      <div class="stat-val">${bCnt} / ${nCnt}</div>
+      <div class="stat-sub">県</div>
+    </div>
+  `;
+
+  $("result-panel").classList.add("active");
+}
+
+// =====================================================
+// Confetti Canvas
+// =====================================================
+let confettiRaf = null;
+let confettiParts = [];
+
+function launchConfetti() {
+  const canvas = $("confetti");
+  const app = canvas.parentElement;
+  canvas.width = app.offsetWidth;
+  canvas.height = app.offsetHeight;
+  const ctx = canvas.getContext("2d");
+  const colors = ["#2563eb", "#f59e0b", "#60a5fa", "#ef4444", "#a78bfa", "#34d399"];
+  confettiParts = Array.from({ length: 120 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -10 - Math.random() * 140,
+    w: 7 + Math.random() * 6,
+    h: 5 + Math.random() * 5,
+    vx: (Math.random() - 0.5) * 3.2,
+    vy: 2.2 + Math.random() * 3.4,
+    rot: Math.random() * Math.PI * 2,
+    vr: (Math.random() - 0.5) * 0.22,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  }));
+
+  let frames = 0;
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiParts.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    frames++;
+    if (frames < 210) confettiRaf = requestAnimationFrame(tick);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  stopConfetti();
+  confettiRaf = requestAnimationFrame(tick);
+}
+
+function stopConfetti() {
+  if (confettiRaf) cancelAnimationFrame(confettiRaf);
+  confettiRaf = null;
+  const canvas = $("confetti");
+  const ctx = canvas.getContext("2d");
+  if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// =====================================================
+// Title Preview & Init
+// =====================================================
+function initTitlePreview() {
+  const wrap = $("title-preview");
+  const picks = [
+    { theme: THEMES.find(t => t.id === "imagawayaki"), label: "大判焼き" },
+    { theme: THEMES.find(t => t.id === "mcd"), label: "マクド" },
+    { theme: THEMES.find(t => t.id === "bandage"), label: "カットバン" },
+  ];
+  wrap.innerHTML = picks.map(p =>
+    `<div class="banner-card">${p.theme.svg}<span>${p.label}</span></div>`
+  ).join("");
+}
+
+function bindEvents() {
+  $("sound-toggle").addEventListener("click", () => {
+    soundOn = !soundOn;
+    $("sound-toggle").textContent = soundOn ? "🔊 ON" : "🔇 OFF";
+  });
+
+  $("mode-pref").addEventListener("click", () => {
+    state.winMode = "pref";
+    $("mode-pref").classList.add("active");
+    $("mode-pop").classList.remove("active");
+    sfxPick();
+  });
+
+  $("mode-pop").addEventListener("click", () => {
+    state.winMode = "pop";
+    $("mode-pop").classList.add("active");
+    $("mode-pref").classList.remove("active");
+    sfxPick();
+  });
+
+  $("btn-start").addEventListener("click", () => {
+    sfxDrum();
+    setupGame(true);
+  });
+
+  $("btn-shuffle-themes").addEventListener("click", shuffleThemes);
+  $("btn-random-pick").addEventListener("click", randomPick);
+  $("btn-launch").addEventListener("click", launchBattle);
+
+  $("btn-retry-same").addEventListener("click", () => {
+    sfxPick();
+    setupGame(false);
+  });
+
+  $("btn-retry-new").addEventListener("click", () => {
+    sfxPick();
+    state.activeThemes = shuffle(THEMES).slice(0, 3);
+    setupGame(false);
+  });
+
+  const goTitle = () => {
+    clearTimers();
+    stopConfetti();
+    state.phase = "title";
+    showScreen("title");
+  };
+  $("btn-to-title").addEventListener("click", goTitle);
+  $("btn-header-title").addEventListener("click", goTitle);
+}
+
+initTitlePreview();
+buildJapanMap();
+bindEvents();
+</script>
+</body>
+</html>

@@ -87,3 +87,4 @@ Deno/Web games collection.
 - [74. システム規模ステップ数解析ツール (Digital Agency Style System Step Analyzer)](./74/index.html)
 - [75. なんて呼ぶ？ 出身地あてゲーム (Regional Calling Name Deduction)](./75/index.html)
 - [76. 手取りぴったり社長 (Exact Net Pay President)](./76/index.html) - 社会保険料の等級による逆転現象や社員属性（40歳以上・扶養・住民税）を攻略し、希望手取り額ぴったり＆最安コストで振り込む給与計算逆算パズル。
+- [77. 旗印・方言統一伝 (Dialect Banner Unification)](./77/index.html) - 今川焼・マクド・絆創膏など地域差のある呼び名を3つの旗印として編成し、CPU勢力と47都道府県の日本統一を競う領地シミュレーションミニゲーム（NO.75資産を流用・拡張）。
