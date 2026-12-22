@@ -86,3 +86,4 @@ Deno/Web games collection.
 - [73. 山手線タイムトラベラー・ミッション (Yamanote Line Time Traveler Mission)](./73/index.html)
 - [74. システム規模ステップ数解析ツール (Digital Agency Style System Step Analyzer)](./74/index.html)
 - [75. なんて呼ぶ？ 出身地あてゲーム (Regional Calling Name Deduction)](./75/index.html)
+- [76. 手取りぴったり社長 (Exact Net Pay President)](./76/index.html) - 社会保険料の等級による逆転現象や社員属性（40歳以上・扶養・住民税）を攻略し、希望手取り額ぴったり＆最安コストで振り込む給与計算逆算パズル。

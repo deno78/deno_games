@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>手取りぴったり社長</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --bg-pattern: #e2e8f0;
+      --card: #ffffff;
+      --navy: #1e3a5f;
+      --navy-light: #2d517f;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --red: #be123c;
+      --red-soft: #ffe4e6;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #f59e0b;
+      --indigo: #4338ca;
+      --indigo-soft: #e0e7ff;
+      --gold: #a16207;
+      --gold-bg: #fef9c3;
+      --gold-border: #eab308;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 1px 1px, var(--bg-pattern) 1px, transparent 0) 0 0 / 22px 22px,
+        var(--bg);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 12px 36px;
+    }
+
+    /* Header Status Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .stage-pill {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .diff-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      opacity: 0.8;
+    }
+
+    .stat-value {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .hp-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 118px;
+    }
+
+    .hp-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      opacity: 0.9;
+      gap: 6px;
+    }
+
+    .hp-bar {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #34d399, #10b981);
+      transition: width 0.5s ease, background 0.3s ease;
+    }
+
+    .hp-fill.warn {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    }
+
+    .hp-fill.danger {
+      background: linear-gradient(90deg, #fb7185, #e11d48);
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Employee Profile Card */
+    .emp-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+
+    .avatar-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      background: #f1f5f9;
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-box svg {
+      width: 72px;
+      height: 72px;
+      display: block;
+    }
+
+    .emp-info {
+      min-width: 0;
+    }
+
+    .emp-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .emp-role {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: #e0f2fe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .emp-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .emp-quote {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid var(--border-soft);
+    }
+
+    .badge.warn {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .badge.good {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: #86efac;
+    }
+
+    .badge.heavy {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #fda4af;
+    }
+
+    .target-box {
+      text-align: right;
+      background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+      border: 2px solid #5eead4;
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 170px;
+    }
+
+    .target-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--teal);
+      letter-spacing: 0.04em;
+    }
+
+    .target-amount {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #115e59;
+      line-height: 1.15;
+    }
+
+    .target-sub {
+      font-size: 0.7rem;
+      color: #0f766e;
+    }
+
+    /* Grade / Danger Zone Bar */
+    .grade-bar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .grade-bar-card.alert {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      animation: pulseBorder 1.1s ease-in-out infinite;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.0); }
+    }
+
+    .grade-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      margin-bottom: 6px;
+    }
+
+    .grade-title {
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .grade-alert-text {
+      font-weight: 800;
+      color: var(--amber);
+    }
+
+    .grade-alert-text.ok {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .grade-track {
+      position: relative;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .grade-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb);
+      transition: width 0.08s linear, background 0.2s ease;
+    }
+
+    .grade-bar-card.alert .grade-fill {
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+    }
+
+    .grade-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Payslip Main Card */
+    .payslip {
+      position: relative;
+      background: var(--card);
+      border: 2px solid var(--navy);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .payslip-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .payslip-title {
+      letter-spacing: 0.14em;
+      font-size: 0.92rem;
+    }
+
+    .payslip-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .slip-col {
+      padding: 14px 16px;
+    }
+
+    .slip-col + .slip-col {
+      border-left: 1px solid var(--border);
+      background: #fcfdff;
+    }
+
+    .col-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--border-soft);
+    }
+
+    .col-heading.earn {
+      color: var(--teal);
+      border-bottom-color: #99f6e4;
+    }
+
+    .col-heading.ded {
+      color: var(--red);
+      border-bottom-color: #fecdd3;
+    }
+
+    .gross-display-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .gross-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #115e59;
+    }
+
+    .gross-input-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .yen-mark {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f766e;
+    }
+
+    .gross-input {
+      width: 128px;
+      border: 1.5px solid #5eead4;
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      text-align: right;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .gross-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+
+    .slider-wrap {
+      margin: 10px 0 12px;
+    }
+
+    input[type="range"].gross-slider {
+      width: 100%;
+      height: 10px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].gross-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--teal);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+
+    input[type="range"].gross-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--teal);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+    }
+
+    .slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .nudge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .nudge-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nudge-btn.minus {
+      color: #be123c;
+      background: #fff1f2;
+      border-color: #fecdd3;
+    }
+
+    .nudge-btn.plus {
+      color: #0f766e;
+      background: #f0fdfa;
+      border-color: #99f6e4;
+    }
+
+    .nudge-btn:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .nudge-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .nudge-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .reversal-banner {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #fff1f2;
+      border: 1px solid #fda4af;
+      color: #9f1239;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .reversal-banner.show {
+      display: flex;
+    }
+
+    .hint-box {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: #475569;
+    }
+
+    .hint-box strong {
+      color: var(--navy);
+    }
+
+    /* Deduction Table */
+    .ded-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ded-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      border: 1px solid transparent;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .ded-row.anim-active {
+      background: #ffe4e6;
+      border-color: #fb7185;
+      transform: scale(1.015);
+    }
+
+    .ded-row.anim-done {
+      background: #fff5f6;
+      border-color: #fecdd3;
+    }
+
+    .ded-row.total {
+      margin-top: 4px;
+      border-top: 2px solid var(--border);
+      border-radius: 0;
+      padding-top: 8px;
+      font-weight: 900;
+      color: var(--red);
+    }
+
+    .ded-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .ded-tag {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .ded-val {
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .ded-val.hidden-val {
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+    }
+
+    .ded-val.approx-val {
+      color: #64748b;
+    }
+
+    .company-preview {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: var(--indigo-soft);
+      border: 1px solid #c7d2fe;
+      border-radius: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #312e81;
+    }
+
+    .company-preview strong {
+      font-size: 0.9rem;
+    }
+
+    /* Bottom Net & Action Row */
+    .slip-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      background: #f8fafc;
+    }
+
+    .net-box {
+      display: flex;
+      flex-direction: column;
+      min-width: 210px;
+    }
+
+    .net-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .net-amount {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .net-diff {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .net-diff.perfect { color: var(--green); }
+    .net-diff.over { color: var(--amber); }
+    .net-diff.under { color: var(--red); }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), #0d9488);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 26px;
+      font-size: 1.02rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.05);
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.34);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      box-shadow: 0 6px 16px rgba(30, 58, 95, 0.28);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    /* Result Banner inside Payslip */
+    .stage-result {
+      display: none;
+      margin: 0 16px 16px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .stage-result.show {
+      display: block;
+      animation: popIn 0.28s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stage-result.perfect { background: #f0fdf4; border-color: #22c55e; }
+    .stage-result.good { background: #eff6ff; border-color: #3b82f6; }
+    .stage-result.ok { background: #fefce8; border-color: #eab308; }
+    .stage-result.miss { background: #fff1f2; border-color: #e11d48; }
+
+    .result-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .stamp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-size: 1.25rem;
+      font-weight: 900;
+      padding: 3px 14px;
+      border-radius: 8px;
+      border: 3px solid currentColor;
+      transform: rotate(-3deg);
+      letter-spacing: 0.06em;
+    }
+
+    .stamp.perfect { color: #15803d; background: #dcfce7; }
+    .stamp.good { color: #1d4ed8; background: #dbeafe; }
+    .stamp.ok { color: #a16207; background: #fef9c3; }
+    .stamp.miss { color: #be123c; background: #ffe4e6; }
+
+    .kami-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fef08a, #facc15);
+      border: 1.5px solid #ca8a04;
+      color: #713f12;
+      font-size: 0.82rem;
+      font-weight: 900;
+      box-shadow: 0 3px 8px rgba(202, 138, 4, 0.25);
+    }
+
+    .result-score {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .res-cell {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+
+    .res-cell-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .res-cell-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .result-comment {
+      font-size: 0.86rem;
+      color: #334155;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      z-index: 60;
+      transition: transform 0.24s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.warn {
+      background: #b45309;
+    }
+
+    /* Overlay Modal (Start / Final Results) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      border: 2px solid var(--navy);
+      overflow-x: hidden;
+    }
+
+    .modal-hero {
+      background: linear-gradient(135deg, var(--navy), #0f766e);
+      color: #fff;
+      padding: 22px 24px 18px;
+      text-align: center;
+    }
+
+    .modal-kicker {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-sub {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      opacity: 0.92;
+    }
+
+    .modal-body {
+      padding: 18px 22px 22px;
+    }
+
+    .rule-list {
+      margin: 0 0 14px;
+      padding: 10px 14px 10px 28px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      color: #334155;
+    }
+
+    .rule-list li + li {
+      margin-top: 4px;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .diff-card {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .diff-card.selected {
+      border-color: var(--teal);
+      background: #f0fdfa;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .diff-name {
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+
+    .diff-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Final Summary Table */
+    .final-rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .rank-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fef08a, #f59e0b);
+      color: #713f12;
+      border: 2px solid #ca8a04;
+      flex-shrink: 0;
+    }
+
+    .rank-badge.low {
+      background: linear-gradient(135deg, #ffe4e6, #fb7185);
+      color: #881337;
+      border-color: #e11d48;
+    }
+
+    .summary-table-wrap {
+      overflow-x: auto;
+      margin-bottom: 14px;
+    }
+
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    table.summary-table th,
+    table.summary-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.summary-table th:first-child,
+    table.summary-table td:first-child {
+      text-align: left;
+    }
+
+    table.summary-table th {
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    /* Responsive */
+    @media (max-width: 740px) {
+      .emp-card {
+        grid-template-columns: auto 1fr;
+      }
+
+      .target-box {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        text-align: left;
+        min-width: 0;
+      }
+
+      .payslip-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .slip-col + .slip-col {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .result-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .diff-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .slip-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .action-group {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app">
+    <!-- Status Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">手取りぴったり社長</div>
+        <div class="stage-pill num" id="stagePill">1 / 5 人目</div>
+        <div class="diff-pill" id="diffPill">Easy</div>
+      </div>
+      <div class="topbar-stats">
+        <div class="hp-wrap">
+          <div class="hp-row">
+            <span>会社資金</span>
+            <span class="num" id="fundsText">¥200,000</span>
+          </div>
+          <div class="hp-bar">
+            <div class="hp-fill" id="hpFill"></div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">スコア</span>
+          <span class="stat-value num" id="scoreText">0 pt</span>
+        </div>
+        <button class="icon-btn" id="soundToggle" type="button" aria-label="サウンド切替">🔊 ON</button>
+      </div>
+    </header>
+
+    <!-- Employee Profile -->
+    <section class="emp-card">
+      <div class="avatar-box" id="avatarBox"></div>
+      <div class="emp-info">
+        <div class="emp-name-row">
+          <span class="emp-role" id="empRole">新卒エンジニア</span>
+          <span class="emp-name" id="empName">佐藤 健太</span>
+        </div>
+        <div class="emp-quote" id="empQuote">「今月どうしても手取り200,000円必要なんです！」</div>
+        <div class="badges" id="empBadges"></div>
+      </div>
+      <div class="target-box">
+        <div>
+          <div class="target-label">目標 手取り額</div>
+          <div class="target-sub">差引支給額ターゲット</div>
+        </div>
+        <div class="target-amount num" id="targetAmount">¥200,000</div>
+      </div>
+    </section>
+
+    <!-- Grade / Standard Monthly Remuneration Indicator -->
+    <section class="grade-bar-card" id="gradeCard">
+      <div class="grade-top">
+        <span class="grade-title num" id="gradeTitle">第8等級｜標準報酬月額 ¥250,000</span>
+        <span class="grade-alert-text num" id="gradeAlert">次の等級まで あと ¥11,748</span>
+      </div>
+      <div class="grade-track">
+        <div class="grade-fill" id="gradeFill" style="width: 40%;"></div>
+      </div>
+      <div class="grade-scale num">
+        <span id="gradeLow">¥240,000</span>
+        <span>社会保険料は20,000円刻みの等級で計算（境界で逆転注意！）</span>
+        <span id="gradeHigh">¥259,999</span>
+      </div>
+    </section>
+
+    <!-- Main Payslip -->
+    <main class="payslip">
+      <div class="payslip-header">
+        <span class="payslip-title">給 与 明 細 書</span>
+        <span id="slipModeNote">Easy: 経理リアルタイム計算 ON</span>
+      </div>
+
+      <div class="payslip-grid">
+        <!-- Earnings Column -->
+        <div class="slip-col">
+          <div class="col-heading earn">
+            <span>【支給】総支給額（額面）</span>
+            <span id="earnRangeHint" class="num">10万〜80万</span>
+          </div>
+
+          <div class="gross-display-wrap">
+            <span class="gross-label">総支給額</span>
+            <div class="gross-input-group">
+              <span class="yen-mark">¥</span>
+              <input type="number" id="grossInput" class="gross-input num" min="100000" max="800000" step="1" value="240000" inputmode="numeric" />
+            </div>
+          </div>
+
+          <div class="slider-wrap">
+            <input type="range" id="grossSlider" class="gross-slider" min="100000" max="800000" step="100" value="240000" />
+            <div class="slider-bounds num">
+              <span id="sliderMinText">¥100,000</span>
+              <span id="sliderMaxText">¥800,000</span>
+            </div>
+          </div>
+
+          <div class="nudge-grid">
+            <button type="button" class="nudge-btn minus num" data-delta="-1000">-1,000</button>
+            <button type="button" class="nudge-btn minus num" data-delta="-100">-100</button>
+            <button type="button" class="nudge-btn minus num" data-delta="-10">-10</button>
+            <button type="button" class="nudge-btn minus num" data-delta="-1">-1</button>
+            <button type="button" class="nudge-btn plus num" data-delta="1000">+1,000</button>
+            <button type="button" class="nudge-btn plus num" data-delta="100">+100</button>
+            <button type="button" class="nudge-btn plus num" data-delta="10">+10</button>
+            <button type="button" class="nudge-btn plus num" data-delta="1">+1</button>
+          </div>
+
+          <div class="reversal-banner" id="reversalBanner">
+            📉 逆転現象発生！額面を上げたのに手取りが減りました！
+          </div>
+
+          <div class="hint-box" id="hintBox">
+            <strong>💡 社長メモ:</strong> 社会保険料（健保・介護・年金）は「標準報酬月額」で決まります。等級の境目を1円またぐと、手取りが一気に減ることがあります！
+          </div>
+        </div>
+
+        <!-- Deductions Column -->
+        <div class="slip-col">
+          <div class="col-heading ded">
+            <span>【控除】社会保険・税金</span>
+            <span>自動計算</span>
+          </div>
+
+          <div class="ded-list" id="dedList">
+            <div class="ded-row" data-key="kenpo">
+              <span class="ded-name">健康保険料 <span class="ded-tag">5.0%</span></span>
+              <span class="ded-val num" id="valKenpo">¥0</span>
+            </div>
+            <div class="ded-row" data-key="kaigo">
+              <span class="ded-name">介護保険料 <span class="ded-tag" id="kaigoTag">40歳〜</span></span>
+              <span class="ded-val num" id="valKaigo">¥0</span>
+            </div>
+            <div class="ded-row" data-key="nenkin">
+              <span class="ded-name">厚生年金 <span class="ded-tag">9.15%</span></span>
+              <span class="ded-val num" id="valNenkin">¥0</span>
+            </div>
+            <div class="ded-row" data-key="koyo">
+              <span class="ded-name">雇用保険料 <span class="ded-tag">0.6%</span></span>
+              <span class="ded-val num" id="valKoyo">¥0</span>
+            </div>
+            <div class="ded-row" data-key="incomeTax">
+              <span class="ded-name">所得税 <span class="ded-tag" id="taxTag">扶養0</span></span>
+              <span class="ded-val num" id="valIncomeTax">¥0</span>
+            </div>
+            <div class="ded-row" data-key="residentTax">
+              <span class="ded-name">住民税 <span class="ded-tag">固定</span></span>
+              <span class="ded-val num" id="valResidentTax">¥0</span>
+            </div>
+            <div class="ded-row total">
+              <span>控除合計</span>
+              <span class="num" id="valTotalDed">¥0</span>
+            </div>
+          </div>
+
+          <div class="company-preview">
+            <span>🏢 会社負担分（労使折半＋雇用）</span>
+            <strong class="num" id="valCompanyBurden">¥0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Net & Action -->
+      <div class="slip-footer">
+        <div class="net-box">
+          <span class="net-label">差引支給額（手取り）</span>
+          <span class="net-amount num" id="netAmount">¥0</span>
+          <span class="net-diff num" id="netDiff">目標まで計算中...</span>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn-secondary" id="resetBtn" title="難易度選択へ戻る">タイトルへ</button>
+          <button type="button" class="btn-primary" id="executeBtn">振込実行！</button>
+        </div>
+      </div>
+
+      <!-- Stage Result Panel -->
+      <section class="stage-result" id="stageResult">
+        <div class="result-head">
+          <div class="stamp-wrap">
+            <span class="stamp perfect" id="resultStamp">PERFECT</span>
+            <span class="kami-badge" id="kamiBadge" style="display:none;">👑 神社長ボーナス！</span>
+          </div>
+          <div class="result-score num" id="resultScore">+1,000 pt</div>
+        </div>
+        <div class="result-grid">
+          <div class="res-cell">
+            <div class="res-cell-label">実際の手取り / 目標</div>
+            <div class="res-cell-val num" id="resNetCompare">-</div>
+          </div>
+          <div class="res-cell">
+            <div class="res-cell-label">誤差</div>
+            <div class="res-cell-val num" id="resDiff">-</div>
+          </div>
+          <div class="res-cell">
+            <div class="res-cell-label">会社総コスト（額面＋負担）</div>
+            <div class="res-cell-val num" id="resTotalCost">-</div>
+          </div>
+          <div class="res-cell">
+            <div class="res-cell-label">最安の誤差0円 額面</div>
+            <div class="res-cell-val num" id="resOptimalGross">-</div>
+          </div>
+        </div>
+        <div class="result-comment" id="resultComment"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Start Modal -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <div class="modal-hero">
+        <div class="modal-kicker">グロスアップ逆算パズル</div>
+        <h1 class="modal-title">手取りぴったり社長</h1>
+        <p class="modal-sub">社員の「欲しい手取り額」に、額面を調整してぴったり振り込め！</p>
+      </div>
+      <div class="modal-body">
+        <ul class="rule-list">
+          <li>全5人の社員が登場。属性（<strong>40歳以上・扶養人数・住民税</strong>）と<strong>目標手取り額</strong>を確認しよう。</li>
+          <li>社会保険料は<strong>20,000円刻みの等級</strong>で計算。「額面を1円上げたのに手取りが減る<strong>逆転現象</strong>」に注意！</li>
+          <li>同じPERFECTでも、等級を上げず<strong>会社総コストを最安</strong>に抑えると<strong>「神社長ボーナス」</strong>付与！</li>
+        </ul>
+
+        <div class="diff-grid" id="diffGrid">
+          <button type="button" class="diff-card selected" data-diff="easy">
+            <div class="diff-name">Easy</div>
+            <div class="diff-desc">経理あり：控除と手取りをリアルタイム表示</div>
+          </button>
+          <button type="button" class="diff-card" data-diff="normal">
+            <div class="diff-name">Normal</div>
+            <div class="diff-desc">概算のみ表示：確定するまで正確な額は秘密</div>
+          </button>
+          <button type="button" class="diff-card" data-diff="hard">
+            <div class="diff-name">Hard</div>
+            <div class="diff-desc">闇の暗算社長：控除を全隠しで勝負！</div>
+          </button>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="startBtn">業務開始！（全5ステージ）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Result Modal -->
+  <div class="overlay hidden" id="finalOverlay">
+    <div class="modal">
+      <div class="modal-hero">
+        <div class="modal-kicker">今月の給与計算 完了</div>
+        <h2 class="modal-title">総合リザルト</h2>
+        <p class="modal-sub" id="finalSubtitle">社長、お疲れさまでした！</p>
+      </div>
+      <div class="modal-body">
+        <div class="final-rank-row">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="rank-badge" id="finalRank">S</div>
+            <div>
+              <div style="font-weight:900;font-size:1.08rem;" id="finalTitleText">伝説の神社長</div>
+              <div style="font-size:0.82rem;color:#475569;" id="finalMetaText">総スコア 0 pt</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.72rem;color:#64748b;font-weight:700;">残り会社資金</div>
+            <div class="num" style="font-size:1.15rem;font-weight:900;color:#0f766e;" id="finalFunds">¥200,000</div>
+          </div>
+        </div>
+
+        <div class="summary-table-wrap">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>社員</th>
+                <th>目標</th>
+                <th>手取り</th>
+                <th>誤差</th>
+                <th>判定</th>
+                <th>総コスト</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="changeDiffBtn">難易度を変える</button>
+          <button type="button" class="btn-primary" id="retryBtn">もう一度挑戦！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- Stage Data ----------
+      const STAGES = [
+        {
+          id: 1,
+          role: '新卒エンジニア',
+          name: '佐藤 健太',
+          target: 200000,
+          age40Plus: false,
+          dependents: 0,
+          residentTax: 0,
+          quote: '「今月どうしても手取り200,000円必要なんです！奨学金と引っ越しでカツカツで…」',
+          badges: [
+            { text: '新卒', cls: 'good' },
+            { text: '40歳未満', cls: '' },
+            { text: '扶養なし', cls: '' },
+            { text: '住民税 ¥0', cls: 'good' }
+          ],
+          hairColor: '#1e293b',
+          shirtColor: '#0284c7',
+          skinColor: '#fde0c6',
+          accessory: 'none',
+          startGross: 230000,
+          sliderMin: 180000,
+          sliderMax: 300000,
+          tip: '新卒なので住民税0円・介護保険なし。まずは控除の動きに慣れよう！'
+        },
+        {
+          id: 2,
+          role: '中堅営業',
+          name: '高橋 美咲',
+          target: 250000,
+          age40Plus: false,
+          dependents: 0,
+          residentTax: 15000,
+          quote: '「接待費の立て替えもあって、手取り250,000円きっちりお願いできますか？」',
+          badges: [
+            { text: '中堅', cls: '' },
+            { text: '40歳未満', cls: '' },
+            { text: '扶養なし', cls: '' },
+            { text: '住民税 ¥15,000', cls: 'warn' }
+          ],
+          hairColor: '#451a03',
+          shirtColor: '#e11d48',
+          skinColor: '#fde7d3',
+          accessory: 'earring',
+          startGross: 310000,
+          sliderMin: 260000,
+          sliderMax: 390000,
+          tip: '住民税15,000円が固定で引かれます。所得税も税率10%ゾーンに入ってくるよ！'
+        },
+        {
+          id: 3,
+          role: '子育て中の主任',
+          name: '田中 大輔',
+          target: 280000,
+          age40Plus: false,
+          dependents: 2,
+          residentTax: 18000,
+          quote: '「子どもの塾と習い事の引き落としがあって、今月は手取り280,000円がマストなんです！」',
+          badges: [
+            { text: '主任', cls: '' },
+            { text: '40歳未満', cls: '' },
+            { text: '扶養 2名（控除大）', cls: 'good' },
+            { text: '住民税 ¥18,000', cls: 'warn' }
+          ],
+          hairColor: '#334155',
+          shirtColor: '#059669',
+          skinColor: '#f9d8bc',
+          accessory: 'glasses',
+          startGross: 345000,
+          sliderMin: 300000,
+          sliderMax: 440000,
+          tip: '扶養2名なので、課税対象額から60,000円（3万×2）も控除されて所得税が軽くなるぞ！'
+        },
+        {
+          id: 4,
+          role: 'ベテラン課長',
+          name: '鈴木 誠一',
+          target: 320000,
+          age40Plus: true,
+          dependents: 1,
+          residentTax: 25000,
+          quote: '「社長、車の車検が重なりまして…今月は手取り320,000円で頼みますよ！」',
+          badges: [
+            { text: '課長', cls: '' },
+            { text: '40歳以上（介護保険）', cls: 'heavy' },
+            { text: '扶養 1名', cls: 'good' },
+            { text: '住民税 ¥25,000', cls: 'warn' }
+          ],
+          hairColor: '#475569',
+          shirtColor: '#4f46e5',
+          skinColor: '#f6d2b4',
+          accessory: 'mustache',
+          startGross: 410000,
+          sliderMin: 360000,
+          sliderMax: 500000,
+          tip: '【重要】40歳以上の介護保険が発動！さらに「誤差0円の額面が2つ」存在します。等級を上げず安い方を選べば神社長ボーナス！'
+        },
+        {
+          id: 5,
+          role: '訳ありエース（ボス）',
+          name: '黒田 蓮',
+          target: 350000,
+          age40Plus: true,
+          dependents: 0,
+          residentTax: 45000,
+          quote: '「前職で稼ぎすぎて住民税がエグいんですわ…。手取り350,000円、ビタッと出せます？」',
+          badges: [
+            { text: 'エース', cls: 'heavy' },
+            { text: '40歳以上（介護保険）', cls: 'heavy' },
+            { text: '扶養なし', cls: '' },
+            { text: '住民税 ¥45,000', cls: 'heavy' }
+          ],
+          hairColor: '#0f172a',
+          shirtColor: '#1e293b',
+          skinColor: '#f8d5b8',
+          accessory: 'sunglasses',
+          startGross: 495000,
+          sliderMin: 440000,
+          sliderMax: 580000,
+          tip: '【最終関門】住民税45,000円＋介護保険！境界¥520,000の直前に「最安のPERFECT」が潜んでいる…！'
+        }
+      ];
+
+      // Build standard monthly remuneration table (20,000 yen steps)
+      const GRADE_TABLE = [];
+      for (let i = 0; i < 36; i++) {
+        const low = 100000 + i * 20000;
+        GRADE_TABLE.push({
+          grade: i + 1,
+          low,
+          high: low + 19999,
+          std: low + 10000
+        });
+      }
+
+      const INITIAL_FUNDS = 200000;
+
+      // ---------- Audio Engine (Web Audio API) ----------
+      class SoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        tone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        tick() {
+          this.tone(860, 0.03, 'triangle', 0.045);
+        }
+
+        gradeShift(up) {
+          if (up) {
+            this.tone(360, 0.09, 'sawtooth', 0.05, 0);
+            this.tone(480, 0.12, 'sawtooth', 0.05, 0.06);
+          } else {
+            this.tone(520, 0.08, 'triangle', 0.045, 0);
+            this.tone(420, 0.09, 'triangle', 0.045, 0.05);
+          }
+        }
+
+        deductStep(idx) {
+          this.tone(320 + idx * 55, 0.07, 'square', 0.035);
+        }
+
+        perfect() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => this.tone(n, 0.24, 'triangle', 0.09, i * 0.075));
+        }
+
+        kamiBonus() {
+          const notes = [1046.5, 1318.5, 1568, 2093];
+          notes.forEach((n, i) => this.tone(n, 0.3, 'sine', 0.06, 0.32 + i * 0.065));
+        }
+
+        good() {
+          this.tone(523.25, 0.14, 'triangle', 0.07, 0);
+          this.tone(659.25, 0.22, 'triangle', 0.07, 0.1);
+        }
+
+        ok() {
+          this.tone(440, 0.14, 'sine', 0.06, 0);
+          this.tone(415, 0.2, 'sine', 0.06, 0.12);
+        }
+
+        miss() {
+          this.tone(220, 0.18, 'sawtooth', 0.07, 0);
+          this.tone(165, 0.28, 'sawtooth', 0.07, 0.15);
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // ---------- Payroll Calculation ----------
+      function getGradeInfo(gross) {
+        const clamped = Math.max(100000, Math.min(819999, Math.floor(gross)));
+        const idx = Math.floor((clamped - 100000) / 20000);
+        return GRADE_TABLE[Math.max(0, Math.min(GRADE_TABLE.length - 1, idx))];
+      }
+
+      function calculatePayroll(gross, emp) {
+        const g = Math.max(100000, Math.min(800000, Math.round(gross)));
+        const info = getGradeInfo(g);
+        const std = info.std;
+
+        const kenpo = Math.floor(std * 0.05);
+        const kaigo = emp.age40Plus ? Math.floor(std * 0.008) : 0;
+        const nenkin = Math.floor(std * 0.0915);
+        const koyo = Math.floor(g * 0.006);
+        const shaho = kenpo + kaigo + nenkin + koyo;
+
+        const taxable = Math.max(0, g - shaho);
+        const afterDep = Math.max(0, taxable - emp.dependents * 30000);
+        let incomeTax = 0;
+        let taxRate = 5;
+        if (afterDep <= 195000) {
+          incomeTax = Math.floor(afterDep * 0.05);
+          taxRate = 5;
+        } else if (afterDep <= 330000) {
+          incomeTax = Math.floor(afterDep * 0.10 - 9750);
+          taxRate = 10;
+        } else {
+          incomeTax = Math.floor(afterDep * 0.20 - 42750);
+          taxRate = 20;
+        }
+
+        const residentTax = emp.residentTax;
+        const totalDed = shaho + incomeTax + residentTax;
+        const net = g - totalDed;
+
+        const compKoyo = Math.floor(g * 0.0095);
+        const compBurden = kenpo + kaigo + nenkin + compKoyo;
+        const totalCost = g + compBurden;
+
+        return {
+          gross: g,
+          grade: info.grade,
+          low: info.low,
+          high: info.high,
+          std,
+          kenpo,
+          kaigo,
+          nenkin,
+          koyo,
+          shaho,
+          taxable,
+          incomeTax,
+          taxRate,
+          residentTax,
+          totalDed,
+          net,
+          compKoyo,
+          compBurden,
+          totalCost
+        };
+      }
+
+      function findOptimalSolutions(emp) {
+        const exact = [];
+        for (let g = 100000; g <= 800000; g++) {
+          const r = calculatePayroll(g, emp);
+          if (r.net === emp.target) {
+            exact.push(r);
+          }
+        }
+        exact.sort((a, b) => a.totalCost - b.totalCost);
+        return exact;
+      }
+
+      // Precompute solutions for all stages
+      const STAGE_SOLUTIONS = STAGES.map(findOptimalSolutions);
+
+      // ---------- Helpers ----------
+      const fmt = (n) => '¥' + Math.round(n).toLocaleString('ja-JP');
+      const approxFmt = (n) => '約¥' + (Math.round(n / 1000) * 1000).toLocaleString('ja-JP');
+
+      let toastTimer = null;
+      function showToast(msg, isWarn = false) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (isWarn ? ' warn' : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2100);
+      }
+
+      function renderAvatar(emp, mood = 'normal') {
+        // mood: normal | happy | good | ok | angry
+        let browLeft = 'M22 30 Q27 28 32 30';
+        let browRight = 'M40 30 Q45 28 50 30';
+        let mouth = 'M29 48 Q36 51 43 48';
+        let mouthFill = 'none';
+        let sweat = '';
+        let sparkle = '';
+
+        if (mood === 'happy') {
+          mouth = 'M27 46 Q36 57 45 46 Z';
+          mouthFill = '#be123c';
+          sparkle = '<text x="58" y="18" font-size="14">✨</text><text x="4" y="20" font-size="12">♪</text>';
+        } else if (mood === 'good') {
+          mouth = 'M29 47 Q36 53 43 47';
+        } else if (mood === 'ok') {
+          browLeft = 'M22 31 L32 29';
+          browRight = 'M40 29 L50 31';
+          mouth = 'M29 49 L43 49';
+          sweat = '<path d="M56 26 Q60 33 56 36 Q52 33 56 26Z" fill="#38bdf8"/>';
+        } else if (mood === 'angry') {
+          browLeft = 'M21 27 L32 32';
+          browRight = 'M51 27 L40 32';
+          mouth = 'M28 52 Q36 45 44 52';
+          sparkle = '<path d="M54 12 L58 18 L52 18 L56 24" stroke="#e11d48" stroke-width="2.5" fill="none"/>';
+        }
+
+        let acc = '';
+        if (emp.accessory === 'glasses') {
+          acc = '<rect x="21" y="33" width="13" height="9" rx="2" fill="none" stroke="#1e293b" stroke-width="2"/><rect x="38" y="33" width="13" height="9" rx="2" fill="none" stroke="#1e293b" stroke-width="2"/><line x1="34" y1="37" x2="38" y2="37" stroke="#1e293b" stroke-width="2"/>';
+        } else if (emp.accessory === 'sunglasses') {
+          acc = '<rect x="20" y="33" width="14" height="9" rx="3" fill="#0f172a"/><rect x="38" y="33" width="14" height="9" rx="3" fill="#0f172a"/><line x1="34" y1="37" x2="38" y2="37" stroke="#0f172a" stroke-width="2.5"/>';
+        } else if (emp.accessory === 'mustache') {
+          acc = '<path d="M27 45 Q36 42 45 45" stroke="#475569" stroke-width="3" stroke-linecap="round" fill="none"/>';
+        } else if (emp.accessory === 'earring') {
+          acc = '<circle cx="15" cy="42" r="2.2" fill="#facc15"/><circle cx="57" cy="42" r="2.2" fill="#facc15"/>';
+        }
+
+        return `
+          <svg viewBox="0 0 72 72" aria-hidden="true">
+            <rect width="72" height="72" rx="14" fill="#e2e8f0"/>
+            <!-- Shoulders -->
+            <path d="M12 72 C14 57 58 57 60 72 Z" fill="${emp.shirtColor}"/>
+            <path d="M31 57 L36 67 L41 57 Z" fill="#fff"/>
+            <!-- Head -->
+            <circle cx="36" cy="36" r="20" fill="${emp.skinColor}"/>
+            <!-- Hair -->
+            <path d="M15 35 C15 14 57 14 57 35 C53 24 44 20 36 22 C28 20 19 24 15 35 Z" fill="${emp.hairColor}"/>
+            <!-- Ears -->
+            <circle cx="16" cy="38" r="3.5" fill="${emp.skinColor}"/>
+            <circle cx="56" cy="38" r="3.5" fill="${emp.skinColor}"/>
+            <!-- Brows -->
+            <path d="${browLeft}" stroke="${emp.hairColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="${browRight}" stroke="${emp.hairColor}" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- Eyes -->
+            <circle cx="27" cy="37" r="2.6" fill="#0f172a"/>
+            <circle cx="45" cy="37" r="2.6" fill="#0f172a"/>
+            ${acc}
+            <!-- Mouth -->
+            <path d="${mouth}" stroke="#7f1d1d" stroke-width="2.4" fill="${mouthFill}" stroke-linecap="round" stroke-linejoin="round"/>
+            ${sweat}
+            ${sparkle}
+          </svg>
+        `;
+      }
+
+      // ---------- Game State ----------
+      const state = {
+        difficulty: 'easy',
+        stageIdx: 0,
+        funds: INITIAL_FUNDS,
+        score: 0,
+        gross: 230000,
+        lastGrade: null,
+        lastGross: null,
+        lastNet: null,
+        phase: 'playing', // playing | animating | resolved | finished
+        results: []
+      };
+
+      // ---------- DOM Refs ----------
+      const el = {
+        stagePill: document.getElementById('stagePill'),
+        diffPill: document.getElementById('diffPill'),
+        fundsText: document.getElementById('fundsText'),
+        hpFill: document.getElementById('hpFill'),
+        scoreText: document.getElementById('scoreText'),
+        soundToggle: document.getElementById('soundToggle'),
+        avatarBox: document.getElementById('avatarBox'),
+        empRole: document.getElementById('empRole'),
+        empName: document.getElementById('empName'),
+        empQuote: document.getElementById('empQuote'),
+        empBadges: document.getElementById('empBadges'),
+        targetAmount: document.getElementById('targetAmount'),
+        gradeCard: document.getElementById('gradeCard'),
+        gradeTitle: document.getElementById('gradeTitle'),
+        gradeAlert: document.getElementById('gradeAlert'),
+        gradeFill: document.getElementById('gradeFill'),
+        gradeLow: document.getElementById('gradeLow'),
+        gradeHigh: document.getElementById('gradeHigh'),
+        slipModeNote: document.getElementById('slipModeNote'),
+        earnRangeHint: document.getElementById('earnRangeHint'),
+        grossInput: document.getElementById('grossInput'),
+        grossSlider: document.getElementById('grossSlider'),
+        sliderMinText: document.getElementById('sliderMinText'),
+        sliderMaxText: document.getElementById('sliderMaxText'),
+        reversalBanner: document.getElementById('reversalBanner'),
+        hintBox: document.getElementById('hintBox'),
+        kaigoTag: document.getElementById('kaigoTag'),
+        taxTag: document.getElementById('taxTag'),
+        valKenpo: document.getElementById('valKenpo'),
+        valKaigo: document.getElementById('valKaigo'),
+        valNenkin: document.getElementById('valNenkin'),
+        valKoyo: document.getElementById('valKoyo'),
+        valIncomeTax: document.getElementById('valIncomeTax'),
+        valResidentTax: document.getElementById('valResidentTax'),
+        valTotalDed: document.getElementById('valTotalDed'),
+        valCompanyBurden: document.getElementById('valCompanyBurden'),
+        netAmount: document.getElementById('netAmount'),
+        netDiff: document.getElementById('netDiff'),
+        executeBtn: document.getElementById('executeBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        stageResult: document.getElementById('stageResult'),
+        resultStamp: document.getElementById('resultStamp'),
+        kamiBadge: document.getElementById('kamiBadge'),
+        resultScore: document.getElementById('resultScore'),
+        resNetCompare: document.getElementById('resNetCompare'),
+        resDiff: document.getElementById('resDiff'),
+        resTotalCost: document.getElementById('resTotalCost'),
+        resOptimalGross: document.getElementById('resOptimalGross'),
+        resultComment: document.getElementById('resultComment'),
+        startOverlay: document.getElementById('startOverlay'),
+        finalOverlay: document.getElementById('finalOverlay'),
+        startBtn: document.getElementById('startBtn'),
+        retryBtn: document.getElementById('retryBtn'),
+        changeDiffBtn: document.getElementById('changeDiffBtn'),
+        finalRank: document.getElementById('finalRank'),
+        finalTitleText: document.getElementById('finalTitleText'),
+        finalMetaText: document.getElementById('finalMetaText'),
+        finalFunds: document.getElementById('finalFunds'),
+        finalSubtitle: document.getElementById('finalSubtitle'),
+        summaryTbody: document.getElementById('summaryTbody')
+      };
+
+      const dedRows = Array.from(document.querySelectorAll('.ded-row[data-key]'));
+      const nudgeBtns = Array.from(document.querySelectorAll('.nudge-btn'));
+
+      // ---------- UI Updaters ----------
+      function updateHeader() {
+        const diffLabel = state.difficulty === 'easy' ? 'Easy' : state.difficulty === 'normal' ? 'Normal' : 'Hard';
+        el.stagePill.textContent = `${state.stageIdx + 1} / ${STAGES.length} 人目`;
+        el.diffPill.textContent = diffLabel;
+        el.fundsText.textContent = fmt(state.funds);
+        const pct = Math.max(0, Math.min(100, (state.funds / INITIAL_FUNDS) * 100));
+        el.hpFill.style.width = pct + '%';
+        el.hpFill.className = 'hp-fill' + (pct <= 25 ? ' danger' : pct <= 55 ? ' warn' : '');
+        el.scoreText.textContent = `${state.score.toLocaleString('ja-JP')} pt`;
+
+        el.slipModeNote.textContent =
+          state.difficulty === 'easy'
+            ? 'Easy: 経理リアルタイム計算 ON'
+            : state.difficulty === 'normal'
+              ? 'Normal: 概算表示モード'
+              : 'Hard: 闇の暗算社長モード';
+      }
+
+      function setControlsDisabled(disabled) {
+        el.grossInput.disabled = disabled;
+        el.grossSlider.disabled = disabled;
+        nudgeBtns.forEach((b) => (b.disabled = disabled));
+      }
+
+      function clearDedAnimation() {
+        dedRows.forEach((r) => r.classList.remove('anim-active', 'anim-done'));
+      }
+
+      function loadStage(idx) {
+        state.stageIdx = idx;
+        const emp = STAGES[idx];
+        state.gross = emp.startGross;
+        state.lastGrade = getGradeInfo(emp.startGross).grade;
+        state.lastGross = emp.startGross;
+        state.lastNet = calculatePayroll(emp.startGross, emp).net;
+        state.phase = 'playing';
+
+        updateHeader();
+        el.avatarBox.innerHTML = renderAvatar(emp, 'normal');
+        el.empRole.textContent = emp.role;
+        el.empName.textContent = emp.name;
+        el.empQuote.textContent = emp.quote;
+        el.targetAmount.textContent = fmt(emp.target);
+        el.empBadges.innerHTML = emp.badges
+          .map((b) => `<span class="badge ${b.cls}">${b.text}</span>`)
+          .join('');
+
+        el.kaigoTag.textContent = emp.age40Plus ? '40歳以上 0.8%' : '対象外';
+        el.taxTag.textContent = `扶養${emp.dependents}`;
+        el.hintBox.innerHTML = `<strong>💡 社長メモ:</strong> ${emp.tip}`;
+
+        el.grossSlider.min = emp.sliderMin;
+        el.grossSlider.max = emp.sliderMax;
+        el.grossSlider.value = state.gross;
+        el.grossInput.value = state.gross;
+        el.sliderMinText.textContent = fmt(emp.sliderMin);
+        el.sliderMaxText.textContent = fmt(emp.sliderMax);
+        el.earnRangeHint.textContent = `${emp.sliderMin / 10000}万〜${emp.sliderMax / 10000}万`;
+
+        el.reversalBanner.classList.remove('show');
+        el.stageResult.className = 'stage-result';
+        el.kamiBadge.style.display = 'none';
+        el.executeBtn.textContent = '振込実行！';
+        el.executeBtn.classList.remove('btn-next');
+        el.executeBtn.disabled = false;
+
+        clearDedAnimation();
+        setControlsDisabled(false);
+        renderPayroll(false);
+      }
+
+      function renderPayroll(revealExact, showReversalCheck = false) {
+        const emp = STAGES[state.stageIdx];
+        const p = calculatePayroll(state.gross, emp);
+
+        // Grade bar
+        const remain = p.high - p.gross + 1;
+        const posPct = Math.max(0, Math.min(100, ((p.gross - p.low) / 20000) * 100));
+        el.gradeTitle.textContent = `第${p.grade}等級｜標準報酬月額 ${fmt(p.std)}`;
+        el.gradeLow.textContent = fmt(p.low);
+        el.gradeHigh.textContent = fmt(p.high);
+        el.gradeFill.style.width = posPct + '%';
+
+        const isNearCliff = remain <= 5000 && remain > 0;
+        el.gradeCard.classList.toggle('alert', isNearCliff);
+        if (isNearCliff) {
+          el.gradeAlert.className = 'grade-alert-text num';
+          el.gradeAlert.textContent = `⚠️ あと ${fmt(remain)} で等級UP！`;
+        } else {
+          el.gradeAlert.className = 'grade-alert-text ok num';
+          el.gradeAlert.textContent = `次の等級まで あと ${fmt(remain)}`;
+        }
+
+        // Reversal check (Easy mode only during playing)
+        if (showReversalCheck && state.difficulty === 'easy') {
+          if (state.gross > state.lastGross && p.net < state.lastNet) {
+            el.reversalBanner.classList.add('show');
+          } else if (state.gross !== state.lastGross) {
+            el.reversalBanner.classList.remove('show');
+          }
+        }
+        if (showReversalCheck && state.lastGrade !== null && p.grade !== state.lastGrade) {
+          const wentUp = p.grade > state.lastGrade;
+          sound.gradeShift(wentUp);
+          showToast(
+            wentUp
+              ? `⬆️ 第${p.grade}等級にUP！保険料が跳ね上がります！`
+              : `⬇️ 第${p.grade}等級にDOWN！保険料が下がります！`,
+            wentUp
+          );
+        }
+        state.lastGrade = p.grade;
+        state.lastGross = p.gross;
+        state.lastNet = p.net;
+
+        // Deductions display according to difficulty
+        const mode = revealExact ? 'easy' : state.difficulty;
+        const mapVal = (elNode, amount, forceShow = false) => {
+          elNode.classList.remove('hidden-val', 'approx-val');
+          if (mode === 'easy' || forceShow) {
+            elNode.textContent = fmt(amount);
+          } else if (mode === 'normal') {
+            elNode.textContent = approxFmt(amount);
+            elNode.classList.add('approx-val');
+          } else {
+            elNode.textContent = '¥???,???';
+            elNode.classList.add('hidden-val');
+          }
+        };
+
+        mapVal(el.valKenpo, p.kenpo);
+        mapVal(el.valKaigo, p.kaigo, !emp.age40Plus);
+        mapVal(el.valNenkin, p.nenkin);
+        mapVal(el.valKoyo, p.koyo);
+        mapVal(el.valIncomeTax, p.incomeTax);
+        mapVal(el.valResidentTax, p.residentTax, true); // Resident tax is public employee attribute
+        mapVal(el.valTotalDed, p.totalDed);
+        mapVal(el.valCompanyBurden, p.compBurden);
+
+        if (mode === 'easy') {
+          el.netAmount.textContent = fmt(p.net);
+          const signed = p.net - emp.target;
+          if (signed === 0) {
+            el.netDiff.className = 'net-diff num perfect';
+            el.netDiff.textContent = '✨ 目標とぴったり一致！（誤差 ¥0）';
+          } else if (signed > 0) {
+            el.netDiff.className = 'net-diff num over';
+            el.netDiff.textContent = `目標より +${fmt(signed)} 超過`;
+          } else {
+            el.netDiff.className = 'net-diff num under';
+            el.netDiff.textContent = `目標より ${fmt(signed)} 不足`;
+          }
+        } else if (mode === 'normal') {
+          el.netAmount.textContent = approxFmt(p.net);
+          el.netDiff.className = 'net-diff num';
+          el.netDiff.textContent = '振込実行で正確な手取りが判明！';
+        } else {
+          el.netAmount.textContent = '¥???,???';
+          el.netDiff.className = 'net-diff num';
+          el.netDiff.textContent = '暗算して「振込実行！」を押そう';
+        }
+      }
+
+      function setGross(newVal, playTick = true) {
+        if (state.phase !== 'playing') return;
+        const clamped = Math.max(100000, Math.min(800000, Math.round(newVal)));
+        if (clamped === state.gross) return;
+        state.gross = clamped;
+        el.grossInput.value = clamped;
+        const emp = STAGES[state.stageIdx];
+        el.grossSlider.value = Math.max(emp.sliderMin, Math.min(emp.sliderMax, clamped));
+        if (playTick) sound.tick();
+        renderPayroll(false, true);
+      }
+
+      // ---------- Execution / Deduction Animation ----------
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function executePayroll() {
+        if (state.phase === 'resolved') {
+          nextStageOrFinish();
+          return;
+        }
+        if (state.phase !== 'playing') return;
+
+        state.phase = 'animating';
+        setControlsDisabled(true);
+        el.executeBtn.disabled = true;
+        el.executeBtn.textContent = '天引き計算中...';
+        clearDedAnimation();
+
+        const emp = STAGES[state.stageIdx];
+        const p = calculatePayroll(state.gross, emp);
+        const items = [
+          { key: 'kenpo', val: p.kenpo, node: el.valKenpo },
+          { key: 'kaigo', val: p.kaigo, node: el.valKaigo },
+          { key: 'nenkin', val: p.nenkin, node: el.valNenkin },
+          { key: 'koyo', val: p.koyo, node: el.valKoyo },
+          { key: 'incomeTax', val: p.incomeTax, node: el.valIncomeTax },
+          { key: 'residentTax', val: p.residentTax, node: el.valResidentTax }
+        ];
+
+        // Reset deduction display before rolling reveal
+        items.forEach((it) => {
+          it.node.textContent = '---';
+          it.node.classList.remove('hidden-val', 'approx-val');
+        });
+        el.valTotalDed.textContent = '---';
+        el.valTotalDed.classList.remove('hidden-val', 'approx-val');
+        el.valCompanyBurden.textContent = '---';
+        el.valCompanyBurden.classList.remove('hidden-val', 'approx-val');
+
+        let runningNet = p.gross;
+        let runningDed = 0;
+        el.netAmount.textContent = fmt(runningNet);
+        el.netDiff.className = 'net-diff num';
+        el.netDiff.textContent = '控除項目を順に天引き中...';
+
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          const row = dedRows.find((r) => r.dataset.key === it.key);
+          if (row) row.classList.add('anim-active');
+          sound.deductStep(i);
+          await sleep(190);
+          it.node.textContent = fmt(it.val);
+          runningDed += it.val;
+          runningNet -= it.val;
+          el.valTotalDed.textContent = fmt(runningDed);
+          el.netAmount.textContent = fmt(runningNet);
+          if (row) {
+            row.classList.remove('anim-active');
+            row.classList.add('anim-done');
+          }
+          await sleep(90);
+        }
+
+        el.valCompanyBurden.textContent = fmt(p.compBurden);
+        await sleep(180);
+
+        finalizeStage(emp, p);
+      }
+
+      function finalizeStage(emp, p) {
+        const diff = Math.abs(emp.target - p.net);
+        const signed = p.net - emp.target;
+        const solutions = STAGE_SOLUTIONS[state.stageIdx];
+        const optimal = solutions[0];
+        const hasMultipleExact = solutions.length > 1;
+
+        let rank = 'MISS';
+        let rankCls = 'miss';
+        let scoreGain = 0;
+        let fundDelta = 0;
+        let mood = 'angry';
+        let comment = '';
+        let kamiBonus = false;
+
+        if (diff === 0) {
+          rank = 'PERFECT';
+          rankCls = 'perfect';
+          scoreGain = 1000;
+          mood = 'happy';
+          if (optimal && p.totalCost <= optimal.totalCost) {
+            if (hasMultipleExact) {
+              kamiBonus = true;
+              scoreGain += 600;
+              comment = `誤差¥0の完全一致！しかも等級を上げず最安コストに抑える神采配！(+${fmt(solutions[solutions.length - 1].totalCost - optimal.totalCost)}分を節約)`;
+            } else {
+              scoreGain += 200;
+              comment = '誤差¥0！社員は大喜び、経理部もスタンディングオベーション！';
+            }
+          } else {
+            const wasted = p.totalCost - optimal.totalCost;
+            comment = `誤差¥0で社員は満足！ただ、実は上の等級を回避すれば会社コストを${fmt(wasted)}節約できました…！`;
+          }
+          sound.perfect();
+          if (kamiBonus) sound.kamiBonus();
+        } else if (diff <= 500) {
+          rank = 'GOOD';
+          rankCls = 'good';
+          scoreGain = 650;
+          mood = 'good';
+          fundDelta = signed > 0 ? -Math.round(signed * 1.2) : 0;
+          comment = signed > 0
+            ? `ほぼぴったり！少し多めに振り込んだので社員はご機嫌（${fmt(signed)}超過）。`
+            : `「まあ${fmt(Math.abs(signed))}くらいならいいですよ！」と笑顔で納得してもらえた。`;
+          sound.good();
+        } else if (diff <= 3000) {
+          rank = 'OK';
+          rankCls = 'ok';
+          scoreGain = 300;
+          mood = 'ok';
+          fundDelta = signed > 0 ? -Math.round(signed * 2.5) : -Math.round(Math.abs(signed) * 2);
+          comment = signed > 0
+            ? `微妙に払いすぎ…社員はニヤリとしているが社長の財布が痛い。`
+            : `「えっ、${fmt(Math.abs(signed))}足りないんですけど…」気まずい空気が流れた。`;
+          sound.ok();
+        } else {
+          rank = 'MISS';
+          rankCls = 'miss';
+          scoreGain = 0;
+          mood = 'angry';
+          fundDelta = -Math.min(90000, Math.round(diff * 3.5));
+          comment = signed > 0
+            ? `大盤振る舞いすぎ！！会社資金に大ダメージ（-${fmt(Math.abs(fundDelta))}）…`
+            : `手取りが${fmt(Math.abs(signed))}も不足！社員がブチ切れて慰謝料＆緊急振込対応に…`;
+          sound.miss();
+        }
+
+        // Difficulty bonus multiplier
+        const mult = state.difficulty === 'hard' ? 1.5 : state.difficulty === 'normal' ? 1.2 : 1.0;
+        const finalStageScore = Math.round(scoreGain * mult);
+
+        state.score += finalStageScore;
+        state.funds = Math.max(0, state.funds + fundDelta);
+        updateHeader();
+
+        el.avatarBox.innerHTML = renderAvatar(emp, mood);
+        el.netDiff.className = 'net-diff num ' + (diff === 0 ? 'perfect' : signed > 0 ? 'over' : 'under');
+        el.netDiff.textContent =
+          diff === 0
+            ? '✨ 目標とぴったり一致！（誤差 ¥0）'
+            : signed > 0
+              ? `目標より +${fmt(signed)} 超過`
+              : `目標より ${fmt(signed)} 不足`;
+
+        // Result panel
+        el.stageResult.className = `stage-result show ${rankCls}`;
+        el.resultStamp.className = `stamp ${rankCls}`;
+        el.resultStamp.textContent = rank;
+        el.kamiBadge.style.display = kamiBonus ? 'inline-flex' : 'none';
+        el.resultScore.textContent = `+${finalStageScore.toLocaleString('ja-JP')} pt` + (mult > 1 ? ` (×${mult})` : '');
+        el.resNetCompare.textContent = `${fmt(p.net)} / ${fmt(emp.target)}`;
+        el.resDiff.textContent = (signed > 0 ? '+' : '') + fmt(signed);
+        el.resTotalCost.textContent = fmt(p.totalCost);
+        el.resOptimalGross.textContent = optimal ? fmt(optimal.gross) : 'なし';
+        el.resultComment.textContent = comment + (fundDelta < 0 ? `（資金 ${fmt(fundDelta)}）` : '');
+
+        state.results.push({
+          name: emp.name,
+          role: emp.role,
+          target: emp.target,
+          net: p.net,
+          diff: signed,
+          absDiff: diff,
+          rank,
+          kamiBonus,
+          totalCost: p.totalCost,
+          optimalCost: optimal ? optimal.totalCost : p.totalCost,
+          score: finalStageScore
+        });
+
+        state.phase = 'resolved';
+        el.executeBtn.disabled = false;
+        el.executeBtn.classList.add('btn-next');
+        el.executeBtn.textContent =
+          state.stageIdx < STAGES.length - 1 ? '次の社員へ ▶' : '総合リザルトを見る ▶';
+      }
+
+      function nextStageOrFinish() {
+        if (state.stageIdx < STAGES.length - 1) {
+          loadStage(state.stageIdx + 1);
+        } else {
+          showFinalResults();
+        }
+      }
+
+      function showFinalResults() {
+        state.phase = 'finished';
+        let rank = 'C';
+        let title = '駆け出し社長';
+        let isLow = false;
+
+        const perfectCount = state.results.filter((r) => r.rank === 'PERFECT').length;
+        const kamiCount = state.results.filter((r) => r.kamiBonus).length;
+
+        if (state.funds <= 0) {
+          rank = 'D';
+          title = '資金ショート社長…';
+          isLow = true;
+        } else if (perfectCount === STAGES.length && state.funds >= INITIAL_FUNDS) {
+          rank = 'S';
+          title = kamiCount >= 2 ? '伝説の神社長（社保マスター）' : '完璧なる名社長';
+        } else if (perfectCount >= 3 || state.score >= 3800) {
+          rank = 'A';
+          title = '頼れる黒字社長';
+        } else if (state.score >= 2200) {
+          rank = 'B';
+          title = '堅実な中小企業社長';
+        } else {
+          rank = 'C';
+          title = '経理を雇った方がいい社長';
+          isLow = true;
+        }
+
+        el.finalRank.textContent = rank;
+        el.finalRank.className = 'rank-badge' + (isLow ? ' low' : '');
+        el.finalTitleText.textContent = title;
+        el.finalMetaText.textContent = `総スコア ${state.score.toLocaleString('ja-JP')} pt｜PERFECT ${perfectCount}/5｜神社長 ${kamiCount}回`;
+        el.finalFunds.textContent = fmt(state.funds);
+        el.finalSubtitle.textContent = `難易度: ${state.difficulty.toUpperCase()} ／ 全5ステージ完走！`;
+
+        el.summaryTbody.innerHTML = state.results
+          .map((r) => {
+            const diffStr = (r.diff > 0 ? '+' : '') + fmt(r.diff);
+            const tag = r.kamiBonus ? '👑PERFECT' : r.rank;
+            return `
+              <tr>
+                <td><strong>${r.name}</strong><br><span style="font-size:0.68rem;color:#64748b;">${r.role}</span></td>
+                <td class="num">${fmt(r.target)}</td>
+                <td class="num">${fmt(r.net)}</td>
+                <td class="num">${diffStr}</td>
+                <td><strong>${tag}</strong></td>
+                <td class="num">${fmt(r.totalCost)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        el.finalOverlay.classList.remove('hidden');
+      }
+
+      function startGame(diff) {
+        state.difficulty = diff;
+        state.funds = INITIAL_FUNDS;
+        state.score = 0;
+        state.results = [];
+        el.startOverlay.classList.add('hidden');
+        el.finalOverlay.classList.add('hidden');
+        loadStage(0);
+      }
+
+      // ---------- Events ----------
+      document.querySelectorAll('.diff-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.diff-card').forEach((c) => c.classList.remove('selected'));
+          card.classList.add('selected');
+          state.difficulty = card.dataset.diff;
+          sound.tick();
+        });
+      });
+
+      el.startBtn.addEventListener('click', () => {
+        sound.ensure();
+        startGame(state.difficulty);
+      });
+
+      el.retryBtn.addEventListener('click', () => {
+        sound.ensure();
+        startGame(state.difficulty);
+      });
+
+      el.changeDiffBtn.addEventListener('click', () => {
+        el.finalOverlay.classList.add('hidden');
+        el.startOverlay.classList.remove('hidden');
+      });
+
+      el.resetBtn.addEventListener('click', () => {
+        el.startOverlay.classList.remove('hidden');
+      });
+
+      el.soundToggle.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        el.soundToggle.textContent = sound.enabled ? '🔊 ON' : '🔇 OFF';
+        if (sound.enabled) sound.tick();
+      });
+
+      el.grossSlider.addEventListener('input', (e) => {
+        setGross(Number(e.target.value), true);
+      });
+
+      el.grossInput.addEventListener('input', (e) => {
+        const raw = Number(e.target.value);
+        if (!Number.isFinite(raw)) return;
+        if (raw >= 100000 && raw <= 800000) {
+          setGross(raw, false);
+        }
+      });
+
+      el.grossInput.addEventListener('change', (e) => {
+        const raw = Number(e.target.value);
+        setGross(Number.isFinite(raw) ? raw : STAGES[state.stageIdx].startGross, true);
+      });
+
+      nudgeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.delta);
+          setGross(state.gross + delta, true);
+        });
+      });
+
+      el.executeBtn.addEventListener('click', () => {
+        sound.ensure();
+        executePayroll();
+      });
+
+      // Initialize preview behind start modal
+      loadStage(0);
+    })();
+  </script>
+</body>
+</html>
