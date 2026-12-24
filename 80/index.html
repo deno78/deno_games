@@ -1,0 +1,2896 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>【ソウルライク】Komanic Sports In Soul (1988)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fc-bg: #111118;
+    --fc-bezel: #8b1e24;
+    --fc-gold: #d4af37;
+    --fc-cream: #f2ead3;
+    --fc-dark: #1d1b22;
+    --fc-btn-red: #d82800;
+    --fc-btn-red-hi: #f85838;
+    --fc-btn-blue: #0058f8;
+    --fc-btn-blue-hi: #3cbcfc;
+    --fc-btn-gold: #e49800;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 20%, #242030 0%, #0d0c12 75%);
+    color: #fcfcfc;
+    font-family: 'DotGothic16', 'Press Start 2P', monospace;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arcade-shell {
+    width: 100%;
+    max-width: 720px;
+    height: 100%;
+    max-height: 920px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 10px;
+    gap: 8px;
+  }
+
+  /* Top Famicom Cartridge-like Header */
+  .top-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #8f1d24 0%, #611015 100%);
+    border: 3px solid var(--fc-gold);
+    border-radius: 6px;
+    padding: 5px 10px;
+    box-shadow: 0 4px 0 #34070a, inset 0 1px 0 rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: clamp(10px, 2.5vw, 14px);
+    letter-spacing: 0.5px;
+    color: var(--fc-cream);
+    text-shadow: 2px 2px 0 #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-badge {
+    background: var(--fc-gold);
+    color: #2c070a;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 2px;
+    text-shadow: none;
+    font-weight: bold;
+  }
+
+  .top-controls {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mini-btn {
+    background: #231f29;
+    color: var(--fc-cream);
+    border: 2px solid var(--fc-gold);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: 'DotGothic16', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #000;
+    transition: transform 0.05s;
+  }
+  .mini-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .mini-btn.off {
+    opacity: 0.5;
+    border-color: #666;
+  }
+
+  /* CRT Screen Container */
+  .screen-frame {
+    position: relative;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #17151c;
+    border: 4px solid #3c3845;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow:
+      inset 0 0 20px rgba(0,0,0,0.9),
+      0 6px 0 #0a090d;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #000;
+    border-radius: 4px;
+  }
+
+  canvas#gameCanvas {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+    background: #000;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* CRT Scanlines Overlay */
+  .crt-overlay {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+      radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+    background-size: 100% 4px, 100% 100%;
+    z-index: 3;
+    transition: opacity 0.2s;
+  }
+  .crt-overlay.hidden {
+    opacity: 0;
+  }
+
+  /* Famicom Controller Deck */
+  .controller-deck {
+    width: 100%;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #efe6cd 0%, #dcd0b0 100%);
+    border: 4px solid #7f171d;
+    border-radius: 10px;
+    padding: 8px 10px 10px;
+    box-shadow: 0 5px 0 #460b0f, inset 0 2px 0 #fff;
+    position: relative;
+  }
+
+  .deck-plate {
+    background: #1c1921;
+    border: 2px solid var(--fc-gold);
+    border-radius: 6px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .deck-status {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--fc-gold);
+    padding: 0 4px 2px;
+    border-bottom: 1px solid #353040;
+    gap: 8px;
+  }
+  .deck-hint {
+    color: #fcfcfc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pad-btn {
+    position: relative;
+    border: 3px solid #000;
+    border-radius: 8px;
+    padding: 12px 8px;
+    min-height: 70px;
+    font-family: 'DotGothic16', monospace;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-shadow: 2px 2px 0 #000;
+    transition: transform 0.04s, filter 0.04s;
+    touch-action: none;
+    outline: none;
+  }
+
+  .pad-btn.btn-a {
+    background: linear-gradient(180deg, var(--fc-btn-red-hi) 0%, var(--fc-btn-red) 75%, #991800 100%);
+    box-shadow: 0 5px 0 #550b00, inset 0 2px 0 rgba(255,255,255,0.4);
+  }
+  .pad-btn.btn-b {
+    background: linear-gradient(180deg, var(--fc-btn-blue-hi) 0%, var(--fc-btn-blue) 75%, #003599 100%);
+    box-shadow: 0 5px 0 #001b52, inset 0 2px 0 rgba(255,255,255,0.4);
+  }
+  .pad-btn.btn-gold {
+    background: linear-gradient(180deg, #ffcf40 0%, var(--fc-btn-gold) 75%, #9e6500 100%);
+    box-shadow: 0 5px 0 #573700, inset 0 2px 0 rgba(255,255,255,0.45);
+  }
+
+  .pad-btn:active, .pad-btn.pressed {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #000, inset 0 2px 4px rgba(0,0,0,0.4);
+    filter: brightness(1.15);
+  }
+
+  .pad-main-label {
+    font-size: clamp(16px, 4.2vw, 22px);
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+  .pad-sub-label {
+    font-size: clamp(10px, 2.5vw, 12px);
+    color: #fff3b0;
+  }
+
+  /* Flick Pad for Javelin Round 3 */
+  .flick-pad {
+    position: relative;
+    border: 3px dashed #f8b800;
+    border-radius: 8px;
+    min-height: 70px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #1a2440,
+      #1a2440 8px,
+      #223056 8px,
+      #223056 16px
+    );
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: grab;
+    touch-action: none;
+    overflow: hidden;
+    text-shadow: 2px 2px 0 #000;
+  }
+  .flick-pad.dragging {
+    border-style: solid;
+    border-color: #fcfcfc;
+    background: #2c4a8a;
+    cursor: grabbing;
+  }
+  .flick-arrow-preview {
+    font-size: 12px;
+    color: #78f878;
+    font-weight: bold;
+  }
+
+  @media (max-height: 660px) {
+    .arcade-shell { padding: 4px 6px 6px; gap: 5px; }
+    .pad-btn, .flick-pad { min-height: 54px; padding: 6px; }
+    .controller-deck { padding: 5px 6px 6px; }
+    .deck-plate { padding: 6px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="arcade-shell">
+  <div class="top-bar">
+    <div class="brand-title">
+      <span class="brand-badge">1988</span>
+      <span>【ソウルライク】Komanic Sports In Soul</span>
+    </div>
+    <div class="top-controls">
+      <button id="btnSound" class="mini-btn" type="button">🔊 8bit音:ON</button>
+      <button id="btnCrt" class="mini-btn" type="button">📺 CRT:ON</button>
+      <button id="btnTitle" class="mini-btn" type="button">TITLE</button>
+    </div>
+  </div>
+
+  <div class="screen-frame">
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="320" height="240"></canvas>
+      <div id="crtOverlay" class="crt-overlay"></div>
+    </div>
+  </div>
+
+  <div class="controller-deck">
+    <div class="deck-plate" id="deckPlate">
+      <div class="deck-status">
+        <span id="deckModeTag">KOMANIC FC-88 CONTROLLER</span>
+        <span class="deck-hint" id="deckHint">Z/A: 決定・連打 / X/SPACE: アクション</span>
+      </div>
+      <button id="btnLeft" class="pad-btn btn-a" type="button">
+        <span class="pad-main-label" id="btnLeftMain">START / RUN</span>
+        <span class="pad-sub-label" id="btnLeftSub">[Z / A / ←] 連打</span>
+      </button>
+      <button id="btnRight" class="pad-btn btn-b" type="button">
+        <span class="pad-main-label" id="btnRightMain">SELECT / ACT</span>
+        <span class="pad-sub-label" id="btnRightSub">[X / SPACE / ↑]</span>
+      </button>
+      <div id="flickPad" class="flick-pad" style="display:none;">
+        <span class="pad-main-label" style="font-size:16px;">↗ フリック投擲</span>
+        <span class="pad-sub-label" id="flickSub">右上へスッと払う / 長押し離す</span>
+        <span class="flick-arrow-preview" id="flickPreview">画面上でもフリックOK!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. NES 8-BIT PALETTE & CANVAS SETUP (Internal Resolution: 320 x 240)
+  // =========================================================================
+  const W = 320;
+  const H = 240;
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const PAL = {
+    black: '#000000',
+    darkNavy: '#000048',
+    navy: '#001878',
+    blue: '#0058f8',
+    sky: '#3cbcfc',
+    paleSky: '#a4e4fc',
+    white: '#fcfcfc',
+    silver: '#bcbcbc',
+    gray: '#7c7c7c',
+    darkGray: '#3c3c3c',
+    red: '#d82800',
+    brightRed: '#f83800',
+    coral: '#f87858',
+    track: '#c84c0c',
+    trackDark: '#882800',
+    skin: '#fca044',
+    skinLight: '#fcd8a8',
+    yellow: '#f8d800',
+    gold: '#f8b800',
+    orange: '#e45c10',
+    green: '#00a800',
+    brightGreen: '#58d854',
+    darkGreen: '#005800',
+    poolDeep: '#0040a8',
+    poolMid: '#0078f8',
+    poolLight: '#3cbcfc',
+    purple: '#6844fc',
+    magenta: '#d800cc',
+    brown: '#503000',
+  };
+
+  // =========================================================================
+  // 2. 8-BIT NES CHIPTUNE SOUND ENGINE (Web Audio API)
+  // =========================================================================
+  class NesAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.bgmTimer = null;
+      this.bgmStep = 0;
+      this.currentBgm = null;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    setEnabled(val) {
+      this.enabled = val;
+      if (!val) this.stopBgm();
+    }
+
+    tone(freq, dur, type = 'square', vol = 0.08, delay = 0, slideTo = null) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+      }
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+
+    noise(dur, vol = 0.09, delay = 0, highpass = 600) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const bufSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1);
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = highpass;
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      src.start(now);
+      src.stop(now + dur + 0.01);
+    }
+
+    // SFX Library
+    sfxCursor() { this.tone(880, 0.05, 'square', 0.06); }
+    sfxConfirm() {
+      this.tone(523.25, 0.06, 'square', 0.08, 0);
+      this.tone(659.25, 0.06, 'square', 0.08, 0.06);
+      this.tone(1046.5, 0.14, 'square', 0.09, 0.12);
+    }
+    sfxStep() {
+      this.noise(0.03, 0.05, 0, 1200);
+      this.tone(150 + Math.random() * 40, 0.03, 'triangle', 0.06);
+    }
+    sfxJump() {
+      this.tone(240, 0.16, 'square', 0.08, 0, 680);
+    }
+    sfxNice() {
+      this.tone(784, 0.06, 'square', 0.07, 0);
+      this.tone(1175, 0.12, 'square', 0.07, 0.05);
+    }
+    sfxHurdleHit() {
+      this.noise(0.18, 0.14, 0, 200);
+      this.tone(170, 0.18, 'sawtooth', 0.09, 0, 55);
+    }
+    sfxPistol() {
+      this.noise(0.22, 0.18, 0, 300);
+      this.tone(220, 0.08, 'square', 0.1, 0, 60);
+    }
+    sfxReadyBeep(high = false) {
+      this.tone(high ? 880 : 440, 0.12, 'square', 0.09);
+    }
+    sfxSwim() {
+      this.noise(0.09, 0.07, 0, 900);
+      this.tone(190, 0.07, 'triangle', 0.07, 0, 310);
+    }
+    sfxBreath() {
+      this.tone(330, 0.07, 'triangle', 0.08, 0, 520);
+      this.tone(520, 0.1, 'square', 0.05, 0.06, 740);
+    }
+    sfxO2Warn() {
+      this.tone(740, 0.05, 'square', 0.05);
+    }
+    sfxDrown() {
+      // Soul-like / NES drown doom chord
+      for (let i = 0; i < 6; i++) {
+        this.tone(260 - i * 32, 0.12, 'triangle', 0.09, i * 0.09, 120 - i * 14);
+        this.noise(0.06, 0.06, i * 0.09, 500);
+      }
+      this.tone(92.5, 0.7, 'sawtooth', 0.09, 0.52, 65);
+      this.tone(110, 0.7, 'square', 0.07, 0.52, 73);
+    }
+    sfxThrow() {
+      this.tone(320, 0.28, 'square', 0.08, 0, 980);
+      this.noise(0.18, 0.08, 0, 1500);
+    }
+    sfxLand() {
+      this.noise(0.14, 0.12, 0, 220);
+      this.tone(160, 0.12, 'triangle', 0.1, 0, 55);
+    }
+    sfxFoul() {
+      this.tone(155, 0.25, 'sawtooth', 0.1, 0);
+      this.tone(146, 0.45, 'sawtooth', 0.1, 0.22);
+    }
+    sfxFanfare() {
+      const notes = [
+        [523.25, 0.12, 0], [523.25, 0.12, 0.13], [523.25, 0.12, 0.26],
+        [659.25, 0.24, 0.40], [587.33, 0.12, 0.66], [659.25, 0.14, 0.80],
+        [783.99, 0.45, 0.96]
+      ];
+      notes.forEach(([f, d, t]) => {
+        this.tone(f, d, 'square', 0.08, t);
+        this.tone(f / 2, d, 'triangle', 0.08, t);
+      });
+    }
+    sfxGoal() {
+      const notes = [
+        [523.25, 0.09, 0], [659.25, 0.09, 0.09], [783.99, 0.09, 0.18],
+        [1046.5, 0.32, 0.27]
+      ];
+      notes.forEach(([f, d, t]) => this.tone(f, d, 'square', 0.08, t));
+      this.noise(0.45, 0.06, 0.1, 1400);
+    }
+    sfxTurn() {
+      this.tone(440, 0.07, 'square', 0.08, 0);
+      this.tone(660, 0.11, 'square', 0.08, 0.07);
+    }
+
+    // Simple NES Chiptune Loops
+    playBgm(kind) {
+      if (this.currentBgm === kind) return;
+      this.stopBgm();
+      if (!this.enabled) return;
+      this.currentBgm = kind;
+      this.bgmStep = 0;
+
+      // Note frequencies
+      const N = {
+        _: 0,
+        C3: 130.8, D3: 146.8, E3: 164.8, F3: 174.6, G3: 196.0, A3: 220.0, B3: 246.9,
+        C4: 261.6, D4: 293.7, E4: 329.6, F4: 349.2, G4: 392.0, A4: 440.0, B4: 493.9,
+        C5: 523.3, D5: 587.3, E5: 659.3, F5: 698.5, G5: 784.0, A5: 880.0
+      };
+
+      const songs = {
+        title: {
+          tempo: 155,
+          lead: [
+            'G4','C5','E5','G5','E5','C5','D5','G4',
+            'A4','C5','F5','A5','G5','E5','D5','_',
+            'G4','C5','E5','G5','A5','G5','E5','C5',
+            'D5','E5','D5','B4','C5','_','_','_'
+          ],
+          bass: [
+            'C3','G3','C3','G3','C3','G3','G3','D3',
+            'F3','C4','F3','C4','C3','G3','G3','D3',
+            'C3','G3','C3','G3','F3','C4','C3','G3',
+            'G3','D3','G3','G3','C3','G3','C3','_'
+          ]
+        },
+        podium: {
+          tempo: 175,
+          lead: [
+            'C5','E5','G5','C5','F5','A5','G5','_',
+            'E5','G5','F5','D5','E5','C5','D5','G4',
+            'C5','E5','G5','A5','G5','E5','F5','D5',
+            'C5','_','G4','C5','C5','_','_','_'
+          ],
+          bass: [
+            'C3','G3','C3','E3','F3','C4','C3','G3',
+            'C3','G3','G3','D3','C3','E3','G3','D3',
+            'C3','G3','E3','F3','C3','G3','G3','D3',
+            'C3','G3','G3','G3','C3','_','_','_'
+          ]
+        }
+      };
+
+      const song = songs[kind];
+      if (!song) return;
+
+      this.bgmTimer = setInterval(() => {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        const i = this.bgmStep % song.lead.length;
+        const lf = N[song.lead[i]];
+        const bf = N[song.bass[i]];
+        if (lf) this.tone(lf, song.tempo / 1000 * 0.85, 'square', 0.045);
+        if (bf) this.tone(bf, song.tempo / 1000 * 0.85, 'triangle', 0.06);
+        this.bgmStep++;
+      }, song.tempo);
+    }
+
+    stopBgm() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+      this.currentBgm = null;
+    }
+  }
+
+  const audio = new NesAudio();
+
+  // =========================================================================
+  // 3. PIXEL ART FONT & SPRITE RENDERING HELPERS
+  // =========================================================================
+
+  // Bold 5x7 pixel digits for giant "1988" logo on Title Screen
+  const BIG_DIGITS = {
+    '1': [
+      '00110',
+      '01110',
+      '00110',
+      '00110',
+      '00110',
+      '00110',
+      '11111'
+    ],
+    '9': [
+      '01110',
+      '11011',
+      '11011',
+      '01111',
+      '00011',
+      '11011',
+      '01110'
+    ],
+    '8': [
+      '01110',
+      '11011',
+      '11011',
+      '01110',
+      '11011',
+      '11011',
+      '01110'
+    ]
+  };
+
+  function drawPixelText(text, x, y, color = PAL.white, size = 8, align = 'left', shadow = true) {
+    ctx.save();
+    ctx.font = `${size}px "DotGothic16", "Press Start 2P", monospace`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'top';
+    const rx = Math.round(x);
+    const ry = Math.round(y);
+    if (shadow) {
+      ctx.fillStyle = PAL.black;
+      ctx.fillText(text, rx + 1, ry + 1);
+    }
+    ctx.fillStyle = color;
+    ctx.fillText(text, rx, ry);
+    ctx.restore();
+  }
+
+  function drawNesBox(x, y, w, h, bg = PAL.black, border = PAL.white) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = border;
+    ctx.fillRect(x, y, w, 2);
+    ctx.fillRect(x, y + h - 2, w, 2);
+    ctx.fillRect(x, y, 2, h);
+    ctx.fillRect(x + w - 2, y, 2, h);
+    // inner corner accents
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(x, y, 1, 1);
+    ctx.fillRect(x + w - 1, y, 1, 1);
+    ctx.fillRect(x, y + h - 1, 1, 1);
+    ctx.fillRect(x + w - 1, y + h - 1, 1, 1);
+  }
+
+  // Draw Giant 1988 Pixel Logo
+  function drawGiant1988(cx, y, scale, tick) {
+    const str = '1988';
+    const charW = 5 * scale;
+    const gap = Math.floor(scale * 1.4);
+    const totalW = str.length * charW + (str.length - 1) * gap;
+    const startX = Math.floor(cx - totalW / 2);
+
+    // Seoul Olympic 1988 inspired vibrant striped colors per row
+    const rowCols = [
+      PAL.white,
+      PAL.yellow,
+      PAL.gold,
+      PAL.coral,
+      PAL.brightRed,
+      PAL.sky,
+      PAL.blue
+    ];
+
+    for (let i = 0; i < str.length; i++) {
+      const grid = BIG_DIGITS[str[i]];
+      const ox = startX + i * (charW + gap);
+      // Drop shadow + outline
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (grid[r][c] === '1') {
+            ctx.fillStyle = PAL.black;
+            ctx.fillRect(ox + c * scale + 3, y + r * scale + 3, scale, scale);
+            ctx.fillStyle = PAL.navy;
+            ctx.fillRect(ox + c * scale - 1, y + r * scale - 1, scale + 2, scale + 2);
+          }
+        }
+      }
+      // Main colored pixels with subtle shimmer
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (grid[r][c] === '1') {
+            const shimmer = ((Math.floor(tick * 8) - i * 2 - r) % 14 === 0);
+            ctx.fillStyle = shimmer ? PAL.white : rowCols[r];
+            ctx.fillRect(ox + c * scale, y + r * scale, scale, scale);
+            // top highlight pixel
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fillRect(ox + c * scale, y + r * scale, scale, 1);
+          }
+        }
+      }
+    }
+  }
+
+  // Pixel Torch (Olympic Flame 1988)
+  function drawTorch(x, y, tick) {
+    // Pedestal
+    ctx.fillStyle = PAL.silver;
+    ctx.fillRect(x - 5, y + 6, 10, 3);
+    ctx.fillStyle = PAL.gray;
+    ctx.fillRect(x - 3, y + 9, 6, 10);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(x - 6, y + 4, 12, 2);
+
+    // Animated 8bit flame
+    const f = Math.floor(tick * 12) % 3;
+    ctx.fillStyle = PAL.red;
+    ctx.fillRect(x - 4, y - 4 - (f === 1 ? 1 : 0), 8, 8);
+    ctx.fillRect(x - 2, y - 8 - f, 4, 4);
+    ctx.fillStyle = PAL.orange;
+    ctx.fillRect(x - 3, y - 3, 6, 6);
+    ctx.fillStyle = PAL.yellow;
+    ctx.fillRect(x - 2, y - 2 - (f === 2 ? 1 : 0), 4, 5);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(x - 1, y, 2, 3);
+  }
+
+  // Pixel Athlete Runner Sprite (2x2 pixel blocks)
+  function drawRunner(x, y, frame, state, shirtCol = PAL.brightRed, shortCol = PAL.white, headbandCol = PAL.yellow) {
+    const px = Math.round(x);
+    const py = Math.round(y);
+    const s = 2; // pixel scale
+
+    ctx.save();
+    // Ground shadow
+    if (state !== 'air') {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(px - 6, py + 1, 14, 3);
+    }
+
+    const r = (dx, dy, w, h, col) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(px + dx * s, py + dy * s, w * s, h * s);
+    };
+
+    if (state === 'stumble') {
+      // Stumbling / knocked forward
+      r(-2, -12, 4, 4, PAL.skin); // head
+      r(-2, -12, 4, 1, headbandCol);
+      r(-4, -8, 5, 4, shirtCol); // leaning torso
+      r(-3, -4, 4, 2, shortCol);
+      r(-5, -2, 2, 2, PAL.skin); // trailing leg
+      r(1, -3, 3, 2, PAL.skin);  // front leg
+      r(1, -8, 3, 2, PAL.skin);  // arms flailing
+      ctx.restore();
+      return;
+    }
+
+    if (state === 'jump') {
+      // Hurdle clearing pose
+      r(-1, -15, 4, 4, PAL.skin);
+      r(-1, -15, 4, 1, headbandCol);
+      r(2, -14, 1, 1, PAL.black); // eye
+      r(-2, -11, 4, 5, shirtCol);
+      r(-2, -6, 4, 2, shortCol);
+      // front extended leg
+      r(2, -6, 4, 2, PAL.skin);
+      r(5, -6, 2, 2, PAL.white);
+      // back tucked leg
+      r(-5, -5, 3, 2, PAL.skin);
+      r(-6, -4, 2, 2, PAL.white);
+      // arms stretched forward
+      r(2, -10, 4, 2, PAL.skin);
+      r(-4, -10, 2, 2, PAL.skin);
+      ctx.restore();
+      return;
+    }
+
+    // Running frames (0..3) or idle
+    const f = state === 'idle' ? 0 : (Math.floor(frame) % 4);
+    const bob = (f === 1 || f === 3) ? -1 : 0;
+
+    // Head
+    r(-1, -15 + bob, 4, 4, PAL.skin);
+    r(-1, -16 + bob, 4, 1, PAL.black); // hair
+    r(-1, -15 + bob, 4, 1, headbandCol); // headband
+    r(2, -14 + bob, 1, 1, PAL.black); // eye
+
+    // Torso
+    r(-2, -11 + bob, 4, 5, shirtCol);
+    r(-2, -6 + bob, 4, 2, shortCol);
+
+    // Arms & Legs by frame
+    if (f === 0) {
+      r(2, -10 + bob, 3, 2, PAL.skin);
+      r(-4, -9 + bob, 2, 2, PAL.skin);
+      r(1, -4, 2, 4, PAL.skin);
+      r(1, -1, 3, 1, PAL.white);
+      r(-3, -4, 2, 3, PAL.skin);
+      r(-4, -2, 2, 1, PAL.white);
+    } else if (f === 1) {
+      r(1, -9 + bob, 2, 2, PAL.skin);
+      r(-3, -10 + bob, 2, 2, PAL.skin);
+      r(0, -4, 2, 4, PAL.skin);
+      r(0, -1, 2, 1, PAL.white);
+      r(-2, -3, 2, 2, PAL.skin);
+    } else if (f === 2) {
+      r(-4, -10 + bob, 3, 2, PAL.skin);
+      r(2, -9 + bob, 2, 2, PAL.skin);
+      r(-3, -4, 2, 4, PAL.skin);
+      r(-4, -1, 3, 1, PAL.white);
+      r(2, -4, 2, 3, PAL.skin);
+      r(3, -2, 2, 1, PAL.white);
+    } else {
+      r(-2, -9 + bob, 2, 2, PAL.skin);
+      r(1, -10 + bob, 2, 2, PAL.skin);
+      r(-1, -4, 2, 4, PAL.skin);
+      r(-1, -1, 2, 1, PAL.white);
+      r(1, -3, 2, 2, PAL.skin);
+    }
+
+    ctx.restore();
+  }
+
+  // Pixel Swimmer Sprite (Horizontal crawl, dir = 1 right, -1 left)
+  function drawSwimmer(x, y, dir, strokePhase, breathing, drowning, capCol = PAL.brightRed, suitCol = PAL.navy) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.scale(dir, 1);
+
+    if (drowning) {
+      // Sinking silhouette with bubbles
+      ctx.fillStyle = PAL.poolDeep;
+      ctx.fillRect(-10, -2, 20, 8);
+      ctx.fillStyle = PAL.skin;
+      ctx.fillRect(-4, 0, 8, 5);
+      ctx.fillStyle = capCol;
+      ctx.fillRect(-3, -1, 6, 3);
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(-6, -6, 3, 3);
+      ctx.fillRect(3, -8, 2, 2);
+      ctx.fillRect(0, -11, 3, 3);
+      ctx.restore();
+      return;
+    }
+
+    const kick = Math.sin(strokePhase * 2) * 2;
+    // Splash behind feet
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(-20, -2 + kick, 5, 2);
+    ctx.fillRect(-17, 2 - kick, 4, 2);
+
+    // Legs
+    ctx.fillStyle = PAL.skin;
+    ctx.fillRect(-15, -2 + kick * 0.5, 8, 3);
+    ctx.fillRect(-14, 1 - kick * 0.5, 8, 3);
+
+    // Body / Suit
+    ctx.fillStyle = suitCol;
+    ctx.fillRect(-7, -3, 12, 6);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(-5, -1, 8, 2);
+
+    // Head
+    ctx.fillStyle = PAL.skin;
+    ctx.fillRect(5, -4, 6, 6);
+    ctx.fillStyle = capCol;
+    ctx.fillRect(5, -5, 6, 3);
+
+    if (breathing) {
+      // Turned head taking a huge breath!
+      ctx.fillStyle = PAL.skinLight;
+      ctx.fillRect(6, -7, 6, 6);
+      ctx.fillStyle = capCol;
+      ctx.fillRect(5, -8, 6, 3);
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(9, -4, 2, 2); // open mouth O
+      // Breath ring
+      ctx.fillStyle = PAL.paleSky;
+      ctx.fillRect(13, -8, 3, 2);
+      ctx.fillRect(15, -11, 2, 2);
+    } else {
+      // Goggles underwater
+      ctx.fillStyle = PAL.sky;
+      ctx.fillRect(9, -2, 2, 2);
+    }
+
+    // Stroking Arm
+    const armAngle = Math.sin(strokePhase);
+    ctx.fillStyle = PAL.skin;
+    if (armAngle > 0.2) {
+      // Arm over water reaching forward
+      ctx.fillRect(1, -8, 10, 3);
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(10, -6, 3, 3);
+    } else if (armAngle < -0.2) {
+      // Arm pulling underwater
+      ctx.fillRect(-2, 2, 9, 3);
+    } else {
+      ctx.fillRect(4, -5, 8, 3);
+    }
+
+    ctx.restore();
+  }
+
+  // Stadium Background (Scrolling crowd + flags + 1988 Seoul Banner)
+  function drawStadiumBg(scrollX, tick, showTrack = true) {
+    // Sky
+    ctx.fillStyle = PAL.sky;
+    ctx.fillRect(0, 0, W, 86);
+    // Clouds
+    ctx.fillStyle = PAL.white;
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 110 - scrollX * 0.12) % (W + 80) + (W + 80)) % (W + 80) - 40;
+      const cy = 22 + (i % 2) * 14;
+      ctx.fillRect(cx, cy, 28, 7);
+      ctx.fillRect(cx + 6, cy - 4, 16, 4);
+    }
+
+    // Stadium Upper Roof / Scoreboard
+    ctx.fillStyle = PAL.navy;
+    ctx.fillRect(0, 56, W, 14);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(0, 56, W, 2);
+
+    // Repeating Flags along roof
+    const flagCols = [PAL.red, PAL.blue, PAL.yellow, PAL.green, PAL.white];
+    for (let i = -1; i < 16; i++) {
+      const fx = Math.floor(i * 24 - ((scrollX * 0.25) % 24));
+      ctx.fillStyle = PAL.silver;
+      ctx.fillRect(fx, 44, 1, 12);
+      const wave = Math.floor(tick * 6 + i) % 2;
+      ctx.fillStyle = flagCols[((i % 5) + 5) % 5];
+      ctx.fillRect(fx + 1, 44 + wave, 8, 5);
+    }
+
+    // Stadium Banner "SEOUL 1988  KOMANIC SPORTS"
+    ctx.fillStyle = PAL.darkNavy;
+    ctx.fillRect(0, 68, W, 12);
+    ctx.fillStyle = PAL.gold;
+    const bannerOffset = Math.floor((scrollX * 0.35) % 160);
+    for (let bx = -bannerOffset; bx < W + 160; bx += 160) {
+      drawPixelText('★ SEOUL 1988 ★ KOMANIC', bx, 70, PAL.yellow, 8, 'left', false);
+    }
+
+    // Crowd stands (animated 8bit dots)
+    ctx.fillStyle = PAL.darkGray;
+    ctx.fillRect(0, 80, W, 36);
+    const crowdCols = [PAL.red, PAL.white, PAL.yellow, PAL.sky, PAL.coral, PAL.brightGreen];
+    const crowdOff = Math.floor((scrollX * 0.5) % 16);
+    for (let row = 0; row < 4; row++) {
+      ctx.fillStyle = row % 2 === 0 ? '#2b2b36' : '#3a3a48';
+      ctx.fillRect(0, 80 + row * 9, W, 8);
+      for (let col = -1; col < 22; col++) {
+        const idx = Math.abs(col * 7 + row * 13);
+        const px = col * 16 - crowdOff + (row % 2) * 8;
+        const cheer = ((Math.floor(tick * 5) + idx) % 3 === 0) ? -1 : 0;
+        const py = 82 + row * 9 + cheer;
+        ctx.fillStyle = PAL.skin;
+        ctx.fillRect(px + 2, py, 3, 3);
+        ctx.fillStyle = crowdCols[idx % crowdCols.length];
+        ctx.fillRect(px + 1, py + 3, 5, 4);
+      }
+    }
+
+    // Advertising wall
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(0, 116, W, 12);
+    const adOff = Math.floor((scrollX * 0.8) % 96);
+    const ads = [
+      { bg: PAL.red, fg: PAL.white, txt: 'KOMANIC' },
+      { bg: PAL.blue, fg: PAL.yellow, txt: 'SOUL 88' },
+      { bg: PAL.green, fg: PAL.white, txt: 'HI-SPEED' }
+    ];
+    for (let i = -1; i < 5; i++) {
+      const ax = i * 96 - adOff;
+      const ad = ads[((i % 3) + 3) % 3];
+      ctx.fillStyle = ad.bg;
+      ctx.fillRect(ax + 2, 117, 92, 10);
+      drawPixelText(ad.txt, ax + 48, 118, ad.fg, 8, 'center', false);
+    }
+
+    if (showTrack) {
+      // Grass infield strip
+      ctx.fillStyle = PAL.green;
+      ctx.fillRect(0, 128, W, 16);
+      ctx.fillStyle = PAL.darkGreen;
+      ctx.fillRect(0, 142, W, 2);
+
+      // Red Clay Track
+      ctx.fillStyle = PAL.track;
+      ctx.fillRect(0, 144, W, 72);
+      // Lane dividers
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(0, 144, W, 2);
+      ctx.fillRect(0, 179, W, 2);
+      ctx.fillRect(0, 214, W, 2);
+      // Bottom apron
+      ctx.fillStyle = PAL.darkGreen;
+      ctx.fillRect(0, 216, W, 24);
+    }
+  }
+
+  // =========================================================================
+  // 4. GAME STATE & TOURNAMENT MANAGER
+  // =========================================================================
+  const EVENTS = [
+    {
+      id: 0,
+      round: 1,
+      name: '100M HURDLES',
+      jpName: '第1ラウンド：100mハードル走',
+      qualifyLabel: '16.00秒 以内',
+      goldLabel: '12.50秒 以内',
+      desc: 'RUN連打で加速し、JUMPでハードルを飛び越えろ！'
+    },
+    {
+      id: 1,
+      round: 2,
+      name: '100M SWIMMING',
+      jpName: '第2ラウンド：水泳（100m）',
+      qualifyLabel: '55.00秒 以内',
+      goldLabel: '44.00秒 以内',
+      desc: 'SWIMとBREATHをリズムよく！息継ぎしないと溺死！'
+    },
+    {
+      id: 2,
+      round: 3,
+      name: 'JAVELIN THROW',
+      jpName: '第3ラウンド：やり投げ',
+      qualifyLabel: '65.00m 以上',
+      goldLabel: '85.00m 以上',
+      desc: 'RUN連打で助走し、ライン手前で右上へフリック投擲！'
+    }
+  ];
+
+  const game = {
+    screen: 'TITLE', // TITLE, EVENT_SELECT, HOWTO, INTRO, R1, R2, R3, RESULT, PODIUM
+    tick: 0,
+    mode: 'TOURNAMENT', // TOURNAMENT or PRACTICE
+    menuIdx: 0,
+    selectIdx: 0,
+    currentRound: 0, // 0, 1, 2
+    souls: 0,
+    records: [null, null, null], // { value, text, qualified, medal, soulsEarned }
+    introTimer: 0,
+    resultData: null,
+    shake: 0,
+    flash: 0,
+    highScore: Number(localStorage.getItem('komanic_soul_1988_hi') || 0),
+  };
+
+  // Round-specific state containers
+  let r1 = null;
+  let r2 = null;
+  let r3 = null;
+
+  // =========================================================================
+  // 5. ROUND 1: 100M HURDLES
+  // =========================================================================
+  function initRound1() {
+    const hurdles = [];
+    // 9 hurdles from 12m to 92m every 10m
+    for (let m = 12; m <= 92; m += 10) {
+      hurdles.push({ dist: m, knocked: false, cleared: false, cpuCleared: false });
+    }
+    r1 = {
+      phase: 'READY', // READY, RUN, GOAL
+      readyTimer: 2.3,
+      beepStage: 0,
+      time: 0,
+      dist: 0,       // meters (0..100)
+      speed: 0,      // m/s
+      maxSpeed: 10.6,
+      y: 0,          // jump height px (positive = up)
+      vy: 0,
+      stumbleTimer: 0,
+      runFrame: 0,
+      taps: 0,
+      niceCount: 0,
+      hitCount: 0,
+      hurdles,
+      // CPU Rival
+      cpuDist: 0,
+      cpuSpeed: 7.5,
+      cpuY: 0,
+      cpuVy: 0,
+      cpuFrame: 0,
+      cpuFinishedTime: null,
+      // Floating text popups
+      popups: [],
+      goalTimer: 0
+    };
+  }
+
+  function r1TapRun() {
+    if (!r1 || r1.phase !== 'RUN') return;
+    if (r1.stumbleTimer > 0) return;
+    r1.taps++;
+    const boost = r1.y > 0 ? 0.25 : 0.92;
+    r1.speed = Math.min(r1.maxSpeed, r1.speed + boost);
+    audio.sfxStep();
+  }
+
+  function r1Jump() {
+    if (!r1 || r1.phase !== 'RUN') return;
+    if (r1.y > 0 || r1.stumbleTimer > 0) return;
+    r1.vy = 148;
+    audio.sfxJump();
+    // Check if jumping at sweet spot before a hurdle
+    const nextH = r1.hurdles.find(h => !h.knocked && !h.cleared && h.dist > r1.dist && h.dist - r1.dist < 3.6);
+    if (nextH && nextH.dist - r1.dist >= 1.1 && nextH.dist - r1.dist <= 3.0) {
+      r1.speed = Math.min(r1.maxSpeed + 0.8, r1.speed + 0.65);
+      r1.niceCount++;
+      r1.popups.push({ text: 'NICE JUMP!', x: 96, y: 158, col: PAL.yellow, life: 0.75 });
+      audio.sfxNice();
+    }
+  }
+
+  function updateRound1(dt) {
+    if (r1.phase === 'READY') {
+      r1.readyTimer -= dt;
+      if (r1.readyTimer <= 1.6 && r1.beepStage === 0) {
+        r1.beepStage = 1;
+        audio.sfxReadyBeep(false);
+      }
+      if (r1.readyTimer <= 0.8 && r1.beepStage === 1) {
+        r1.beepStage = 2;
+        audio.sfxReadyBeep(false);
+      }
+      if (r1.readyTimer <= 0) {
+        r1.phase = 'RUN';
+        audio.sfxPistol();
+        game.flash = 0.15;
+      }
+      return;
+    }
+
+    // Popups update
+    r1.popups.forEach(p => { p.y -= 18 * dt; p.life -= dt; });
+    r1.popups = r1.popups.filter(p => p.life > 0);
+
+    if (r1.phase === 'RUN') {
+      r1.time += dt;
+
+      // Speed decay
+      const drag = r1.y > 0 ? 1.2 : 3.2;
+      r1.speed = Math.max(0, r1.speed - drag * dt);
+
+      if (r1.stumbleTimer > 0) {
+        r1.stumbleTimer -= dt;
+        r1.speed = Math.min(r1.speed, 2.2);
+      }
+
+      // Advance distance
+      r1.dist += r1.speed * dt;
+      r1.runFrame += r1.speed * dt * 2.1;
+
+      // Jump physics
+      if (r1.y > 0 || r1.vy !== 0) {
+        r1.y += r1.vy * dt;
+        r1.vy -= 420 * dt;
+        if (r1.y <= 0) {
+          r1.y = 0;
+          r1.vy = 0;
+        }
+      }
+
+      // Hurdle collisions (1 meter = 20 pixels)
+      for (const h of r1.hurdles) {
+        if (!h.knocked && !h.cleared) {
+          const diff = h.dist - r1.dist;
+          if (diff < 0.45 && diff > -0.45) {
+            if (r1.y < 14) {
+              h.knocked = true;
+              r1.hitCount++;
+              r1.stumbleTimer = 0.48;
+              r1.speed *= 0.3;
+              game.shake = 0.25;
+              audio.sfxHurdleHit();
+              r1.popups.push({ text: 'CRASH!', x: 96, y: 162, col: PAL.brightRed, life: 0.8 });
+            }
+          } else if (diff <= -0.45) {
+            h.cleared = true;
+          }
+        }
+      }
+
+      // CPU Rival AI
+      const targetCpuSpeed = 7.4 + Math.sin(r1.time * 2.1) * 0.45;
+      r1.cpuSpeed += (targetCpuSpeed - r1.cpuSpeed) * dt * 2;
+      r1.cpuDist += r1.cpuSpeed * dt;
+      r1.cpuFrame += r1.cpuSpeed * dt * 2.0;
+      const cpuNextH = r1.hurdles.find(h => !h.cpuCleared && h.dist > r1.cpuDist && h.dist - r1.cpuDist < 2.2);
+      if (cpuNextH && r1.cpuY === 0) {
+        r1.cpuVy = 142;
+        cpuNextH.cpuCleared = true;
+      }
+      if (r1.cpuY > 0 || r1.cpuVy !== 0) {
+        r1.cpuY += r1.cpuVy * dt;
+        r1.cpuVy -= 420 * dt;
+        if (r1.cpuY <= 0) { r1.cpuY = 0; r1.cpuVy = 0; }
+      }
+      if (r1.cpuDist >= 100 && r1.cpuFinishedTime === null) {
+        r1.cpuFinishedTime = r1.time;
+      }
+
+      // Player Goal!
+      if (r1.dist >= 100) {
+        r1.dist = 100;
+        r1.phase = 'GOAL';
+        r1.goalTimer = 1.6;
+        audio.sfxGoal();
+      }
+    } else if (r1.phase === 'GOAL') {
+      r1.speed = Math.max(0, r1.speed - 6 * dt);
+      r1.runFrame += r1.speed * dt * 2;
+      r1.goalTimer -= dt;
+      if (r1.goalTimer <= 0) {
+        const t = r1.time;
+        const qualified = t <= 16.00;
+        const medal = t <= 12.50 ? 'GOLD' : t <= 14.20 ? 'SILVER' : qualified ? 'BRONZE' : 'NONE';
+        const soulsEarned = qualified ? Math.round(Math.max(400, (19 - t) * 260) + r1.niceCount * 80) : 0;
+        finishRound(0, {
+          qualified,
+          dead: false,
+          deadTitle: 'TIME OVER',
+          deadSub: '予選通過ライン(16.00s)に届かず…',
+          recordValue: t,
+          recordText: `${t.toFixed(2)} SEC`,
+          detail: `NICE JUMP: ${r1.niceCount}回 / 転倒: ${r1.hitCount}回`,
+          medal,
+          soulsEarned
+        });
+      }
+    }
+  }
+
+  function drawRound1() {
+    const pxPerMeter = 20;
+    const camX = r1.dist * pxPerMeter;
+    drawStadiumBg(camX, game.tick, true);
+
+    const playerScreenX = 86;
+
+    // Distance markers & Finish line
+    for (let m = 0; m <= 100; m += 10) {
+      const sx = Math.round(playerScreenX + (m - r1.dist) * pxPerMeter);
+      if (sx < -20 || sx > W + 20) continue;
+      if (m === 0 || m === 100) {
+        // Checkered Start / Finish line
+        for (let yy = 146; yy < 214; yy += 4) {
+          ctx.fillStyle = ((yy / 4) % 2 === 0) ? PAL.white : PAL.black;
+          ctx.fillRect(sx, yy, 3, 4);
+          ctx.fillStyle = ((yy / 4) % 2 === 0) ? PAL.black : PAL.white;
+          ctx.fillRect(sx + 3, yy, 3, 4);
+        }
+        if (m === 100) {
+          // Goal tape
+          ctx.fillStyle = PAL.yellow;
+          ctx.fillRect(sx + 2, 178, 2, 34);
+          drawPixelText('GOAL', sx + 2, 132, PAL.yellow, 8, 'center');
+        }
+      } else {
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillRect(sx, 146, 1, 68);
+        drawPixelText(`${m}m`, sx, 220, PAL.white, 8, 'center');
+      }
+    }
+
+    // Hurdles on both lanes
+    for (const h of r1.hurdles) {
+      const hx = Math.round(playerScreenX + (h.dist - r1.dist) * pxPerMeter);
+      if (hx < -20 || hx > W + 20) continue;
+
+      // Upper lane hurdle (CPU)
+      ctx.fillStyle = PAL.silver;
+      ctx.fillRect(hx - 2, 160, 2, 14);
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(hx - 4, 158, 6, 3);
+      ctx.fillStyle = PAL.blue;
+      ctx.fillRect(hx - 2, 158, 2, 3);
+
+      // Lower lane hurdle (Player)
+      if (!h.knocked) {
+        ctx.fillStyle = PAL.silver;
+        ctx.fillRect(hx - 2, 193, 3, 17);
+        ctx.fillRect(hx - 6, 208, 10, 2);
+        ctx.fillStyle = PAL.white;
+        ctx.fillRect(hx - 5, 191, 9, 4);
+        ctx.fillStyle = PAL.red;
+        ctx.fillRect(hx - 2, 191, 3, 4);
+      } else {
+        // Knocked down hurdle
+        ctx.fillStyle = PAL.silver;
+        ctx.fillRect(hx + 2, 206, 14, 3);
+        ctx.fillStyle = PAL.red;
+        ctx.fillRect(hx + 12, 205, 4, 4);
+      }
+    }
+
+    // CPU Runner (Upper Lane)
+    const cpuSx = playerScreenX + (r1.cpuDist - r1.dist) * pxPerMeter;
+    if (cpuSx > -30 && cpuSx < W + 30) {
+      const cpuState = r1.cpuY > 1 ? 'jump' : (r1.phase === 'READY' ? 'idle' : 'run');
+      drawRunner(cpuSx, 174 - r1.cpuY, r1.cpuFrame, cpuState, PAL.blue, PAL.white, PAL.sky);
+    }
+
+    // Player Runner (Lower Lane)
+    const pState = r1.stumbleTimer > 0 ? 'stumble' : (r1.y > 1 ? 'jump' : (r1.phase === 'READY' ? 'idle' : 'run'));
+    if (r1.y > 1) {
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(playerScreenX - 6, 209, 14, 3);
+    }
+    drawRunner(playerScreenX, 208 - r1.y, r1.runFrame, pState, PAL.brightRed, PAL.white, PAL.yellow);
+
+    // Popups
+    for (const p of r1.popups) {
+      drawPixelText(p.text, p.x, p.y, p.col, 8, 'center');
+    }
+
+    // Top HUD Bar (8bit scoreboard)
+    drawNesBox(4, 4, W - 8, 30, PAL.black, PAL.white);
+    drawPixelText('R1:100M HURDLES', 10, 8, PAL.yellow, 8);
+    drawPixelText(`QUALIFY: 16.00s`, 10, 20, PAL.silver, 8);
+    drawPixelText(`TIME ${r1.time.toFixed(2)}s`, W - 10, 8, PAL.white, 10, 'right');
+
+    // Speed meter
+    drawPixelText('SPD', 152, 21, PAL.sky, 8);
+    ctx.fillStyle = PAL.darkGray;
+    ctx.fillRect(176, 21, 74, 7);
+    const spdRatio = Math.min(1, r1.speed / r1.maxSpeed);
+    ctx.fillStyle = spdRatio > 0.8 ? PAL.brightRed : spdRatio > 0.45 ? PAL.yellow : PAL.brightGreen;
+    ctx.fillRect(176, 21, Math.round(74 * spdRatio), 7);
+    drawPixelText(`${Math.min(100, Math.floor(r1.dist))}m`, W - 10, 20, PAL.brightGreen, 8, 'right');
+
+    // Ready countdown overlay
+    if (r1.phase === 'READY') {
+      const msg = r1.readyTimer > 1.6 ? 'ON YOUR MARKS...' : r1.readyTimer > 0.8 ? 'SET...' : 'READY!!';
+      drawNesBox(74, 92, 172, 28, PAL.black, PAL.yellow);
+      drawPixelText(msg, W / 2, 100, PAL.white, 12, 'center');
+    } else if (r1.phase === 'GOAL') {
+      drawNesBox(84, 88, 152, 30, PAL.black, PAL.yellow);
+      drawPixelText(`FINISH! ${r1.time.toFixed(2)}s`, W / 2, 97, PAL.yellow, 12, 'center');
+    }
+  }
+
+  // =========================================================================
+  // 6. ROUND 2: 100M SWIMMING (50m x 2 laps, Swim + Breath Rhythm)
+  // =========================================================================
+  function initRound2() {
+    r2 = {
+      phase: 'READY', // READY, SWIM, DROWNED, GOAL
+      readyTimer: 2.2,
+      beepStage: 0,
+      time: 0,
+      dist: 0,           // 0..100m (0..50 right, 50..100 left)
+      speed: 0,
+      maxSpeed: 2.9,     // m/s
+      o2: 100,           // 0..100 (0 = DROWN!)
+      strokeTimer: 0,    // ideal rhythm interval ~0.32s - 0.58s
+      strokePhase: 0,
+      breathTimer: 0,    // >0 while taking breath animation
+      strokesSinceBreath: 0,
+      rhythmCombo: 0,
+      warnTimer: 0,
+      turned: false,
+      drownTimer: 0,
+      goalTimer: 0,
+      // CPU Rival
+      cpuDist: 0,
+      cpuPhase: 0,
+      // Visual bubbles & popups
+      bubbles: [],
+      popups: []
+    };
+  }
+
+  function r2Swim() {
+    if (!r2 || r2.phase !== 'SWIM') return;
+    if (r2.breathTimer > 0.14) return; // finishing breath
+
+    const interval = r2.strokeTimer;
+    r2.strokeTimer = 0;
+    r2.strokesSinceBreath++;
+
+    let gain = 0.72;
+    let o2Cost = 8.2;
+    let label = '';
+    let col = PAL.white;
+
+    // Rhythm evaluation: sweet spot 0.24s .. 0.62s
+    if (interval >= 0.22 && interval <= 0.65) {
+      gain = 1.05;
+      o2Cost = 7.4;
+      r2.rhythmCombo = Math.min(20, r2.rhythmCombo + 1);
+      if (r2.rhythmCombo >= 3) {
+        label = `RHYTHM x${r2.rhythmCombo}!`;
+        col = PAL.yellow;
+      }
+    } else if (interval < 0.22) {
+      // Mashing too fast drains O2 quickly and loses glide
+      gain = 0.45;
+      o2Cost = 11.5;
+      r2.rhythmCombo = 0;
+      label = 'FAST! O2↓';
+      col = PAL.coral;
+    } else {
+      gain = 0.78;
+      o2Cost = 7.5;
+    }
+
+    const comboBonus = 1 + Math.min(0.28, r2.rhythmCombo * 0.025);
+    r2.speed = Math.min(r2.maxSpeed * comboBonus, r2.speed + gain);
+    r2.o2 = Math.max(0, r2.o2 - o2Cost);
+    r2.strokePhase += 1.65;
+    audio.sfxSwim();
+
+    if (label) {
+      r2.popups.push({ text: label, x: 160, y: 122, col, life: 0.6 });
+    }
+    // Spawn water splash bubbles
+    for (let i = 0; i < 4; i++) {
+      r2.bubbles.push({
+        x: r2PlayerScreenX() + (Math.random() - 0.5) * 18,
+        y: 158 + (Math.random() - 0.5) * 8,
+        vx: (r2.dist < 50 ? -1 : 1) * (15 + Math.random() * 20),
+        vy: -5 - Math.random() * 12,
+        life: 0.45 + Math.random() * 0.3
+      });
+    }
+  }
+
+  function r2Breath() {
+    if (!r2 || r2.phase !== 'SWIM') return;
+    if (r2.breathTimer > 0.08) return;
+
+    r2.breathTimer = 0.34;
+    audio.sfxBreath();
+
+    // Ideal breath rhythm: after 2..5 strokes or when O2 < 65
+    if (r2.o2 < 78 && r2.strokesSinceBreath >= 2) {
+      const recover = r2.strokesSinceBreath <= 5 ? 46 : 38;
+      r2.o2 = Math.min(100, r2.o2 + recover);
+      r2.speed = Math.max(0.7, r2.speed * 0.88); // small drag
+      r2.rhythmCombo = Math.min(20, r2.rhythmCombo + 2);
+      r2.popups.push({ text: 'BREATH OK! +O2', x: 160, y: 112, col: PAL.brightGreen, life: 0.7 });
+      audio.sfxNice();
+    } else if (r2.o2 >= 78) {
+      // Unnecessary breathing slows swimmer down
+      r2.o2 = Math.min(100, r2.o2 + 12);
+      r2.speed *= 0.6;
+      r2.rhythmCombo = 0;
+      r2.popups.push({ text: '息継ぎ早すぎ!', x: 160, y: 112, col: PAL.coral, life: 0.65 });
+    } else {
+      r2.o2 = Math.min(100, r2.o2 + 30);
+      r2.speed *= 0.8;
+      r2.popups.push({ text: 'PUHAA! +O2', x: 160, y: 112, col: PAL.sky, life: 0.6 });
+    }
+    r2.strokesSinceBreath = 0;
+    r2.strokeTimer = 0.25; // smoothly bridge back to swim
+  }
+
+  function r2PlayerScreenX() {
+    // Pool wall left = 24, right = 296 (width = 272px for 50m)
+    const lapDist = r2.dist <= 50 ? r2.dist : (100 - r2.dist);
+    return 32 + (lapDist / 50) * (W - 64);
+  }
+
+  function updateRound2(dt) {
+    if (r2.phase === 'READY') {
+      r2.readyTimer -= dt;
+      if (r2.readyTimer <= 1.5 && r2.beepStage === 0) { r2.beepStage = 1; audio.sfxReadyBeep(false); }
+      if (r2.readyTimer <= 0.75 && r2.beepStage === 1) { r2.beepStage = 2; audio.sfxReadyBeep(false); }
+      if (r2.readyTimer <= 0) {
+        r2.phase = 'SWIM';
+        audio.sfxPistol();
+        game.flash = 0.14;
+      }
+      return;
+    }
+
+    r2.bubbles.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; });
+    r2.bubbles = r2.bubbles.filter(b => b.life > 0);
+    r2.popups.forEach(p => { p.y -= 16 * dt; p.life -= dt; });
+    r2.popups = r2.popups.filter(p => p.life > 0);
+
+    if (r2.phase === 'SWIM') {
+      r2.time += dt;
+      r2.strokeTimer += dt;
+      if (r2.breathTimer > 0) r2.breathTimer -= dt;
+
+      // Water drag
+      r2.speed = Math.max(0, r2.speed - 1.38 * dt);
+      r2.dist += r2.speed * dt;
+      r2.strokePhase += r2.speed * dt * 2.2;
+
+      // Passive O2 drain underwater
+      const drainRate = r2.breathTimer > 0 ? 0 : (7.8 + r2.speed * 1.4);
+      r2.o2 = Math.max(0, r2.o2 - drainRate * dt);
+
+      // Low O2 warning beep
+      if (r2.o2 < 30 && r2.o2 > 0) {
+        r2.warnTimer -= dt;
+        if (r2.warnTimer <= 0) {
+          r2.warnTimer = 0.28;
+          audio.sfxO2Warn();
+        }
+      }
+
+      // 50m Quick Turn!
+      if (!r2.turned && r2.dist >= 50) {
+        r2.turned = true;
+        r2.speed = Math.max(r2.speed, 2.2);
+        r2.o2 = Math.min(100, r2.o2 + 25);
+        audio.sfxTurn();
+        r2.popups.push({ text: '50m TURN!!', x: W - 64, y: 120, col: PAL.yellow, life: 0.95 });
+      }
+
+      // CPU Rival
+      r2.cpuDist = Math.min(100, r2.cpuDist + (1.92 + Math.sin(r2.time * 2.5) * 0.18) * dt);
+      r2.cpuPhase += dt * 7;
+
+      // Check DROWNED!
+      if (r2.o2 <= 0) {
+        r2.phase = 'DROWNED';
+        r2.drownTimer = 2.1;
+        game.shake = 0.35;
+        audio.sfxDrown();
+        return;
+      }
+
+      // Check 100m GOAL!
+      if (r2.dist >= 100) {
+        r2.dist = 100;
+        r2.phase = 'GOAL';
+        r2.goalTimer = 1.6;
+        audio.sfxGoal();
+      }
+    } else if (r2.phase === 'DROWNED') {
+      r2.drownTimer -= dt;
+      if (Math.random() < 0.35) {
+        r2.bubbles.push({
+          x: r2PlayerScreenX() + (Math.random() - 0.5) * 14,
+          y: 162,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -24 - Math.random() * 14,
+          life: 0.6
+        });
+      }
+      if (r2.drownTimer <= 0) {
+        finishRound(1, {
+          qualified: false,
+          dead: true,
+          deadTitle: 'YOU DROWNED',
+          deadSub: '息継ぎを忘れてソウルの海に沈んだ…',
+          recordValue: 999,
+          recordText: 'DROWNED (溺死)',
+          detail: `到達距離: ${r2.dist.toFixed(1)}m / O2切れ`,
+          medal: 'NONE',
+          soulsEarned: 0
+        });
+      }
+    } else if (r2.phase === 'GOAL') {
+      r2.goalTimer -= dt;
+      if (r2.goalTimer <= 0) {
+        const t = r2.time;
+        const qualified = t <= 55.00;
+        const medal = t <= 44.00 ? 'GOLD' : t <= 49.50 ? 'SILVER' : qualified ? 'BRONZE' : 'NONE';
+        const soulsEarned = qualified ? Math.round(Math.max(400, (64 - t) * 110)) : 0;
+        finishRound(1, {
+          qualified,
+          dead: false,
+          deadTitle: 'TIME OVER',
+          deadSub: '予選通過ライン(55.00s)に届かず…',
+          recordValue: t,
+          recordText: `${t.toFixed(2)} SEC`,
+          detail: `100m完泳！ (50m×2往復)`,
+          medal,
+          soulsEarned
+        });
+      }
+    }
+  }
+
+  function drawRound2() {
+    // Indoor Olympic Pool Arena
+    ctx.fillStyle = PAL.navy;
+    ctx.fillRect(0, 0, W, 86);
+
+    // Crowd balcony
+    ctx.fillStyle = PAL.darkGray;
+    ctx.fillRect(0, 40, W, 30);
+    const crowdCols = [PAL.red, PAL.white, PAL.yellow, PAL.sky, PAL.brightGreen];
+    for (let i = 0; i < 32; i++) {
+      const cheer = ((Math.floor(game.tick * 4) + i) % 3 === 0) ? -1 : 0;
+      ctx.fillStyle = PAL.skin;
+      ctx.fillRect(4 + i * 10, 48 + cheer, 3, 3);
+      ctx.fillStyle = crowdCols[i % crowdCols.length];
+      ctx.fillRect(3 + i * 10, 51 + cheer, 5, 5);
+    }
+
+    // Poolside deck
+    ctx.fillStyle = PAL.silver;
+    ctx.fillRect(0, 70, W, 16);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(0, 84, W, 2);
+    drawPixelText('SEOUL 1988 AQUATIC CENTER  ◀ 50m POOL ▶', W / 2, 73, PAL.navy, 8, 'center', false);
+
+    // Pool water body
+    ctx.fillStyle = PAL.poolMid;
+    ctx.fillRect(14, 86, W - 28, 118);
+
+    // Animated water shimmer stripes
+    ctx.fillStyle = PAL.poolLight;
+    const waveOff = Math.floor(game.tick * 24) % 16;
+    for (let wy = 92; wy < 200; wy += 12) {
+      for (let wx = 18 + (wy % 24 === 0 ? waveOff : -waveOff); wx < W - 22; wx += 28) {
+        ctx.fillRect(wx, wy, 10, 2);
+      }
+    }
+
+    // Left & Right Pool Walls + Touch Pads
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(0, 86, 14, 118);
+    ctx.fillRect(W - 14, 86, 14, 118);
+    ctx.fillStyle = PAL.yellow; // Touch pads
+    ctx.fillRect(12, 92, 3, 106);
+    ctx.fillRect(W - 15, 92, 3, 106);
+
+    // Lane Ropes (red/white/blue floats)
+    const ropeYs = [90, 134, 198];
+    for (const ry of ropeYs) {
+      for (let rx = 16; rx < W - 16; rx += 6) {
+        const isEnd = (rx < 44 || rx > W - 44);
+        ctx.fillStyle = isEnd ? PAL.red : ((rx / 6) % 2 === 0 ? PAL.white : PAL.blue);
+        ctx.fillRect(rx, ry, 5, 3);
+      }
+    }
+
+    // Lane Numbers
+    drawPixelText('CPU', 2, 108, PAL.blue, 7, 'left', false);
+    drawPixelText('1P', 3, 160, PAL.red, 8, 'left', false);
+
+    // CPU Swimmer (Lane 1)
+    const cpuLap = r2.cpuDist <= 50 ? r2.cpuDist : (100 - r2.cpuDist);
+    const cpuX = 32 + (cpuLap / 50) * (W - 64);
+    const cpuDir = r2.cpuDist < 50 ? 1 : -1;
+    drawSwimmer(cpuX, 112, cpuDir, r2.cpuPhase, false, false, PAL.blue, PAL.sky);
+
+    // Player Swimmer (Lane 2)
+    const px = r2PlayerScreenX();
+    const pDir = r2.dist < 50 ? 1 : -1;
+    drawSwimmer(px, 164, pDir, r2.strokePhase, r2.breathTimer > 0, r2.phase === 'DROWNED', PAL.brightRed, PAL.navy);
+    if (r2.phase === 'SWIM' && r2.o2 < 32 && Math.floor(game.tick * 10) % 2 === 0) {
+      drawPixelText('! O2 !', px, 142, PAL.brightRed, 8, 'center');
+    }
+
+    // Bubbles
+    ctx.fillStyle = PAL.white;
+    for (const b of r2.bubbles) {
+      ctx.fillRect(Math.round(b.x), Math.round(b.y), 2, 2);
+    }
+
+    // Direction Arrow Indicator
+    if (r2.phase === 'SWIM') {
+      const dirTxt = r2.dist < 50 ? 'LAP 1/2  ▶▶▶ 折返しへ' : '◀◀◀ LAP 2/2 ゴールへ！';
+      drawPixelText(dirTxt, W / 2, 186, PAL.yellow, 8, 'center');
+    }
+
+    // Bottom Rhythm & O2 Dashboard
+    drawNesBox(4, 206, W - 8, 31, PAL.black, r2.o2 < 30 && Math.floor(game.tick * 10) % 2 === 0 ? PAL.brightRed : PAL.white);
+
+    // O2 Gauge
+    const o2Col = r2.o2 < 25 ? PAL.brightRed : r2.o2 < 50 ? PAL.yellow : PAL.sky;
+    drawPixelText('O2 酸素', 10, 211, o2Col, 8);
+    ctx.fillStyle = PAL.darkGray;
+    ctx.fillRect(56, 211, 114, 9);
+    ctx.fillStyle = o2Col;
+    ctx.fillRect(56, 211, Math.round(114 * (r2.o2 / 100)), 9);
+    // Low O2 alert text
+    if (r2.o2 < 32 && r2.phase === 'SWIM') {
+      drawPixelText('息継ぎして!!', 113, 223, PAL.brightRed, 8, 'center');
+    } else if (r2.strokesSinceBreath >= 3 && r2.phase === 'SWIM') {
+      drawPixelText('BREATH 推奨!', 113, 223, PAL.brightGreen, 8, 'center');
+    } else {
+      drawPixelText('SWIM×3 → BREATH×1', 113, 223, PAL.silver, 8, 'center');
+    }
+
+    // Stroke Rhythm Sweet-spot bar
+    drawPixelText('RHYTHM', 180, 211, PAL.yellow, 8);
+    ctx.fillStyle = PAL.darkGray;
+    ctx.fillRect(222, 211, 86, 9);
+    // Sweet zone (0.22..0.65 out of 0.9s)
+    ctx.fillStyle = PAL.darkGreen;
+    ctx.fillRect(222 + Math.round(86 * (0.22 / 0.9)), 211, Math.round(86 * (0.43 / 0.9)), 9);
+    const cursorPos = Math.min(1, r2.strokeTimer / 0.9);
+    ctx.fillStyle = (r2.strokeTimer >= 0.22 && r2.strokeTimer <= 0.65) ? PAL.yellow : PAL.white;
+    ctx.fillRect(222 + Math.round(84 * cursorPos), 210, 3, 11);
+    drawPixelText(`COMBO ${r2.rhythmCombo}`, 265, 223, PAL.yellow, 8, 'center');
+
+    // Top Scoreboard
+    drawNesBox(4, 4, W - 8, 30, PAL.black, PAL.white);
+    drawPixelText('R2:100M SWIMMING', 10, 8, PAL.sky, 8);
+    drawPixelText('QUALIFY: 55.00s', 10, 20, PAL.silver, 8);
+    drawPixelText(`TIME ${r2.time.toFixed(2)}s`, W - 10, 8, PAL.white, 10, 'right');
+    drawPixelText(`${Math.min(100, Math.floor(r2.dist))}m / 100m`, W - 10, 20, PAL.brightGreen, 8, 'right');
+
+    // Popups
+    for (const p of r2.popups) {
+      drawPixelText(p.text, p.x, p.y, p.col, 8, 'center');
+    }
+
+    // Overlays
+    if (r2.phase === 'READY') {
+      const msg = r2.readyTimer > 1.4 ? 'TAKE YOUR MARKS...' : 'READY!!';
+      drawNesBox(74, 108, 172, 28, PAL.black, PAL.sky);
+      drawPixelText(msg, W / 2, 116, PAL.white, 11, 'center');
+    } else if (r2.phase === 'DROWNED') {
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.fillRect(0, 80, W, 80);
+      drawPixelText('YOU DROWNED', W / 2, 98, PAL.brightRed, 18, 'center');
+      drawPixelText('酸欠で溺れてしまった…', W / 2, 126, PAL.white, 10, 'center');
+    } else if (r2.phase === 'GOAL') {
+      drawNesBox(80, 104, 160, 30, PAL.black, PAL.yellow);
+      drawPixelText(`FINISH! ${r2.time.toFixed(2)}s`, W / 2, 113, PAL.yellow, 12, 'center');
+    }
+  }
+
+  // =========================================================================
+  // 7. ROUND 3: JAVELIN THROW (Run Mash + Flick to Throw, Foul Line!)
+  // =========================================================================
+  function initRound3() {
+    r3 = {
+      attempt: 1,
+      maxAttempts: 3,
+      bestDist: 0,
+      attemptResults: [], // string[]
+      phase: 'RUNUP', // RUNUP, FLYING, LANDED, FOUL, ROUND_END
+      runDist: 0,     // 0..30m (30m = FOUL LINE!)
+      foulLine: 30,
+      speed: 0,
+      maxSpeed: 11.2,
+      runFrame: 0,
+      // Hold-to-angle (Keyboard fallback alongside Flick!)
+      holdingThrow: false,
+      holdAngle: 20,
+      // Flick visual trail
+      flickTrail: null,
+      flickPreviewAngle: null,
+      // Javelin Flight Physics
+      javX: 0,        // meters from foul line
+      javY: 1.8,      // meters height
+      javVx: 0,
+      javVy: 0,
+      javAngle: 0,    // radians
+      throwAngleDeg: 45,
+      camX: 0,        // pixels
+      camY: 0,
+      waitTimer: 0,
+      // Easter egg bird/UFO in high sky
+      ufoX: 380,
+      popups: []
+    };
+  }
+
+  function resetRound3Attempt() {
+    r3.phase = 'RUNUP';
+    r3.runDist = 0;
+    r3.speed = 0;
+    r3.runFrame = 0;
+    r3.holdingThrow = false;
+    r3.holdAngle = 15;
+    r3.flickTrail = null;
+    r3.flickPreviewAngle = null;
+    r3.javX = 0;
+    r3.javY = 1.8;
+    r3.camX = 0;
+    r3.camY = 0;
+    r3.popups = [];
+  }
+
+  function r3TapRun() {
+    if (!r3 || r3.phase !== 'RUNUP') return;
+    r3.speed = Math.min(r3.maxSpeed, r3.speed + 1.05);
+    audio.sfxStep();
+  }
+
+  function r3ExecuteThrow(angleDeg, flickPower = 1.0) {
+    if (!r3 || r3.phase !== 'RUNUP') return;
+    // Clamp angle 10..82 deg
+    const deg = Math.max(10, Math.min(82, angleDeg));
+    r3.throwAngleDeg = Math.round(deg);
+    r3.holdingThrow = false;
+
+    // Foul check if already past line
+    if (r3.runDist > r3.foulLine) {
+      triggerRound3Foul();
+      return;
+    }
+
+    r3.phase = 'FLYING';
+    audio.sfxThrow();
+
+    // Launch velocity calculation:
+    // High run speed + good flick + close to foul line gives huge 90m+ throw!
+    const lineProximity = Math.max(0, 1 - (r3.foulLine - r3.runDist) / 14);
+    const baseSpeed = 12.5 + r3.speed * 1.48 + lineProximity * 2.4;
+    const launchV = baseSpeed * Math.max(0.88, Math.min(1.12, flickPower));
+    const rad = (deg * Math.PI) / 180;
+
+    // Javelin starts from current position relative to foul line
+    r3.javX = r3.runDist - r3.foulLine; // slightly negative (before line)
+    r3.javY = 2.0;
+    r3.javVx = Math.cos(rad) * launchV;
+    r3.javVy = Math.sin(rad) * launchV;
+    r3.javAngle = rad;
+
+    if (deg >= 38 && deg <= 49) {
+      r3.popups.push({ text: `PERFECT ANGLE ${Math.round(deg)}°!`, x: 160, y: 112, col: PAL.yellow, life: 1.0 });
+      audio.sfxNice();
+    } else {
+      r3.popups.push({ text: `ANGLE ${Math.round(deg)}°`, x: 160, y: 112, col: PAL.white, life: 0.9 });
+    }
+  }
+
+  function triggerRound3Foul() {
+    r3.phase = 'FOUL';
+    r3.holdingThrow = false;
+    r3.waitTimer = 1.9;
+    r3.attemptResults.push('FOUL');
+    game.shake = 0.3;
+    audio.sfxFoul();
+  }
+
+  function advanceRound3AttemptOrFinish() {
+    if (r3.attempt < r3.maxAttempts) {
+      r3.attempt++;
+      resetRound3Attempt();
+    } else {
+      const best = r3.bestDist;
+      const qualified = best >= 65.0;
+      const allFoul = r3.attemptResults.every(x => x === 'FOUL');
+      const medal = best >= 85.0 ? 'GOLD' : best >= 75.0 ? 'SILVER' : qualified ? 'BRONZE' : 'NONE';
+      const soulsEarned = qualified ? Math.round(best * 14) : 0;
+      finishRound(2, {
+        qualified,
+        dead: allFoul,
+        deadTitle: allFoul ? 'DISQUALIFIED' : 'SHORT THROW',
+        deadSub: allFoul ? '全試技ファウル！線を越えて失格…' : '予選通過ライン(65.00m)に届かず…',
+        recordValue: best,
+        recordText: best > 0 ? `${best.toFixed(2)} M` : 'FOUL (記録なし)',
+        detail: `試技: ${r3.attemptResults.join(' / ')}`,
+        medal,
+        soulsEarned
+      });
+    }
+  }
+
+  function updateRound3(dt) {
+    r3.popups.forEach(p => { p.y -= 14 * dt; p.life -= dt; });
+    r3.popups = r3.popups.filter(p => p.life > 0);
+    r3.ufoX -= 35 * dt;
+    if (r3.ufoX < -60) r3.ufoX = 480;
+
+    if (r3.phase === 'RUNUP') {
+      r3.speed = Math.max(0, r3.speed - 2.6 * dt);
+      r3.runDist += r3.speed * dt;
+      r3.runFrame += r3.speed * dt * 2.1;
+
+      // Keyboard hold-to-angle mechanic
+      if (r3.holdingThrow) {
+        r3.holdAngle = Math.min(82, r3.holdAngle + 68 * dt);
+      }
+
+      // Crossed foul line -> FOUL!
+      if (r3.runDist > r3.foulLine) {
+        triggerRound3Foul();
+      }
+    } else if (r3.phase === 'FLYING') {
+      const g = 9.81;
+      // Subtle aerodynamic lift for authentic javelin arc
+      r3.javX += r3.javVx * dt;
+      r3.javY += r3.javVy * dt;
+      r3.javVy -= (g * 0.94) * dt;
+      r3.javAngle = Math.atan2(r3.javVy, r3.javVx);
+
+      if (r3.javY <= 0) {
+        r3.javY = 0;
+        const measured = Math.max(0, r3.javX);
+        r3.phase = 'LANDED';
+        r3.waitTimer = 2.0;
+        r3.attemptResults.push(`${measured.toFixed(1)}m`);
+        if (measured > r3.bestDist) r3.bestDist = measured;
+        game.shake = 0.18;
+        audio.sfxLand();
+        if (measured >= 65) audio.sfxGoal();
+      }
+    } else if (r3.phase === 'LANDED' || r3.phase === 'FOUL') {
+      r3.waitTimer -= dt;
+      if (r3.waitTimer <= 0) {
+        advanceRound3AttemptOrFinish();
+      }
+    }
+  }
+
+  function drawRound3() {
+    const pxPerM = 14;
+    let camWorldX = 0;
+    let camWorldY = 0;
+
+    if (r3.phase === 'RUNUP' || r3.phase === 'FOUL') {
+      camWorldX = r3.runDist * pxPerM - 90;
+      camWorldY = 0;
+    } else {
+      // Camera follows javelin smoothly
+      const jxWorld = (r3.foulLine + r3.javX) * pxPerM;
+      camWorldX = jxWorld - 150;
+      camWorldY = Math.max(0, r3.javY * 7 - 58);
+    }
+
+    // High sky extension when javelin flies high
+    ctx.fillStyle = PAL.sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw stadium shifted down by camWorldY
+    ctx.save();
+    ctx.translate(0, Math.round(camWorldY));
+    drawStadiumBg(Math.max(0, camWorldX), game.tick, false);
+
+    // Track runway up to foul line, then vast green throwing field!
+    const foulScreenX = Math.round(r3.foulLine * pxPerM - camWorldX);
+
+    // Throwing green field
+    ctx.fillStyle = PAL.green;
+    ctx.fillRect(0, 128, W, 92);
+    // Alternating mowing stripes on field
+    ctx.fillStyle = '#009400';
+    for (let m = 0; m <= 120; m += 10) {
+      const mx = Math.round((r3.foulLine + m) * pxPerM - camWorldX);
+      if (m % 20 === 0) ctx.fillRect(mx, 128, 10 * pxPerM, 92);
+    }
+    ctx.fillStyle = PAL.darkGreen;
+    ctx.fillRect(0, 216, W, 24);
+
+    // Red clay runway before foul line
+    if (foulScreenX > 0) {
+      const rw = Math.min(W, foulScreenX);
+      ctx.fillStyle = PAL.track;
+      ctx.fillRect(0, 154, rw, 50);
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(0, 154, rw, 2);
+      ctx.fillRect(0, 202, rw, 2);
+    }
+
+    // Runway warning markers (10m, 5m before line)
+    for (const mark of [15, 20, 25]) {
+      const mx = Math.round(mark * pxPerM - camWorldX);
+      if (mx >= -10 && mx <= W + 10) {
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.fillRect(mx, 156, 2, 46);
+        drawPixelText(`-${r3.foulLine - mark}m`, mx, 206, PAL.yellow, 8, 'center');
+      }
+    }
+
+    // FOUL LINE! (Bold White + Red Flag + Referee)
+    if (foulScreenX >= -30 && foulScreenX <= W + 30) {
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(foulScreenX - 2, 150, 5, 58);
+      ctx.fillStyle = PAL.brightRed;
+      ctx.fillRect(foulScreenX, 150, 2, 58);
+      drawPixelText('FOUL LINE', foulScreenX, 138, PAL.brightRed, 8, 'center');
+
+      // Pixel Referee near foul line
+      const rx = foulScreenX + 10;
+      const ry = 150;
+      ctx.fillStyle = PAL.skin;
+      ctx.fillRect(rx, ry - 12, 5, 5);
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(rx - 1, ry - 7, 7, 6);
+      ctx.fillStyle = PAL.navy;
+      ctx.fillRect(rx, ry - 1, 5, 4);
+      // Flag (Red if foul, White otherwise)
+      ctx.fillStyle = PAL.silver;
+      ctx.fillRect(rx + 6, ry - 18, 1, 14);
+      ctx.fillStyle = r3.phase === 'FOUL' ? PAL.brightRed : PAL.white;
+      ctx.fillRect(rx + 7, ry - 18, 9, 6);
+    }
+
+    // Distance markers in throwing field (10m..110m)
+    for (let m = 10; m <= 120; m += 10) {
+      const mx = Math.round((r3.foulLine + m) * pxPerM - camWorldX);
+      if (mx < -20 || mx > W + 20) continue;
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(mx, 146, 2, 62);
+      // 65m qualify marker highlighted
+      drawPixelText(`${m}m`, mx, 210, m >= 60 ? PAL.yellow : PAL.white, 8, 'center');
+    }
+    // 65m QUALIFY Line
+    const qx = Math.round((r3.foulLine + 65) * pxPerM - camWorldX);
+    if (qx >= -20 && qx <= W + 20) {
+      ctx.fillStyle = PAL.yellow;
+      ctx.fillRect(qx, 146, 2, 62);
+      drawPixelText('QUALIFY 65m', qx, 136, PAL.yellow, 8, 'center');
+    }
+
+    // Runner Sprite
+    const runnerSx = Math.round(r3.runDist * pxPerM - camWorldX);
+    if (runnerSx >= -30 && runnerSx <= W + 30) {
+      const pState = r3.phase === 'FOUL' ? 'stumble' : (r3.phase === 'RUNUP' && r3.speed > 0.2 ? 'run' : 'idle');
+      drawRunner(runnerSx, 186, r3.runFrame, pState, PAL.brightRed, PAL.white, PAL.yellow);
+
+      // Javelin held in hand during runup
+      if (r3.phase === 'RUNUP') {
+        const activeDeg = r3.flickPreviewAngle !== null
+          ? r3.flickPreviewAngle
+          : (r3.holdingThrow ? r3.holdAngle : 25);
+        const angRad = activeDeg * Math.PI / 180;
+        ctx.save();
+        ctx.translate(runnerSx + 4, 168);
+        ctx.rotate(-angRad);
+        ctx.fillStyle = PAL.white;
+        ctx.fillRect(-14, -1, 30, 2);
+        ctx.fillStyle = PAL.yellow;
+        ctx.fillRect(14, -1, 4, 2);
+        ctx.restore();
+
+        // Angle arc guide if flicking, holding throw, or approaching line
+        if (r3.flickPreviewAngle !== null || r3.holdingThrow || r3.runDist > 12) {
+          const dispDeg = (r3.flickPreviewAngle !== null || r3.holdingThrow) ? Math.round(activeDeg) : 45;
+          const ar = dispDeg * Math.PI / 180;
+          const isAiming = (r3.flickPreviewAngle !== null || r3.holdingThrow);
+          ctx.strokeStyle = isAiming ? PAL.yellow : 'rgba(255,255,255,0.5)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(runnerSx + 8, 166);
+          ctx.lineTo(runnerSx + 8 + Math.cos(ar) * 28, 166 - Math.sin(ar) * 28);
+          ctx.stroke();
+          if (isAiming) {
+            drawPixelText(`${dispDeg}°`, runnerSx + 26, 144, PAL.yellow, 9);
+          }
+        }
+      }
+    }
+
+    // Flying or Landed Javelin
+    if (r3.phase === 'FLYING' || r3.phase === 'LANDED') {
+      const jx = Math.round((r3.foulLine + r3.javX) * pxPerM - camWorldX);
+      const jy = Math.round(186 - r3.javY * 7);
+      ctx.save();
+      ctx.translate(jx, jy);
+      ctx.rotate(-r3.javAngle);
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(-15, 0, 32, 3);
+      ctx.fillStyle = PAL.white;
+      ctx.fillRect(-15, -1, 30, 2);
+      ctx.fillStyle = PAL.brightRed;
+      ctx.fillRect(-3, -1, 6, 2);
+      ctx.fillStyle = PAL.yellow;
+      ctx.fillRect(14, -1, 4, 2);
+      ctx.restore();
+
+      // Ground shadow under javelin
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(jx - 8, 186, 16, 2);
+    }
+
+    // High-altitude Easter Egg UFO when javelin goes high!
+    if (camWorldY > 25) {
+      const ux = Math.round(r3.ufoX);
+      const uy = -55;
+      ctx.fillStyle = PAL.silver;
+      ctx.fillRect(ux, uy, 16, 4);
+      ctx.fillStyle = PAL.sky;
+      ctx.fillRect(ux + 4, uy - 3, 8, 3);
+      ctx.fillStyle = PAL.yellow;
+      ctx.fillRect(ux + 2, uy + 1, 2, 2);
+      ctx.fillRect(ux + 12, uy + 1, 2, 2);
+    }
+
+    ctx.restore();
+
+    // Flick visual indicator on Canvas
+    if (r3.flickTrail && r3.flickTrail.life > 0) {
+      ctx.strokeStyle = PAL.yellow;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(r3.flickTrail.x1, r3.flickTrail.y1);
+      ctx.lineTo(r3.flickTrail.x2, r3.flickTrail.y2);
+      ctx.stroke();
+      r3.flickTrail.life -= 0.04;
+    }
+
+    // Popups
+    for (const p of r3.popups) {
+      drawPixelText(p.text, p.x, p.y, p.col, 9, 'center');
+    }
+
+    // Top Scoreboard HUD
+    drawNesBox(4, 4, W - 8, 34, PAL.black, PAL.white);
+    drawPixelText(`R3:JAVELIN  試技 ${r3.attempt}/${r3.maxAttempts}`, 10, 8, PAL.yellow, 8);
+    drawPixelText(`QUALIFY: 65.0m  BEST: ${r3.bestDist.toFixed(1)}m`, 10, 21, PAL.silver, 8);
+
+    // Speed gauge & Distance to Foul Line
+    const distToLine = Math.max(0, r3.foulLine - r3.runDist);
+    drawPixelText('SPD', 194, 8, PAL.sky, 8);
+    ctx.fillStyle = PAL.darkGray;
+    ctx.fillRect(216, 9, 92, 7);
+    const sr = Math.min(1, r3.speed / r3.maxSpeed);
+    ctx.fillStyle = sr > 0.8 ? PAL.brightRed : PAL.brightGreen;
+    ctx.fillRect(216, 9, Math.round(92 * sr), 7);
+
+    const lineCol = distToLine < 5 ? PAL.brightRed : distToLine < 10 ? PAL.yellow : PAL.white;
+    drawPixelText(`線まで ${distToLine.toFixed(1)}m`, W - 10, 21, lineCol, 8, 'right');
+
+    // Prompts
+    if (r3.phase === 'RUNUP' && r3.runDist > 16 && r3.runDist <= r3.foulLine) {
+      if (Math.floor(game.tick * 12) % 2 === 0) {
+        drawPixelText('↗ いま右上へフリック!!', W / 2, 46, PAL.yellow, 11, 'center');
+      }
+    } else if (r3.phase === 'RUNUP' && r3.runDist < 4) {
+      drawPixelText('RUN連打で加速 → 線の手前で右上へフリック！', W / 2, 46, PAL.white, 8, 'center');
+    }
+
+    if (r3.phase === 'FOUL') {
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(0, 76, W, 72);
+      drawPixelText('FOUL !!', W / 2, 86, PAL.brightRed, 22, 'center');
+      drawPixelText('ファウルライン超過・失格！', W / 2, 118, PAL.white, 10, 'center');
+    } else if (r3.phase === 'LANDED') {
+      const m = Math.max(0, r3.javX);
+      drawNesBox(68, 72, 184, 44, PAL.black, m >= 65 ? PAL.yellow : PAL.white);
+      drawPixelText(`RECORD: ${m.toFixed(2)} M`, W / 2, 80, PAL.yellow, 13, 'center');
+      drawPixelText(`角度 ${r3.throwAngleDeg}°  ${m >= 85 ? '★GOLD LEVEL!' : m >= 65 ? 'QUALIFIED!' : 'あと少し！'}`, W / 2, 100, PAL.white, 8, 'center');
+    }
+  }
+
+  // =========================================================================
+  // 8. SCREEN TRANSITIONS & RESULT / PODIUM LOGIC
+  // =========================================================================
+  function startTournament() {
+    game.mode = 'TOURNAMENT';
+    game.currentRound = 0;
+    game.souls = 0;
+    game.records = [null, null, null];
+    audio.stopBgm();
+    audio.sfxConfirm();
+    openIntro(0);
+  }
+
+  function startPractice(roundIdx) {
+    game.mode = 'PRACTICE';
+    game.currentRound = roundIdx;
+    audio.stopBgm();
+    audio.sfxConfirm();
+    openIntro(roundIdx);
+  }
+
+  function openIntro(roundIdx) {
+    game.currentRound = roundIdx;
+    game.screen = 'INTRO';
+    game.introTimer = 2.5;
+    audio.sfxFanfare();
+    updateControllerDeck();
+  }
+
+  function launchRound(roundIdx) {
+    game.currentRound = roundIdx;
+    if (roundIdx === 0) { initRound1(); game.screen = 'R1'; }
+    else if (roundIdx === 1) { initRound2(); game.screen = 'R2'; }
+    else if (roundIdx === 2) { initRound3(); game.screen = 'R3'; }
+    updateControllerDeck();
+  }
+
+  function finishRound(roundIdx, data) {
+    game.resultData = data;
+    game.records[roundIdx] = data;
+    if (data.qualified) {
+      game.souls += data.soulsEarned;
+      if (game.souls > game.highScore) {
+        game.highScore = game.souls;
+        localStorage.setItem('komanic_soul_1988_hi', String(game.highScore));
+      }
+      audio.sfxFanfare();
+    } else if (!data.dead) {
+      audio.sfxFoul();
+    }
+    game.screen = 'RESULT';
+    updateControllerDeck();
+  }
+
+  function goTitle() {
+    game.screen = 'TITLE';
+    game.menuIdx = 0;
+    audio.playBgm('title');
+    updateControllerDeck();
+  }
+
+  function proceedFromResult() {
+    const res = game.resultData;
+    audio.sfxConfirm();
+    if (!res.qualified) {
+      // Retry current round (Soul-like bonfire retry!)
+      launchRound(game.currentRound);
+      return;
+    }
+    if (game.mode === 'TOURNAMENT') {
+      if (game.currentRound < 2) {
+        openIntro(game.currentRound + 1);
+      } else {
+        game.screen = 'PODIUM';
+        audio.playBgm('podium');
+        updateControllerDeck();
+      }
+    } else {
+      game.screen = 'EVENT_SELECT';
+      updateControllerDeck();
+    }
+  }
+
+  // =========================================================================
+  // 9. TITLE, MENUS, INTRO, RESULT & PODIUM RENDERERS
+  // =========================================================================
+  function drawTitleScreen() {
+    // Deep NES Night Stadium Sky
+    ctx.fillStyle = PAL.darkNavy;
+    ctx.fillRect(0, 0, W, H);
+
+    // Twinkling 8bit stars
+    for (let i = 0; i < 24; i++) {
+      const sx = (i * 47 + 13) % W;
+      const sy = (i * 29 + 7) % 110;
+      const blink = ((Math.floor(game.tick * 4) + i) % 5 === 0);
+      ctx.fillStyle = blink ? PAL.yellow : PAL.white;
+      ctx.fillRect(sx, sy, blink ? 2 : 1, blink ? 2 : 1);
+    }
+
+    // Classic NES Olympic Rainbow Stripes behind logo
+    const stripes = [PAL.red, PAL.gold, PAL.green, PAL.sky, PAL.blue];
+    stripes.forEach((col, i) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(0, 62 + i * 3, W, 2);
+    });
+
+    // Top subtitle: 【ソウルライク】
+    drawPixelText('【ソウルライク】', W / 2, 8, PAL.coral, 10, 'center');
+
+    // Main Retro Title: KOMANIC SPORTS IN SOUL
+    drawPixelText('KOMANIC SPORTS', W / 2, 22, PAL.gold, 16, 'center');
+    drawPixelText('IN SOUL', W / 2, 41, PAL.white, 15, 'center');
+
+    // Twin Olympic Torches flanking GIANT 1988
+    drawTorch(28, 104, game.tick);
+    drawTorch(W - 28, 104, game.tick + 0.5);
+
+    // GIANT 1988 PIXEL YEAR (User requirement: prominently displayed!)
+    drawGiant1988(W / 2, 74, 8, game.tick);
+    drawPixelText('★ 1988 SEOUL GAMES EDITION ★', W / 2, 136, PAL.yellow, 9, 'center');
+
+    // Menu Box
+    drawNesBox(54, 150, 212, 62, PAL.black, PAL.white);
+    const items = [
+      '1P TOURNAMENT START',
+      'EVENT SELECT (種目別)',
+      'HOW TO PLAY (操作方法)'
+    ];
+    items.forEach((label, idx) => {
+      const y = 158 + idx * 17;
+      const active = game.menuIdx === idx;
+      if (active) {
+        const blink = Math.floor(game.tick * 6) % 2 === 0;
+        drawPixelText(blink ? '▶' : '▷', 64, y, PAL.yellow, 10);
+      }
+      drawPixelText(label, 78, y, active ? PAL.yellow : PAL.white, 10);
+    });
+
+    // Footer Copyright & Hi-Score
+    drawPixelText(`HI-SOUL:${String(game.highScore).padStart(6, '0')}`, 8, 224, PAL.sky, 8);
+    drawPixelText('©1988 KOMANIC SOUL', W - 8, 224, PAL.silver, 8, 'right');
+  }
+
+  function drawEventSelectScreen() {
+    ctx.fillStyle = PAL.darkNavy;
+    ctx.fillRect(0, 0, W, H);
+    drawNesBox(14, 14, W - 28, H - 28, PAL.black, PAL.gold);
+
+    drawPixelText('EVENT SELECT - 1988 SEOUL', W / 2, 26, PAL.yellow, 11, 'center');
+    drawPixelText('練習する競技を選んでください', W / 2, 42, PAL.silver, 8, 'center');
+
+    EVENTS.forEach((ev, idx) => {
+      const y = 64 + idx * 44;
+      const active = game.selectIdx === idx;
+      drawNesBox(26, y, W - 52, 38, active ? PAL.navy : '#111', active ? PAL.yellow : PAL.gray);
+      drawPixelText((active ? '▶ ' : '  ') + ev.jpName, 34, y + 6, active ? PAL.yellow : PAL.white, 10);
+      drawPixelText(`基準: ${ev.qualifyLabel} / ${ev.desc}`, 34, y + 22, PAL.sky, 7);
+    });
+
+    const backActive = game.selectIdx === 3;
+    drawPixelText((backActive ? '▶ ' : '  ') + 'タイトルへ戻る', W / 2, 200, backActive ? PAL.yellow : PAL.silver, 10, 'center');
+  }
+
+  function drawHowToScreen() {
+    ctx.fillStyle = PAL.darkNavy;
+    ctx.fillRect(0, 0, W, H);
+    drawNesBox(10, 10, W - 20, H - 20, PAL.black, PAL.sky);
+    drawPixelText('HOW TO PLAY (操作ガイド)', W / 2, 20, PAL.yellow, 11, 'center');
+
+    const lines = [
+      { c: PAL.coral, t: '■ 第1ラウンド：100mハードル走' },
+      { c: PAL.white, t: '  [RUN]ボタン連打で全力疾走！' },
+      { c: PAL.white, t: '  ハードル手前でリズムよく[JUMP]！' },
+      { c: PAL.sky,   t: '■ 第2ラウンド：100m水泳 (50m×2往復)' },
+      { c: PAL.white, t: '  [SWIM]をリズムよく押し、減ったら[BREATH]！' },
+      { c: PAL.brightRed, t: '  ※O2(酸素)が0になると溺死します！' },
+      { c: PAL.yellow,t: '■ 第3ラウンド：やり投げ (3回試技)' },
+      { c: PAL.white, t: '  [RUN]連打で助走→線の手前で右上へフリック！' },
+      { c: PAL.brightRed, t: '  ※ファウルラインを越えると即失格！' },
+      { c: PAL.silver,t: '  (PCキーボードはSPACE/X長押し→離すでも投擲可)' },
+    ];
+    lines.forEach((ln, i) => {
+      drawPixelText(ln.t, 20, 42 + i * 16, ln.c, 8);
+    });
+
+    drawPixelText('ボタンまたはキーでタイトルに戻る', W / 2, 208, PAL.yellow, 9, 'center');
+  }
+
+  function drawIntroScreen() {
+    const ev = EVENTS[game.currentRound];
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(0, 0, W, H);
+
+    // Olympic stripes
+    ctx.fillStyle = PAL.red; ctx.fillRect(0, 32, W, 4);
+    ctx.fillStyle = PAL.gold; ctx.fillRect(0, 38, W, 4);
+    ctx.fillStyle = PAL.blue; ctx.fillRect(0, 44, W, 4);
+
+    drawPixelText(`ROUND ${ev.round}  /  1988 SEOUL`, W / 2, 62, PAL.sky, 11, 'center');
+    drawPixelText(ev.name, W / 2, 84, PAL.yellow, 16, 'center');
+    drawPixelText(ev.jpName, W / 2, 110, PAL.white, 11, 'center');
+
+    drawNesBox(28, 134, W - 56, 60, PAL.darkNavy, PAL.white);
+    drawPixelText(`予選通過基準：${ev.qualifyLabel}`, W / 2, 144, PAL.brightGreen, 10, 'center');
+    drawPixelText(`金メダル目標：${ev.goldLabel}`, W / 2, 160, PAL.gold, 9, 'center');
+    drawPixelText(ev.desc, W / 2, 177, PAL.white, 8, 'center');
+
+    drawPixelText('GET READY!!', W / 2, 208, Math.floor(game.tick * 8) % 2 === 0 ? PAL.yellow : PAL.white, 10, 'center');
+  }
+
+  function drawResultScreen() {
+    const ev = EVENTS[game.currentRound];
+    const res = game.resultData;
+    ctx.fillStyle = PAL.black;
+    ctx.fillRect(0, 0, W, H);
+
+    if (res.qualified) {
+      drawNesBox(16, 16, W - 32, H - 32, PAL.darkNavy, PAL.gold);
+      drawPixelText('SOUL ACQUIRED!!', W / 2, 28, PAL.gold, 15, 'center');
+      drawPixelText(`${ev.jpName}  QUALIFIED!`, W / 2, 50, PAL.brightGreen, 9, 'center');
+
+      drawNesBox(36, 70, W - 72, 92, PAL.black, PAL.white);
+      drawPixelText('RECORD', W / 2, 78, PAL.silver, 8, 'center');
+      drawPixelText(res.recordText, W / 2, 92, PAL.yellow, 16, 'center');
+      drawPixelText(res.detail, W / 2, 116, PAL.sky, 8, 'center');
+
+      const medalCol = res.medal === 'GOLD' ? PAL.gold : res.medal === 'SILVER' ? PAL.silver : PAL.coral;
+      drawPixelText(`MEDAL: ★ ${res.medal} ★   +${res.soulsEarned} SOULS`, W / 2, 138, medalCol, 9, 'center');
+
+      const nextLbl = (game.mode === 'TOURNAMENT' && game.currentRound < 2)
+        ? '▶ 次のラウンドへ進む'
+        : (game.mode === 'TOURNAMENT' ? '▶ 表彰台へ進む！' : '▶ 種目選択へ戻る');
+      drawPixelText(nextLbl, W / 2, 180, Math.floor(game.tick * 6) % 2 === 0 ? PAL.yellow : PAL.white, 11, 'center');
+      drawPixelText('[ボタン / ENTER / SPACE]', W / 2, 200, PAL.silver, 8, 'center');
+    } else {
+      // Soul-like defeat screen in 8bit NES style!
+      ctx.fillStyle = '#180000';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = PAL.red;
+      ctx.fillRect(0, 56, W, 2);
+      ctx.fillRect(0, 108, W, 2);
+
+      drawPixelText(res.deadTitle || 'YOU DIED', W / 2, 68, PAL.brightRed, 20, 'center');
+      drawPixelText(res.deadSub, W / 2, 118, PAL.white, 9, 'center');
+      drawPixelText(`RECORD: ${res.recordText}`, W / 2, 140, PAL.yellow, 11, 'center');
+      drawPixelText(res.detail, W / 2, 158, PAL.silver, 8, 'center');
+
+      drawPixelText('▶ RETRY ROUND (再挑戦)', W / 2, 186, Math.floor(game.tick * 6) % 2 === 0 ? PAL.yellow : PAL.white, 11, 'center');
+      drawPixelText('[ボタン / ENTER] 再挑戦  /  TITLEで戻る', W / 2, 208, PAL.silver, 8, 'center');
+    }
+  }
+
+  function drawPodiumScreen() {
+    ctx.fillStyle = PAL.darkNavy;
+    ctx.fillRect(0, 0, W, H);
+
+    // Fireworks!
+    for (let i = 0; i < 6; i++) {
+      const phase = (game.tick * 1.3 + i * 0.43) % 1;
+      const fx = 36 + i * 50;
+      const fy = 36 + (i % 2) * 20;
+      const rad = phase * 22;
+      const col = [PAL.yellow, PAL.coral, PAL.sky, PAL.brightGreen, PAL.white, PAL.magenta][i];
+      ctx.fillStyle = col;
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2;
+        ctx.fillRect(Math.round(fx + Math.cos(ang) * rad), Math.round(fy + Math.sin(ang) * rad), 2, 2);
+      }
+    }
+
+    drawPixelText('1988 SEOUL CHAMPION!', W / 2, 12, PAL.gold, 14, 'center');
+    drawPixelText('全3ラウンド完全制覇!!', W / 2, 32, PAL.white, 9, 'center');
+
+    // Podium blocks
+    ctx.fillStyle = PAL.silver;
+    ctx.fillRect(126, 108, 68, 28);
+    ctx.fillStyle = PAL.white;
+    ctx.fillRect(126, 108, 68, 3);
+    drawPixelText('1st', 160, 117, PAL.navy, 10, 'center', false);
+
+    // Champion Runner celebrating on podium
+    const hop = Math.abs(Math.sin(game.tick * 8)) * 6;
+    drawRunner(160, 106 - hop, game.tick * 4, 'jump', PAL.brightRed, PAL.white, PAL.gold);
+
+    // Twin torches
+    drawTorch(70, 116, game.tick);
+    drawTorch(W - 70, 116, game.tick + 0.4);
+
+    // Summary Box
+    drawNesBox(18, 140, W - 36, 74, PAL.black, PAL.gold);
+    EVENTS.forEach((ev, i) => {
+      const rec = game.records[i];
+      const txt = rec ? `${rec.recordText} (${rec.medal})` : '-';
+      drawPixelText(`R${i + 1} ${ev.name}: ${txt}`, 28, 148 + i * 14, PAL.white, 8);
+    });
+    drawPixelText(`TOTAL SOULS: ${game.souls}  (HI: ${game.highScore})`, W / 2, 194, PAL.yellow, 10, 'center');
+
+    drawPixelText('▶ タイトルへ戻る [BUTTON / ENTER]', W / 2, 222, Math.floor(game.tick * 6) % 2 === 0 ? PAL.sky : PAL.white, 9, 'center');
+  }
+
+  // =========================================================================
+  // 10. CONTROLLER DECK UI SYNC & INPUT HANDLERS (Keyboard + Touch + Flick)
+  // =========================================================================
+  const btnLeft = document.getElementById('btnLeft');
+  const btnRight = document.getElementById('btnRight');
+  const btnLeftMain = document.getElementById('btnLeftMain');
+  const btnLeftSub = document.getElementById('btnLeftSub');
+  const btnRightMain = document.getElementById('btnRightMain');
+  const btnRightSub = document.getElementById('btnRightSub');
+  const flickPad = document.getElementById('flickPad');
+  const flickPreview = document.getElementById('flickPreview');
+  const deckModeTag = document.getElementById('deckModeTag');
+  const deckHint = document.getElementById('deckHint');
+
+  function updateControllerDeck() {
+    btnRight.style.display = 'flex';
+    flickPad.style.display = 'none';
+    btnLeft.className = 'pad-btn btn-a';
+    btnRight.className = 'pad-btn btn-b';
+
+    if (game.screen === 'TITLE' || game.screen === 'EVENT_SELECT') {
+      deckModeTag.textContent = '1988 MENU SELECT';
+      deckHint.textContent = '左ボタン/ENTER: 決定  |  右ボタン/↓: 選択切替';
+      btnLeftMain.textContent = 'START / 決定';
+      btnLeftSub.textContent = '[Z / ENTER / A]';
+      btnRightMain.textContent = 'SELECT 切替';
+      btnRightSub.textContent = '[X / ↓ / SPACE]';
+    } else if (game.screen === 'HOWTO' || game.screen === 'INTRO' || game.screen === 'RESULT' || game.screen === 'PODIUM') {
+      deckModeTag.textContent = 'KOMANIC FC-88';
+      deckHint.textContent = 'どちらのボタンでも次へ進みます';
+      btnLeftMain.textContent = game.screen === 'RESULT' && game.resultData && !game.resultData.qualified ? 'RETRY 再挑戦' : 'NEXT / 決定';
+      btnLeftSub.textContent = '[Z / ENTER / SPACE]';
+      btnRightMain.textContent = 'TITLE へ';
+      btnRightSub.textContent = '[ESC]';
+      btnLeft.className = 'pad-btn btn-gold';
+    } else if (game.screen === 'R1') {
+      deckModeTag.textContent = 'R1: 100M HURDLES';
+      deckHint.textContent = '左[RUN]を連打！ハードル手前で右[JUMP]！';
+      btnLeftMain.textContent = 'RUN 走る連打!';
+      btnLeftSub.textContent = '[Z / A / ← / →]';
+      btnRightMain.textContent = 'JUMP 飛ぶ!';
+      btnRightSub.textContent = '[SPACE / X / ↑ / W]';
+    } else if (game.screen === 'R2') {
+      deckModeTag.textContent = 'R2: 100M SWIMMING';
+      deckHint.textContent = 'SWIM×3→BREATH×1 のリズム！息継ぎ必須！';
+      btnLeftMain.textContent = 'SWIM 泳ぐ';
+      btnLeftSub.textContent = '[Z / A / ←] リズムよく';
+      btnRightMain.textContent = 'BREATH 息継ぎ';
+      btnRightSub.textContent = '[SPACE / X / ↑] O2回復';
+    } else if (game.screen === 'R3') {
+      deckModeTag.textContent = 'R3: JAVELIN THROW';
+      deckHint.textContent = '左[RUN]連打で加速→線の手前で右パッドor画面を右上フリック！';
+      btnLeftMain.textContent = 'RUN 助走連打!';
+      btnLeftSub.textContent = '[Z / A / ←] 加速';
+      btnRight.style.display = 'none';
+      flickPad.style.display = 'flex';
+      flickPreview.textContent = '右上へフリック / [SPACE]長押し離す';
+    }
+  }
+
+  function handleLeftActionDown() {
+    audio.init();
+    if (game.screen === 'TITLE') {
+      if (game.menuIdx === 0) startTournament();
+      else if (game.menuIdx === 1) { audio.sfxConfirm(); game.selectIdx = 0; game.screen = 'EVENT_SELECT'; updateControllerDeck(); }
+      else { audio.sfxConfirm(); game.screen = 'HOWTO'; updateControllerDeck(); }
+    } else if (game.screen === 'EVENT_SELECT') {
+      if (game.selectIdx < 3) startPractice(game.selectIdx);
+      else { audio.sfxCursor(); goTitle(); }
+    } else if (game.screen === 'HOWTO') {
+      audio.sfxCursor();
+      goTitle();
+    } else if (game.screen === 'INTRO') {
+      launchRound(game.currentRound);
+    } else if (game.screen === 'RESULT') {
+      proceedFromResult();
+    } else if (game.screen === 'PODIUM') {
+      audio.sfxConfirm();
+      goTitle();
+    } else if (game.screen === 'R1') {
+      r1TapRun();
+    } else if (game.screen === 'R2') {
+      r2Swim();
+    } else if (game.screen === 'R3') {
+      r3TapRun();
+    }
+  }
+
+  function handleRightActionDown() {
+    audio.init();
+    if (game.screen === 'TITLE') {
+      audio.sfxCursor();
+      game.menuIdx = (game.menuIdx + 1) % 3;
+    } else if (game.screen === 'EVENT_SELECT') {
+      audio.sfxCursor();
+      game.selectIdx = (game.selectIdx + 1) % 4;
+    } else if (game.screen === 'HOWTO' || game.screen === 'PODIUM') {
+      audio.sfxCursor();
+      goTitle();
+    } else if (game.screen === 'INTRO') {
+      launchRound(game.currentRound);
+    } else if (game.screen === 'RESULT') {
+      audio.sfxCursor();
+      goTitle();
+    } else if (game.screen === 'R1') {
+      r1Jump();
+    } else if (game.screen === 'R2') {
+      r2Breath();
+    } else if (game.screen === 'R3') {
+      if (r3 && r3.phase === 'RUNUP') {
+        r3.holdingThrow = true;
+        r3.holdAngle = 15;
+      }
+    }
+  }
+
+  function handleRightActionUp() {
+    if (game.screen === 'R3' && r3 && r3.phase === 'RUNUP' && r3.holdingThrow) {
+      r3ExecuteThrow(r3.holdAngle, 1.0);
+    }
+  }
+
+  // Pointer Events for Controller Buttons (ultra low latency for mashing!)
+  function bindButton(el, onDown, onUp = null) {
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      el.classList.add('pressed');
+      onDown();
+    });
+    const release = (e) => {
+      e.preventDefault();
+      el.classList.remove('pressed');
+      if (onUp) onUp();
+    };
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointerleave', () => el.classList.remove('pressed'));
+  }
+
+  bindButton(btnLeft, handleLeftActionDown);
+  bindButton(btnRight, handleRightActionDown, handleRightActionUp);
+
+  // Flick Gesture Handler (works on BOTH the Flick Pad AND the Game Canvas during R3!)
+  let flickStart = null;
+  let flickHoldTimer = null;
+
+  function startFlick(e, isCanvas = false) {
+    audio.init();
+    if (game.screen !== 'R3') {
+      if (isCanvas) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = ((e.clientX - rect.left) / rect.width) * W;
+        const cy = ((e.clientY - rect.top) / rect.height) * H;
+        if (game.screen === 'TITLE') {
+          if (cy >= 152 && cy <= 212 && cx >= 54 && cx <= 266) {
+            const idx = Math.max(0, Math.min(2, Math.floor((cy - 154) / 17)));
+            game.menuIdx = idx;
+          }
+          handleLeftActionDown();
+          return;
+        }
+        if (game.screen === 'EVENT_SELECT') {
+          if (cy >= 64 && cy < 194) {
+            game.selectIdx = Math.max(0, Math.min(2, Math.floor((cy - 64) / 44)));
+            handleLeftActionDown();
+          } else if (cy >= 194) {
+            game.selectIdx = 3;
+            handleLeftActionDown();
+          }
+          return;
+        }
+        if (game.screen === 'INTRO' || game.screen === 'RESULT' || game.screen === 'HOWTO' || game.screen === 'PODIUM') {
+          handleLeftActionDown();
+        }
+      }
+      return;
+    }
+    if (!r3 || r3.phase !== 'RUNUP') return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    flickStart = {
+      x: e.clientX,
+      y: e.clientY,
+      t: performance.now(),
+      cx: ((e.clientX - rect.left) / rect.width) * W,
+      cy: ((e.clientY - rect.top) / rect.height) * H,
+      isCanvas
+    };
+    if (!isCanvas) flickPad.classList.add('dragging');
+    // If user holds down without swiping on flickPad, also allow angle charge!
+    if (!isCanvas) {
+      flickHoldTimer = setTimeout(() => {
+        if (flickStart && r3 && r3.phase === 'RUNUP') {
+          r3.holdingThrow = true;
+          r3.holdAngle = 18;
+        }
+      }, 170);
+    }
+  }
+
+  function moveFlick(e) {
+    if (!flickStart || game.screen !== 'R3' || !r3 || r3.phase !== 'RUNUP') return;
+    const dx = e.clientX - flickStart.x;
+    const dy = flickStart.y - e.clientY; // up is positive
+    const dist = Math.hypot(dx, dy);
+    if (dist > 14) {
+      if (flickHoldTimer) { clearTimeout(flickHoldTimer); flickHoldTimer = null; }
+      r3.holdingThrow = false;
+      const deg = Math.max(12, Math.min(80, Math.round(Math.atan2(Math.max(4, dy), Math.max(4, Math.abs(dx))) * 180 / Math.PI)));
+      r3.flickPreviewAngle = deg;
+      flickPreview.textContent = `角度: ${deg}° (離して投擲!)`;
+    }
+  }
+
+  function endFlick(e) {
+    if (flickHoldTimer) { clearTimeout(flickHoldTimer); flickHoldTimer = null; }
+    flickPad.classList.remove('dragging');
+    if (r3) r3.flickPreviewAngle = null;
+    if (!flickStart) return;
+    const st = flickStart;
+    flickStart = null;
+
+    if (game.screen !== 'R3' || !r3 || r3.phase !== 'RUNUP') return;
+
+    const dx = e.clientX - st.x;
+    const dy = st.y - e.clientY; // up is positive
+    const dist = Math.hypot(dx, dy);
+    const dtMs = Math.max(30, performance.now() - st.t);
+
+    if (dist >= 16) {
+      // Genuine Flick! Calculate angle from swipe vector
+      const angleDeg = Math.atan2(Math.max(5, dy), Math.max(5, Math.abs(dx))) * 180 / Math.PI;
+      const flickVelocity = dist / dtMs; // px/ms
+      const flickPower = Math.max(0.92, Math.min(1.12, 0.90 + flickVelocity * 0.22));
+
+      const rect = canvas.getBoundingClientRect();
+      const endCx = ((e.clientX - rect.left) / rect.width) * W;
+      const endCy = ((e.clientY - rect.top) / rect.height) * H;
+      r3.flickTrail = { x1: st.cx, y1: st.cy, x2: endCx, y2: endCy, life: 1.0 };
+
+      r3ExecuteThrow(angleDeg, flickPower);
+      flickPreview.textContent = `投げた！ ${Math.round(angleDeg)}°`;
+    } else if (r3.holdingThrow) {
+      // Released after holding
+      r3ExecuteThrow(r3.holdAngle, 1.0);
+    } else if (!st.isCanvas) {
+      // Quick tap on flick pad defaults to solid 43° throw
+      r3ExecuteThrow(43, 0.98);
+    }
+  }
+
+  flickPad.addEventListener('pointerdown', (e) => startFlick(e, false));
+  canvas.addEventListener('pointerdown', (e) => startFlick(e, true));
+  window.addEventListener('pointermove', moveFlick);
+  window.addEventListener('pointerup', endFlick);
+  window.addEventListener('pointercancel', endFlick);
+
+  // Keyboard Support (Prevent key repeat for fair mashing!)
+  const heldKeys = new Set();
+  window.addEventListener('keydown', (e) => {
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+      e.preventDefault();
+    }
+    if (heldKeys.has(e.code)) return;
+    heldKeys.add(e.code);
+    audio.init();
+
+    if (e.code === 'Escape') {
+      goTitle();
+      return;
+    }
+
+    if (game.screen === 'TITLE') {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') { audio.sfxCursor(); game.menuIdx = (game.menuIdx + 2) % 3; }
+      else if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'KeyX') { audio.sfxCursor(); game.menuIdx = (game.menuIdx + 1) % 3; }
+      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyA') handleLeftActionDown();
+      return;
+    }
+
+    if (game.screen === 'EVENT_SELECT') {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') { audio.sfxCursor(); game.selectIdx = (game.selectIdx + 3) % 4; }
+      else if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'KeyX') { audio.sfxCursor(); game.selectIdx = (game.selectIdx + 1) % 4; }
+      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyA') handleLeftActionDown();
+      return;
+    }
+
+    if (game.screen === 'HOWTO' || game.screen === 'INTRO' || game.screen === 'RESULT' || game.screen === 'PODIUM') {
+      if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyA') handleLeftActionDown();
+      return;
+    }
+
+    // In-game controls
+    const isLeftKey = ['KeyZ', 'KeyA', 'ArrowLeft', 'KeyD', 'ArrowRight', 'KeyJ'].includes(e.code);
+    const isRightKey = ['Space', 'KeyX', 'ArrowUp', 'KeyW', 'KeyK'].includes(e.code);
+
+    if (game.screen === 'R1') {
+      if (isLeftKey) { btnLeft.classList.add('pressed'); r1TapRun(); }
+      else if (isRightKey) { btnRight.classList.add('pressed'); r1Jump(); }
+    } else if (game.screen === 'R2') {
+      if (isLeftKey) { btnLeft.classList.add('pressed'); r2Swim(); }
+      else if (isRightKey) { btnRight.classList.add('pressed'); r2Breath(); }
+    } else if (game.screen === 'R3') {
+      if (isLeftKey) { btnLeft.classList.add('pressed'); r3TapRun(); }
+      else if (isRightKey) { handleRightActionDown(); }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    heldKeys.delete(e.code);
+    btnLeft.classList.remove('pressed');
+    btnRight.classList.remove('pressed');
+    if (['Space', 'KeyX', 'ArrowUp', 'KeyW', 'KeyK'].includes(e.code)) {
+      handleRightActionUp();
+    }
+  });
+
+  // Top Bar Controls
+  const btnSound = document.getElementById('btnSound');
+  const btnCrt = document.getElementById('btnCrt');
+  const btnTitle = document.getElementById('btnTitle');
+  const crtOverlay = document.getElementById('crtOverlay');
+
+  btnSound.addEventListener('click', () => {
+    audio.setEnabled(!audio.enabled);
+    btnSound.textContent = audio.enabled ? '🔊 8bit音:ON' : '🔇 8bit音:OFF';
+    btnSound.classList.toggle('off', !audio.enabled);
+    if (audio.enabled && game.screen === 'TITLE') audio.playBgm('title');
+  });
+
+  let crtOn = true;
+  btnCrt.addEventListener('click', () => {
+    crtOn = !crtOn;
+    crtOverlay.classList.toggle('hidden', !crtOn);
+    btnCrt.textContent = crtOn ? '📺 CRT:ON' : '📺 CRT:OFF';
+    btnCrt.classList.toggle('off', !crtOn);
+  });
+
+  btnTitle.addEventListener('click', () => {
+    audio.init();
+    audio.sfxCursor();
+    goTitle();
+  });
+
+  // =========================================================================
+  // 11. MAIN GAME LOOP (60fps Fixed-Safe Delta)
+  // =========================================================================
+  let lastTime = performance.now();
+
+  function update(dt) {
+    game.tick += dt;
+    if (game.shake > 0) game.shake = Math.max(0, game.shake - dt);
+    if (game.flash > 0) game.flash = Math.max(0, game.flash - dt);
+
+    if (game.screen === 'INTRO') {
+      game.introTimer -= dt;
+      if (game.introTimer <= 0) {
+        launchRound(game.currentRound);
+      }
+    } else if (game.screen === 'R1') {
+      updateRound1(dt);
+    } else if (game.screen === 'R2') {
+      updateRound2(dt);
+    } else if (game.screen === 'R3') {
+      updateRound3(dt);
+    }
+  }
+
+  function render() {
+    ctx.save();
+    if (game.shake > 0) {
+      const mag = Math.ceil(game.shake * 14);
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    if (game.screen === 'TITLE') drawTitleScreen();
+    else if (game.screen === 'EVENT_SELECT') drawEventSelectScreen();
+    else if (game.screen === 'HOWTO') drawHowToScreen();
+    else if (game.screen === 'INTRO') drawIntroScreen();
+    else if (game.screen === 'R1') drawRound1();
+    else if (game.screen === 'R2') drawRound2();
+    else if (game.screen === 'R3') drawRound3();
+    else if (game.screen === 'RESULT') drawResultScreen();
+    else if (game.screen === 'PODIUM') drawPodiumScreen();
+
+    if (game.flash > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, game.flash * 4)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Start!
+  updateControllerDeck();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
