@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>【ソウルライク】Komanic Sports In Soul (1988)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%238b1e24'/%3E%3Crect x='2' y='2' width='12' height='12' fill='%23f8b800'/%3E%3Ctext x='8' y='12' font-size='9' text-anchor='middle' fill='%23000' font-family='monospace' font-weight='bold'%3E88%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -1824,6 +1825,7 @@
     r3.holdAngle = 15;
     r3.flickTrail = null;
     r3.flickPreviewAngle = null;
+    if (flickPreview) flickPreview.textContent = '右上へフリック / [SPACE]長押し離す';
     r3.javX = 0;
     r3.javY = 1.8;
     r3.camX = 0;
@@ -2020,10 +2022,9 @@
       ctx.fillRect(foulScreenX - 2, 150, 5, 58);
       ctx.fillStyle = PAL.brightRed;
       ctx.fillRect(foulScreenX, 150, 2, 58);
-      drawPixelText('FOUL LINE', foulScreenX, 138, PAL.brightRed, 8, 'center');
 
-      // Pixel Referee near foul line
-      const rx = foulScreenX + 10;
+      // Pixel Referee placed slightly further right so it never overlaps label
+      const rx = foulScreenX + 18;
       const ry = 150;
       ctx.fillStyle = PAL.skin;
       ctx.fillRect(rx, ry - 12, 5, 5);
@@ -2036,6 +2037,11 @@
       ctx.fillRect(rx + 6, ry - 18, 1, 14);
       ctx.fillStyle = r3.phase === 'FOUL' ? PAL.brightRed : PAL.white;
       ctx.fillRect(rx + 7, ry - 18, 9, 6);
+
+      // High-contrast FOUL LINE tag below the runway
+      ctx.fillStyle = PAL.black;
+      ctx.fillRect(foulScreenX - 24, 207, 48, 10);
+      drawPixelText('FOUL LINE', foulScreenX, 208, PAL.yellow, 8, 'center', false);
     }
 
     // Distance markers in throwing field (10m..110m)
@@ -2164,13 +2170,17 @@
     const lineCol = distToLine < 5 ? PAL.brightRed : distToLine < 10 ? PAL.yellow : PAL.white;
     drawPixelText(`線まで ${distToLine.toFixed(1)}m`, W - 10, 21, lineCol, 8, 'right');
 
-    // Prompts
+    // Prompts (with dark high-contrast backing ribbon)
     if (r3.phase === 'RUNUP' && r3.runDist > 16 && r3.runDist <= r3.foulLine) {
       if (Math.floor(game.tick * 12) % 2 === 0) {
-        drawPixelText('↗ いま右上へフリック!!', W / 2, 46, PAL.yellow, 11, 'center');
+        ctx.fillStyle = 'rgba(0,0,0,0.78)';
+        ctx.fillRect(62, 42, 196, 16);
+        drawPixelText('↗ いま右上へフリック!!', W / 2, 44, PAL.yellow, 11, 'center');
       }
-    } else if (r3.phase === 'RUNUP' && r3.runDist < 4) {
-      drawPixelText('RUN連打で加速 → 線の手前で右上へフリック！', W / 2, 46, PAL.white, 8, 'center');
+    } else if (r3.phase === 'RUNUP' && r3.runDist < 6) {
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.fillRect(36, 42, 248, 14);
+      drawPixelText('RUN連打で加速 → 線の手前で右上へフリック！', W / 2, 45, PAL.white, 8, 'center');
     }
 
     if (r3.phase === 'FOUL') {
@@ -2516,7 +2526,7 @@
       btnRightSub.textContent = '[X / ↓ / SPACE]';
     } else if (game.screen === 'HOWTO' || game.screen === 'INTRO' || game.screen === 'RESULT' || game.screen === 'PODIUM') {
       deckModeTag.textContent = 'KOMANIC FC-88';
-      deckHint.textContent = 'どちらのボタンでも次へ進みます';
+      deckHint.textContent = '左ボタン/ENTER: 次へ・再挑戦  |  右ボタン/ESC: タイトルへ';
       btnLeftMain.textContent = game.screen === 'RESULT' && game.resultData && !game.resultData.qualified ? 'RETRY 再挑戦' : 'NEXT / 決定';
       btnLeftSub.textContent = '[Z / ENTER / SPACE]';
       btnRightMain.textContent = 'TITLE へ';
