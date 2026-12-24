@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>【GTAライク】たけしの大脱走</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DotGothic16&display=swap');
+
+  :root {
+    --fc-black: #0f0f12;
+    --fc-white: #fcfcfc;
+    --fc-sky: #5c94fc;
+    --fc-yellow: #f8d878;
+    --fc-orange: #f87858;
+    --fc-red: #d82800;
+    --fc-green: #00a800;
+    --fc-blue: #2038ec;
+    --fc-gray: #7c7c7c;
+    --fc-darkgray: #383838;
+    --fc-border: #fcfcfc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #141418;
+    color: var(--fc-white);
+    font-family: 'DotGothic16', 'MS Gothic', 'Courier New', monospace;
+    touch-action: none;
+  }
+
+  #app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 20%, #2a241f 0%, #111114 70%);
+  }
+
+  #game-shell {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 100%;
+    max-height: 760px;
+    display: flex;
+    flex-direction: column;
+    background: #1b1b20;
+    border: 4px solid #3c3c44;
+    box-shadow: 0 0 0 4px #0b0b0e, 0 18px 40px rgba(0,0,0,0.65);
+  }
+
+  /* Retro Famicom Top HUD */
+  #hud {
+    display: grid;
+    grid-template-columns: 1.1fr 1.3fr 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--fc-black);
+    border-bottom: 3px solid var(--fc-white);
+    font-size: 13px;
+    line-height: 1.25;
+    z-index: 5;
+  }
+
+  .hud-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .hud-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .hud-label {
+    color: var(--fc-yellow);
+    font-size: 11px;
+  }
+
+  .hp-hearts {
+    color: var(--fc-red);
+    letter-spacing: 2px;
+    font-size: 15px;
+    text-shadow: 1px 1px 0 #400;
+  }
+
+  .vehicle-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: #7cffb2;
+  }
+
+  .vehicle-badge.none {
+    color: #a8a8b2;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 12px;
+    background: #2b2b30;
+    border: 2px solid var(--fc-white);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f8b800, #f85800, #f8d878);
+    transition: width 0.1s linear;
+  }
+
+  .progress-goal-icon {
+    color: #ff66cc;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .stars {
+    color: #f8d878;
+    letter-spacing: 1px;
+    font-size: 13px;
+  }
+
+  .stars .off {
+    color: #444;
+  }
+
+  #sound-btn {
+    background: #222;
+    color: var(--fc-white);
+    border: 2px solid var(--fc-white);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 4px 7px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  #sound-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Canvas Stage */
+  #stage-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 220px;
+    background: var(--fc-sky);
+    overflow: hidden;
+  }
+
+  canvas#game {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* Subtle CRT scanline overlay */
+  #scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.12) 3px,
+      rgba(0, 0, 0, 0.12) 4px
+    );
+    z-index: 2;
+  }
+
+  /* Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    z-index: 10;
+    background: rgba(12, 12, 18, 0.78);
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .fc-panel {
+    width: min(92%, 560px);
+    background: var(--fc-black);
+    border: 4px solid var(--fc-white);
+    box-shadow: 0 0 0 4px #000, inset 0 0 0 2px #585858;
+    padding: 18px 18px 16px;
+  }
+
+  .title-tag {
+    display: inline-block;
+    background: var(--fc-red);
+    color: var(--fc-white);
+    border: 2px solid var(--fc-yellow);
+    padding: 2px 10px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .game-title {
+    font-size: clamp(24px, 5vw, 40px);
+    color: var(--fc-yellow);
+    text-shadow: 3px 3px 0 #a02000, -1px -1px 0 #000;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .game-sub {
+    font-size: 13px;
+    color: #d8e8ff;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+    font-size: 12px;
+  }
+
+  .legend-item {
+    background: #1a1a22;
+    border: 2px solid #6a6a78;
+    padding: 6px 4px;
+    color: #f4f4f4;
+  }
+
+  .legend-item strong {
+    display: block;
+    color: var(--fc-yellow);
+    font-size: 13px;
+  }
+
+  .blink {
+    animation: blink 1s steps(2, start) infinite;
+  }
+
+  @keyframes blink {
+    to { opacity: 0.25; }
+  }
+
+  .fc-btn {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 10px 26px;
+    font-family: inherit;
+    font-size: 18px;
+    color: var(--fc-black);
+    background: var(--fc-yellow);
+    border: 3px solid var(--fc-white);
+    box-shadow: 0 4px 0 #8a5a00;
+    cursor: pointer;
+    letter-spacing: 2px;
+  }
+
+  .fc-btn:hover {
+    background: #ffe999;
+  }
+
+  .fc-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #8a5a00;
+  }
+
+  .ending-quote {
+    margin: 12px 0;
+    padding: 14px 12px;
+    background: #101018;
+    border: 3px solid var(--fc-yellow);
+    color: var(--fc-white);
+    font-size: clamp(18px, 3.6vw, 26px);
+    line-height: 1.45;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin: 10px 0 12px;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .result-stats div {
+    background: #1b1b24;
+    border: 2px solid #5c5c6c;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .result-stats span:last-child {
+    color: var(--fc-yellow);
+  }
+
+  /* Virtual Controls Bar */
+  #controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px 12px;
+    background: #232329;
+    border-top: 4px solid #44444e;
+    gap: 12px;
+    flex: 0 0 auto;
+  }
+
+  .dpad-area {
+    display: grid;
+    grid-template-columns: 56px 56px 56px;
+    grid-template-rows: 50px 50px;
+    gap: 4px;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .pad-btn {
+    width: 100%;
+    height: 100%;
+    background: #3a3a44;
+    color: var(--fc-white);
+    border: 3px solid #cfcfd8;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: bold;
+    box-shadow: 0 4px 0 #151519;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .pad-btn small {
+    font-size: 9px;
+    color: #f8d878;
+    margin-top: 2px;
+  }
+
+  .pad-btn.active,
+  .pad-btn:active {
+    background: #585866;
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #151519;
+  }
+
+  #btn-up { grid-column: 2; grid-row: 1; }
+  #btn-left { grid-column: 1; grid-row: 2; }
+  #btn-down { grid-column: 2; grid-row: 2; opacity: 0.35; pointer-events: none; }
+  #btn-right { grid-column: 3; grid-row: 2; }
+
+  .ctrl-hint {
+    text-align: center;
+    font-size: 11px;
+    color: #aaaab8;
+    line-height: 1.5;
+  }
+
+  .action-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #btn-punch {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #d82800;
+    color: var(--fc-white);
+    border: 4px solid #fcfcfc;
+    box-shadow: 0 6px 0 #6a1200, inset 0 4px 0 #ff7050;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  #btn-punch small {
+    font-size: 11px;
+    color: var(--fc-yellow);
+    margin-top: 2px;
+  }
+
+  #btn-punch.active,
+  #btn-punch:active {
+    background: #f04820;
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #6a1200, inset 0 2px 0 #ff9070;
+  }
+
+  @media (max-width: 640px) {
+    #hud {
+      grid-template-columns: 1fr 1fr auto;
+      font-size: 11px;
+      padding: 5px 8px;
+      gap: 4px 8px;
+    }
+    .hud-progress {
+      grid-column: 1 / -1;
+      order: 4;
+    }
+    .ctrl-hint {
+      display: none;
+    }
+    #controls {
+      padding: 8px 12px 10px;
+    }
+    .dpad-area {
+      grid-template-columns: 52px 52px 52px;
+      grid-template-rows: 46px 46px;
+    }
+    #btn-punch {
+      width: 84px;
+      height: 84px;
+      font-size: 17px;
+    }
+    .legend-grid {
+      grid-template-columns: repeat(3, 1fr);
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="game-shell">
+    <div id="hud">
+      <div class="hud-box">
+        <div class="hud-row">
+          <span class="hud-label">HP</span>
+          <span id="hud-hp" class="hp-hearts">♥♥♥♥♥</span>
+        </div>
+        <div class="hud-row">
+          <span id="hud-vehicle" class="vehicle-badge none">徒歩</span>
+        </div>
+      </div>
+
+      <div class="hud-box hud-progress">
+        <div class="hud-row" style="justify-content: space-between;">
+          <span class="hud-label">ゴールまで</span>
+          <span id="hud-dist">800m</span>
+          <span class="progress-goal-icon">[パチンコ]</span>
+        </div>
+        <div class="progress-wrap">
+          <div id="hud-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-box" style="align-items: flex-end;">
+        <div class="hud-row">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score">00000</span>
+        </div>
+        <div class="hud-row">
+          <span class="hud-label">手配</span>
+          <span id="hud-stars" class="stars"><span class="off">★★★★★</span></span>
+        </div>
+      </div>
+
+      <button id="sound-btn" title="音オン/オフ">🔊</button>
+    </div>
+
+    <div id="stage-wrap">
+      <canvas id="game" width="800" height="360"></canvas>
+      <div id="scanlines"></div>
+
+      <!-- Title Overlay -->
+      <div id="overlay-title" class="overlay">
+        <div class="fc-panel">
+          <div class="title-tag">GTAライク × 昭和8BIT</div>
+          <h1 class="game-title">たけしの大脱走</h1>
+          <p class="game-sub">
+            右から迫る連中をブチのめし、乗り物を奪って<br>
+            ゴールの「パチンコ屋」まで突っ走れ！
+          </p>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <strong>市民 → 自転車</strong>
+              3回ひき逃げOK
+            </div>
+            <div class="legend-item">
+              <strong>農民 → 軽トラ</strong>
+              6回ひき逃げOK
+            </div>
+            <div class="legend-item">
+              <strong>警察 → パトカー</strong>
+              10回ひき逃げOK
+            </div>
+          </div>
+          <p class="game-sub" style="font-size:12px; color:#f8d878; margin-bottom:10px;">
+            犬やヤクザにも注意！パチンコ屋まで 800m！
+          </p>
+          <button id="btn-start" class="fc-btn blink">スタート！</button>
+        </div>
+      </div>
+
+      <!-- Clear Overlay -->
+      <div id="overlay-clear" class="overlay hidden">
+        <div class="fc-panel">
+          <div class="title-tag" style="background:#d800a8; border-color:#7cffb2;">GOAL! パーラーたけし到達！</div>
+          <h2 class="game-title" style="font-size:clamp(22px,4.5vw,34px);">大脱走 クリア！</h2>
+          <div class="ending-quote">
+            「こんなゲームに<br>まじになっちゃって<br>どーすんの？」
+          </div>
+          <div class="result-stats">
+            <div><span>スコア</span><span id="clear-score">0</span></div>
+            <div><span>撃破数</span><span id="clear-kills">0人</span></div>
+            <div><span>跳ね飛ばし</span><span id="clear-hits">0回</span></div>
+            <div><span>手配度</span><span id="clear-stars">★</span></div>
+          </div>
+          <button id="btn-retry-clear" class="fc-btn">もういっかい</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-over" class="overlay hidden">
+        <div class="fc-panel">
+          <div class="title-tag" style="background:#444; border-color:#aaa;">おつかれさまでした</div>
+          <h2 class="game-title" style="color:#ff6655; font-size:clamp(24px,5vw,36px);">しんでしまった…</h2>
+          <p class="game-sub" style="margin-top:8px;">
+            パチンコ屋まで あと <strong id="over-remain" style="color:#f8d878;">0m</strong> だったのに！
+          </p>
+          <div class="result-stats">
+            <div><span>スコア</span><span id="over-score">0</span></div>
+            <div><span>撃破数</span><span id="over-kills">0人</span></div>
+          </div>
+          <button id="btn-retry-over" class="fc-btn">コンティニュー</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="controls">
+      <div class="dpad-area">
+        <button id="btn-up" class="pad-btn" aria-label="ジャンプ">▲<small>JUMP</small></button>
+        <button id="btn-left" class="pad-btn" aria-label="左移動">◀</button>
+        <button id="btn-down" class="pad-btn" aria-label="下">▼</button>
+        <button id="btn-right" class="pad-btn" aria-label="右移動">▶</button>
+      </div>
+
+      <div class="ctrl-hint">
+        キーボード対応<br>
+        [←][→] 移動 / [↑][Space] ジャンプ<br>
+        [Z][X][Enter] パンチ
+      </div>
+
+      <div class="action-area">
+        <button id="btn-punch" aria-label="パンチ">パンチ<small>PUNCH</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const GROUND_Y = 304;
+  const GOAL_PX = 8000; // 10px = 1m => 800m
+  const PX_PER_METER = 10;
+
+  // HUD elements
+  const hudHp = document.getElementById('hud-hp');
+  const hudVehicle = document.getElementById('hud-vehicle');
+  const hudDist = document.getElementById('hud-dist');
+  const hudProgress = document.getElementById('hud-progress-fill');
+  const hudScore = document.getElementById('hud-score');
+  const hudStars = document.getElementById('hud-stars');
+  const soundBtn = document.getElementById('sound-btn');
+
+  // Overlays
+  const ovTitle = document.getElementById('overlay-title');
+  const ovClear = document.getElementById('overlay-clear');
+  const ovOver = document.getElementById('overlay-over');
+
+  // Sound (Web Audio 8bit synth)
+  let audioCtx = null;
+  let muted = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function playTone(freq, dur, type = 'square', vol = 0.08, endFreq = null) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+    }
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  function playNoise(dur, vol = 0.08) {
+    if (muted || !audioCtx) return;
+    const bufSize = Math.floor(audioCtx.sampleRate * dur);
+    const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    src.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(now);
+  }
+
+  const sfx = {
+    jump() { playTone(220, 0.14, 'square', 0.07, 520); },
+    punch() { playNoise(0.07, 0.06); playTone(180, 0.08, 'triangle', 0.09, 90); },
+    hit() { playNoise(0.11, 0.11); playTone(130, 0.12, 'square', 0.09, 55); },
+    ko() { playNoise(0.16, 0.12); playTone(320, 0.08, 'square', 0.08, 620); },
+    ram() { playNoise(0.14, 0.13); playTone(240, 0.12, 'sawtooth', 0.09, 90); },
+    hurt() { playTone(170, 0.22, 'sawtooth', 0.11, 60); playNoise(0.18, 0.1); },
+    getBike() { playTone(1040, 0.08, 'sine', 0.1); setTimeout(() => playTone(1320, 0.12, 'sine', 0.1), 70); },
+    getTruck() { playTone(95, 0.24, 'sawtooth', 0.12, 160); },
+    getPolice() {
+      playTone(680, 0.14, 'square', 0.08);
+      setTimeout(() => playTone(920, 0.14, 'square', 0.08), 140);
+      setTimeout(() => playTone(680, 0.14, 'square', 0.08), 280);
+    },
+    explode() { playNoise(0.32, 0.16); playTone(120, 0.3, 'sawtooth', 0.12, 30); },
+    clear() {
+      const notes = [523, 659, 784, 1047, 784, 1047, 1319];
+      notes.forEach((n, i) => setTimeout(() => playTone(n, 0.14, 'square', 0.09), i * 110));
+    },
+    gameover() {
+      const notes = [330, 294, 262, 220, 175];
+      notes.forEach((n, i) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.1), i * 160));
+    }
+  };
+
+  soundBtn.addEventListener('click', () => {
+    ensureAudio();
+    muted = !muted;
+    soundBtn.textContent = muted ? '🔇' : '🔊';
+  });
+
+  // Vehicle specs
+  const VEHICLES = {
+    bike: {
+      id: 'bike',
+      name: '自転車',
+      hp: 3,
+      speedBonus: 1.5,
+      jumpPower: -13.2,
+      w: 58,
+      h: 46,
+      rank: 1,
+      color: '#44cc66'
+    },
+    truck: {
+      id: 'truck',
+      name: '軽トラ',
+      hp: 6,
+      speedBonus: 2.2,
+      jumpPower: -11.4,
+      w: 96,
+      h: 58,
+      rank: 2,
+      color: '#e8e8e0'
+    },
+    police: {
+      id: 'police',
+      name: 'パトカー',
+      hp: 10,
+      speedBonus: 3.1,
+      jumpPower: -12.0,
+      w: 112,
+      h: 52,
+      rank: 3,
+      color: '#2038ec'
+    }
+  };
+
+  // Input state
+  const keys = { left: false, right: false, up: false, punch: false };
+  let punchBuffered = false;
+  let jumpBuffered = false;
+
+  function setInput(name, pressed) {
+    if (name === 'up' && pressed && !keys.up) jumpBuffered = true;
+    if (name === 'punch' && pressed && !keys.punch) punchBuffered = true;
+    keys[name] = pressed;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    ensureAudio();
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') { setInput('left', true); e.preventDefault(); }
+    if (k === 'arrowright' || k === 'd') { setInput('right', true); e.preventDefault(); }
+    if (k === 'arrowup' || k === 'w' || k === ' ') { setInput('up', true); e.preventDefault(); }
+    if (k === 'z' || k === 'x' || k === 'j' || k === 'f' || k === 'enter') {
+      if (state === 'title' && (k === 'enter' || k === ' ')) startGame();
+      else setInput('punch', true);
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft' || k === 'a') setInput('left', false);
+    if (k === 'arrowright' || k === 'd') setInput('right', false);
+    if (k === 'arrowup' || k === 'w' || k === ' ') setInput('up', false);
+    if (k === 'z' || k === 'x' || k === 'j' || k === 'f' || k === 'enter') setInput('punch', false);
+  });
+
+  function bindTouchButton(el, inputName) {
+    const down = (e) => {
+      e.preventDefault();
+      ensureAudio();
+      el.classList.add('active');
+      setInput(inputName, true);
+    };
+    const up = (e) => {
+      e.preventDefault();
+      el.classList.remove('active');
+      setInput(inputName, false);
+    };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerleave', up);
+  }
+
+  bindTouchButton(document.getElementById('btn-left'), 'left');
+  bindTouchButton(document.getElementById('btn-right'), 'right');
+  bindTouchButton(document.getElementById('btn-up'), 'up');
+  bindTouchButton(document.getElementById('btn-punch'), 'punch');
+
+  document.getElementById('btn-start').addEventListener('click', () => { ensureAudio(); startGame(); });
+  document.getElementById('btn-retry-clear').addEventListener('click', () => { ensureAudio(); startGame(); });
+  document.getElementById('btn-retry-over').addEventListener('click', () => { ensureAudio(); startGame(); });
+
+  // Game state
+  let state = 'title'; // title | play | clear | over
+  let frame = 0;
+  let cameraX = 0;
+  let shakeTimer = 0;
+  let hitStop = 0;
+  let sirenTimer = 0;
+  let score = 0;
+  let kills = 0;
+  let vehicleHits = 0;
+  let wanted = 0;
+  let spawnTimer = 0;
+
+  let player = null;
+  let enemies = [];
+  let drops = [];
+  let particles = [];
+  let floatTexts = [];
+  let flyingEnemies = [];
+
+  // Static retro city skyline props
+  const buildings = [];
+  for (let x = -200; x < GOAL_PX + 1200; ) {
+    const bw = 70 + Math.floor(Math.random() * 90);
+    const bh = 80 + Math.floor(Math.random() * 115);
+    const palettes = ['#9c8468', '#7d7a72', '#a89070', '#6d7f7a', '#8c6d5c', '#b4a088', '#687084'];
+    const color = palettes[Math.floor(Math.random() * palettes.length)];
+    const signs = ['スナック', 'ラーメン', 'パチンコ', '居酒屋', '喫茶', 'ビデオ', 'やきとり', '酒場', ''];
+    const sign = Math.random() < 0.45 ? signs[Math.floor(Math.random() * signs.length)] : '';
+    const signColors = ['#f83800', '#00a800', '#f8b800', '#d800a8', '#2038ec'];
+    const signColor = signColors[Math.floor(Math.random() * signColors.length)];
+    buildings.push({ x, w: bw, h: bh, color, sign, signColor });
+    x += bw + 12 + Math.floor(Math.random() * 24);
+  }
+
+  function resetGame() {
+    frame = 0;
+    cameraX = 0;
+    shakeTimer = 0;
+    hitStop = 0;
+    sirenTimer = 0;
+    score = 0;
+    kills = 0;
+    vehicleHits = 0;
+    wanted = 0;
+    spawnTimer = 45;
+
+    player = {
+      x: 150,
+      y: GROUND_Y,
+      vx: 0,
+      vy: 0,
+      w: 32,
+      h: 56,
+      dir: 1,
+      hp: 5,
+      maxHp: 5,
+      onGround: true,
+      invuln: 0,
+      punchTimer: 0,
+      punchCooldown: 0,
+      walkPhase: 0,
+      vehicle: null, // { id, hp, maxHp }
+      flash: 0
+    };
+
+    enemies = [];
+    drops = [];
+    particles = [];
+    floatTexts = [];
+    flyingEnemies = [];
+
+    // Place a couple welcoming enemies ahead
+    spawnEnemy('citizen', 520);
+    spawnEnemy('dog', 760);
+    updateHUD();
+  }
+
+  function startGame() {
+    resetGame();
+    state = 'play';
+    ovTitle.classList.add('hidden');
+    ovClear.classList.add('hidden');
+    ovOver.classList.add('hidden');
+  }
+
+  function addFloatText(x, y, text, color = '#f8d878', size = 18) {
+    floatTexts.push({ x, y, text, color, size, life: 42, vy: -1.6 });
+  }
+
+  function spawnParticles(x, y, color, count = 8, power = 4) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const sp = 1 + Math.random() * power;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 1.5,
+        size: 4 + Math.floor(Math.random() * 5),
+        color,
+        life: 18 + Math.floor(Math.random() * 14)
+      });
+    }
+  }
+
+  function spawnEnemy(forcedType = null, forcedX = null) {
+    const progress = player.x / GOAL_PX;
+    let type = forcedType;
+    if (!type) {
+      const r = Math.random();
+      const policeBoost = Math.min(0.18, wanted * 0.04);
+      if (r < 0.22) type = 'dog';
+      else if (r < 0.48) type = 'citizen';
+      else if (r < 0.68) type = 'farmer';
+      else if (r < 0.84 + policeBoost) type = 'police';
+      else type = 'yakuza';
+      if (progress > 0.7 && type === 'citizen' && Math.random() < 0.35) type = 'yakuza';
+    }
+
+    const specs = {
+      dog:     { w: 36, h: 24, hp: 1, speed: 3.1 + Math.random() * 0.7, score: 150, drop: null },
+      citizen: { w: 30, h: 54, hp: 1, speed: 1.7 + Math.random() * 0.5, score: 200, drop: 'bike' },
+      farmer:  { w: 32, h: 56, hp: 2, speed: 1.8 + Math.random() * 0.4, score: 350, drop: 'truck' },
+      police:  { w: 32, h: 58, hp: 2, speed: 2.3 + Math.random() * 0.5, score: 500, drop: 'police' },
+      yakuza:  { w: 34, h: 58, hp: 3, speed: 2.0 + Math.random() * 0.5, score: 650, drop: null }
+    };
+
+    const s = specs[type];
+    const x = forcedX !== null ? forcedX : Math.min(GOAL_PX - 120, cameraX + W + 40 + Math.random() * 80);
+    enemies.push({
+      type,
+      x,
+      y: GROUND_Y,
+      w: s.w,
+      h: s.h,
+      hp: s.hp,
+      maxHp: s.hp,
+      speed: s.speed,
+      score: s.score,
+      drop: s.drop,
+      phase: Math.random() * Math.PI * 2,
+      hurtTimer: 0,
+      attackCooldown: 30
+    });
+  }
+
+  function giveVehicle(vehicleId, x, y) {
+    const spec = VEHICLES[vehicleId];
+    if (!spec) return;
+    player.vehicle = { id: vehicleId, hp: spec.hp, maxHp: spec.hp };
+    if (vehicleId === 'bike') sfx.getBike();
+    else if (vehicleId === 'truck') sfx.getTruck();
+    else if (vehicleId === 'police') sfx.getPolice();
+    spawnParticles(x, y - 24, spec.color, 12, 4.5);
+    addFloatText(player.x, player.y - 76, `${spec.name} ゲット！(x${spec.hp})`, '#7cffb2', 19);
+    updateHUD();
+  }
+
+  function damagePlayer(amount, knockDir = -1) {
+    if (player.invuln > 0 || state !== 'play') return;
+    player.hp = Math.max(0, player.hp - amount);
+    player.invuln = 65;
+    player.vy = -6.5;
+    player.vx = knockDir * 4;
+    shakeTimer = 14;
+    sfx.hurt();
+    spawnParticles(player.x, player.y - 30, '#ff3322', 10, 4);
+    addFloatText(player.x, player.y - 68, 'イテッ！', '#ff6655', 20);
+    updateHUD();
+    if (player.hp <= 0) {
+      state = 'over';
+      sfx.gameover();
+      const remain = Math.max(0, Math.ceil((GOAL_PX - player.x) / PX_PER_METER));
+      document.getElementById('over-remain').textContent = `${remain}m`;
+      document.getElementById('over-score').textContent = score.toLocaleString();
+      document.getElementById('over-kills').textContent = `${kills}人`;
+      ovOver.classList.remove('hidden');
+    }
+  }
+
+  function defeatEnemy(e, byVehicle = false) {
+    kills++;
+    score += byVehicle ? e.score + 150 : e.score;
+    if (e.type === 'police') {
+      wanted = Math.min(5, wanted + 1);
+    }
+    if (byVehicle) {
+      vehicleHits++;
+      sfx.ram();
+      shakeTimer = 10;
+      hitStop = 3;
+      addFloatText(e.x, e.y - 54, `ドカーン！+${e.score + 150}`, '#f8d878', 18);
+    } else {
+      sfx.ko();
+      shakeTimer = 6;
+      hitStop = 2;
+      addFloatText(e.x, e.y - 52, `+${e.score}`, '#fcfcfc', 16);
+    }
+
+    // Launch flying ragdoll
+    flyingEnemies.push({
+      type: e.type,
+      x: e.x,
+      y: e.y - e.h / 2,
+      vx: byVehicle ? 9.5 + Math.random() * 4 : 6.5 + Math.random() * 2,
+      vy: byVehicle ? -11 - Math.random() * 3 : -7.5,
+      rot: 0,
+      vrot: 0.35 + Math.random() * 0.25,
+      life: 55
+    });
+
+    spawnParticles(e.x, e.y - e.h / 2, '#f8d878', 8, 4.5);
+
+    if (e.drop) {
+      drops.push({
+        vehicleId: e.drop,
+        x: Math.max(player.x + 30, Math.min(GOAL_PX - 140, e.x)),
+        y: GROUND_Y,
+        vy: -5.5,
+        life: 600
+      });
+      const vName = VEHICLES[e.drop].name;
+      addFloatText(e.x, e.y - 82, `${vName} 出現！`, '#7cffb2', 16);
+    }
+    updateHUD();
+  }
+
+  function updateHUD() {
+    if (!player) return;
+    hudHp.textContent = '♥'.repeat(player.hp) + '♡'.repeat(Math.max(0, player.maxHp - player.hp));
+    if (player.vehicle) {
+      const spec = VEHICLES[player.vehicle.id];
+      hudVehicle.className = 'vehicle-badge';
+      hudVehicle.textContent = `${spec.name} 残${player.vehicle.hp}/${player.vehicle.maxHp}`;
+    } else {
+      hudVehicle.className = 'vehicle-badge none';
+      hudVehicle.textContent = '徒歩';
+    }
+    const remainM = Math.max(0, Math.ceil((GOAL_PX - player.x) / PX_PER_METER));
+    hudDist.textContent = `${remainM}m`;
+    const pct = Math.max(0, Math.min(100, (player.x / GOAL_PX) * 100));
+    hudProgress.style.width = `${pct}%`;
+    hudScore.textContent = String(score).padStart(5, '0');
+    hudStars.innerHTML = '★'.repeat(wanted) + `<span class="off">${'★'.repeat(5 - wanted)}</span>`;
+  }
+
+  function update() {
+    frame++;
+    if (state !== 'play') return;
+
+    if (hitStop > 0) {
+      hitStop--;
+      return;
+    }
+
+    if (shakeTimer > 0) shakeTimer--;
+
+    const spec = player.vehicle ? VEHICLES[player.vehicle.id] : null;
+    const moveSpeed = 3.7 + (spec ? spec.speedBonus : 0);
+    const jumpPower = spec ? spec.jumpPower : -12.6;
+
+    // Player horizontal movement
+    if (keys.right) {
+      player.vx = moveSpeed;
+      player.dir = 1;
+    } else if (keys.left) {
+      player.vx = -moveSpeed * 0.85;
+      player.dir = -1;
+    } else {
+      player.vx *= 0.72;
+      if (Math.abs(player.vx) < 0.15) player.vx = 0;
+    }
+
+    // Jump
+    if ((jumpBuffered || keys.up) && player.onGround) {
+      player.vy = jumpPower;
+      player.onGround = false;
+      sfx.jump();
+      spawnParticles(player.x, GROUND_Y, '#d8d8d0', 5, 2.2);
+    }
+    jumpBuffered = false;
+
+    // Punch (usable on foot or even throwing a punch from bike/window!)
+    if (player.punchCooldown > 0) player.punchCooldown--;
+    if (player.punchTimer > 0) player.punchTimer--;
+    if (punchBuffered && player.punchCooldown <= 0) {
+      player.punchTimer = 14;
+      player.punchCooldown = 18;
+      sfx.punch();
+      const range = spec ? 68 : 66;
+      const hitX1 = player.dir === 1 ? player.x : player.x - range;
+      const hitX2 = player.dir === 1 ? player.x + range : player.x;
+      let hitAny = false;
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        const eyTop = e.y - e.h;
+        const pyTop = player.y - (spec ? spec.h : player.h);
+        const verticalOk = (eyTop < player.y + 8) && (e.y > pyTop - 10);
+        if (verticalOk && e.x + e.w / 2 >= hitX1 && e.x - e.w / 2 <= hitX2) {
+          e.hp -= 1;
+          e.hurtTimer = 10;
+          e.x += player.dir * 26;
+          hitAny = true;
+          if (e.hp <= 0) {
+            enemies.splice(i, 1);
+            defeatEnemy(e, false);
+          } else {
+            sfx.hit();
+            spawnParticles(e.x, e.y - e.h * 0.6, '#fff', 6, 3.5);
+            addFloatText(e.x, e.y - e.h - 10, 'バシッ！', '#f8d878', 15);
+          }
+        }
+      }
+      if (hitAny) shakeTimer = Math.max(shakeTimer, 4);
+    }
+    punchBuffered = false;
+
+    // Physics
+    player.vy += 0.62;
+    player.x += player.vx;
+    player.y += player.vy;
+
+    if (player.y >= GROUND_Y) {
+      player.y = GROUND_Y;
+      player.vy = 0;
+      player.onGround = true;
+    }
+
+    if (Math.abs(player.vx) > 0.4 && player.onGround) {
+      player.walkPhase += 0.22 * (spec ? 1.3 : 1);
+    }
+
+    if (player.invuln > 0) player.invuln--;
+
+    // Clamp to world bounds
+    player.x = Math.max(40, Math.min(GOAL_PX + 20, player.x));
+
+    // Police siren subtle sound
+    if (player.vehicle && player.vehicle.id === 'police') {
+      sirenTimer++;
+      if (sirenTimer % 46 === 0) playTone(660, 0.14, 'square', 0.018);
+      else if (sirenTimer % 46 === 23) playTone(880, 0.14, 'square', 0.018);
+    }
+
+    // Camera follow
+    const targetCam = Math.max(0, Math.min(GOAL_PX - W + 240, player.x - 220));
+    cameraX += (targetCam - cameraX) * 0.14;
+
+    // Goal check (Pachinko parlor!)
+    if (player.x >= GOAL_PX - 25) {
+      state = 'clear';
+      sfx.clear();
+      document.getElementById('clear-score').textContent = score.toLocaleString();
+      document.getElementById('clear-kills').textContent = `${kills}人`;
+      document.getElementById('clear-hits').textContent = `${vehicleHits}回`;
+      document.getElementById('clear-stars').textContent = wanted > 0 ? '★'.repeat(wanted) : 'なし';
+      ovClear.classList.remove('hidden');
+      updateHUD();
+      return;
+    }
+
+    // Spawn enemies
+    spawnTimer--;
+    if (spawnTimer <= 0 && player.x < GOAL_PX - 260) {
+      spawnEnemy();
+      const baseInterval = Math.max(48, 92 - (player.x / GOAL_PX) * 28 - wanted * 3);
+      spawnTimer = baseInterval + Math.floor(Math.random() * 35);
+    }
+
+    // Update drops (vehicles!)
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      d.life--;
+      d.vy += 0.5;
+      d.y += d.vy;
+      if (d.y > GROUND_Y) {
+        d.y = GROUND_Y;
+        d.vy = 0;
+      }
+      if (Math.abs(player.x - d.x) < 48 && Math.abs(player.y - d.y) < 50) {
+        giveVehicle(d.vehicleId, d.x, d.y);
+        drops.splice(i, 1);
+        continue;
+      }
+      if (d.life <= 0 || d.x < cameraX - 200) drops.splice(i, 1);
+    }
+
+    // Update enemies
+    const pHalfW = spec ? spec.w * 0.44 : player.w * 0.42;
+    const pTop = player.y - (spec ? spec.h : player.h);
+
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      e.phase += 0.18;
+      if (e.hurtTimer > 0) e.hurtTimer--;
+      if (e.attackCooldown > 0) e.attackCooldown--;
+
+      // Walk towards player
+      const dx = player.x - e.x;
+      if (Math.abs(dx) > 10) {
+        e.x += (dx < 0 ? -1 : 1) * e.speed * (e.hurtTimer > 0 ? 0.3 : 1);
+      }
+
+      // Collision with player
+      const overlapX = Math.abs(player.x - e.x) < (pHalfW + e.w * 0.38);
+      const overlapY = (e.y - e.h < player.y - 4) && (e.y > pTop + 6);
+
+      if (overlapX && overlapY) {
+        if (player.vehicle) {
+          // GTA-style run-over!
+          enemies.splice(i, 1);
+          defeatEnemy(e, true);
+          player.vehicle.hp--;
+          if (player.vehicle.hp <= 0) {
+            const vName = VEHICLES[player.vehicle.id].name;
+            sfx.explode();
+            shakeTimer = 18;
+            spawnParticles(player.x, player.y - 26, '#ff8822', 20, 6);
+            spawnParticles(player.x, player.y - 26, '#f8d878', 12, 4);
+            addFloatText(player.x, player.y - 78, `${vName} 大破！！`, '#ff6644', 20);
+            player.vehicle = null;
+            player.invuln = 45;
+          }
+          updateHUD();
+          continue;
+        } else if (e.attackCooldown <= 0) {
+          e.attackCooldown = 48;
+          damagePlayer(1, dx >= 0 ? 1 : -1);
+          if (state !== 'play') return;
+        }
+      }
+
+      if (e.x < cameraX - 240) enemies.splice(i, 1);
+    }
+
+    // Update flying enemies
+    for (let i = flyingEnemies.length - 1; i >= 0; i--) {
+      const f = flyingEnemies[i];
+      f.x += f.vx;
+      f.y += f.vy;
+      f.vy += 0.55;
+      f.rot += f.vrot;
+      f.life--;
+      if (f.life <= 0) flyingEnemies.splice(i, 1);
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.28;
+      p.life--;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Update float texts
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const t = floatTexts[i];
+      t.y += t.vy;
+      t.life--;
+      if (t.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    if (frame % 4 === 0) updateHUD();
+  }
+
+  // Drawing helpers (8bit Famicom "Takeshi's Challenge" palette)
+  function drawBackground() {
+    // Sky (Famicom nostalgic cyan-blue)
+    ctx.fillStyle = '#5c94fc';
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle retro horizon band
+    ctx.fillStyle = '#7cb0fc';
+    ctx.fillRect(0, 140, W, 110);
+
+    // Clouds (parallax 0.2)
+    ctx.fillStyle = '#fcfcfc';
+    for (let i = 0; i < 6; i++) {
+      const cx = ((i * 220 - cameraX * 0.2) % (W + 240) + (W + 240)) % (W + 240) - 100;
+      const cy = 42 + (i % 3) * 26;
+      ctx.fillRect(cx, cy, 56, 18);
+      ctx.fillRect(cx + 12, cy - 12, 32, 14);
+      ctx.fillStyle = '#d8e8ff';
+      ctx.fillRect(cx, cy + 12, 56, 6);
+      ctx.fillStyle = '#fcfcfc';
+    }
+
+    // Showa buildings (parallax 0.6)
+    const bScroll = cameraX * 0.6;
+    for (const b of buildings) {
+      const bx = b.x - bScroll;
+      if (bx + b.w < -40 || bx > W + 40) continue;
+      const by = GROUND_Y - 38 - b.h;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(bx, by, b.w, b.h + 38);
+      // Outline
+      ctx.fillStyle = '#2d2822';
+      ctx.fillRect(bx, by, b.w, 3);
+      ctx.fillRect(bx, by, 3, b.h + 38);
+      // Windows
+      ctx.fillStyle = '#2b3440';
+      for (let wy = by + 14; wy < GROUND_Y - 62; wy += 24) {
+        for (let wx = bx + 12; wx < bx + b.w - 18; wx += 22) {
+          ctx.fillRect(wx, wy, 12, 14);
+          ctx.fillStyle = ((wx + wy) % 3 === 0) ? '#d8c888' : '#3a4a62';
+          ctx.fillRect(wx + 2, wy + 2, 8, 10);
+          ctx.fillStyle = '#2b3440';
+        }
+      }
+      // Vertical retro sign
+      if (b.sign) {
+        ctx.fillStyle = b.signColor;
+        ctx.fillRect(bx + b.w - 22, by + 10, 18, 66);
+        ctx.strokeStyle = '#fcfcfc';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx + b.w - 22, by + 10, 18, 66);
+        ctx.fillStyle = '#fcfcfc';
+        ctx.font = 'bold 11px DotGothic16, monospace';
+        for (let c = 0; c < Math.min(4, b.sign.length); c++) {
+          ctx.fillText(b.sign[c], bx + b.w - 19, by + 24 + c * 14);
+        }
+      }
+    }
+
+    // Utility poles (parallax 1.0)
+    const firstPole = Math.floor(cameraX / 260) * 260;
+    for (let px = firstPole; px < cameraX + W + 260; px += 260) {
+      const sx = px - cameraX;
+      ctx.fillStyle = '#3c342e';
+      ctx.fillRect(sx, GROUND_Y - 190, 8, 152);
+      ctx.fillRect(sx - 18, GROUND_Y - 170, 44, 5);
+      // Power lines
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx - 16, GROUND_Y - 168);
+      ctx.quadraticCurveTo(sx + 110, GROUND_Y - 148, sx + 244, GROUND_Y - 168);
+      ctx.stroke();
+    }
+
+    // Sidewalk & guardrail
+    ctx.fillStyle = '#a8a090';
+    ctx.fillRect(0, GROUND_Y - 40, W, 20);
+    ctx.fillStyle = '#5c5850';
+    ctx.fillRect(0, GROUND_Y - 22, W, 4);
+
+    // Guardrail segments
+    const firstRail = Math.floor(cameraX / 96) * 96;
+    for (let rx = firstRail; rx < cameraX + W + 96; rx += 96) {
+      const sx = rx - cameraX;
+      ctx.fillStyle = '#d8d8d0';
+      ctx.fillRect(sx, GROUND_Y - 46, 86, 5);
+      ctx.fillRect(sx, GROUND_Y - 46, 5, 24);
+      ctx.fillRect(sx + 80, GROUND_Y - 46, 5, 24);
+    }
+
+    // Road asphalt (Takeshi's Challenge muted gray-brown road)
+    ctx.fillStyle = '#585858';
+    ctx.fillRect(0, GROUND_Y - 18, W, H - (GROUND_Y - 18));
+    ctx.fillStyle = '#484848';
+    ctx.fillRect(0, GROUND_Y + 26, W, H - (GROUND_Y + 26));
+
+    // White dashed road line
+    ctx.fillStyle = '#e8e8e0';
+    const firstDash = Math.floor(cameraX / 90) * 90;
+    for (let dx = firstDash; dx < cameraX + W + 90; dx += 90) {
+      ctx.fillRect(dx - cameraX, GROUND_Y + 18, 46, 6);
+    }
+
+    // Distance signposts every 200m
+    for (let m = 200; m < 800; m += 200) {
+      const sx = m * PX_PER_METER - cameraX;
+      if (sx < -60 || sx > W + 60) continue;
+      ctx.fillStyle = '#333';
+      ctx.fillRect(sx, GROUND_Y - 90, 6, 54);
+      ctx.fillStyle = '#006838';
+      ctx.fillRect(sx - 28, GROUND_Y - 104, 62, 26);
+      ctx.strokeStyle = '#fcfcfc';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sx - 28, GROUND_Y - 104, 62, 26);
+      ctx.fillStyle = '#fcfcfc';
+      ctx.font = 'bold 12px DotGothic16, monospace';
+      ctx.fillText(`あと${800 - m}m`, sx - 23, GROUND_Y - 87);
+    }
+
+    // Goal: Pachinko Parlor "パーラーたけし"
+    const gx = GOAL_PX - cameraX;
+    if (gx < W + 120) {
+      // Main building
+      ctx.fillStyle = '#28182c';
+      ctx.fillRect(gx - 20, GROUND_Y - 210, 220, 192);
+      ctx.strokeStyle = '#f8d878';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(gx - 20, GROUND_Y - 210, 220, 192);
+
+      // Flashing neon lights
+      const blink = Math.floor(frame / 8) % 2 === 0;
+      for (let i = 0; i < 9; i++) {
+        ctx.fillStyle = (i + (blink ? 1 : 0)) % 2 === 0 ? '#ff33aa' : '#f8d878';
+        ctx.fillRect(gx - 12 + i * 23, GROUND_Y - 202, 12, 12);
+      }
+
+      // Signboard
+      ctx.fillStyle = blink ? '#d80088' : '#a80068';
+      ctx.fillRect(gx - 8, GROUND_Y - 180, 196, 54);
+      ctx.strokeStyle = '#fcfcfc';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(gx - 8, GROUND_Y - 180, 196, 54);
+      ctx.fillStyle = '#f8d878';
+      ctx.font = 'bold 24px DotGothic16, monospace';
+      ctx.fillText('パチンコ 777', gx + 14, GROUND_Y - 144);
+
+      ctx.fillStyle = '#7cffb2';
+      ctx.font = 'bold 16px DotGothic16, monospace';
+      ctx.fillText('パーラー たけし', gx + 24, GROUND_Y - 102);
+
+      // Automatic entrance door
+      ctx.fillStyle = '#f8e8b0';
+      ctx.fillRect(gx + 46, GROUND_Y - 82, 86, 64);
+      ctx.fillStyle = '#557799';
+      ctx.fillRect(gx + 52, GROUND_Y - 76, 36, 56);
+      ctx.fillRect(gx + 90, GROUND_Y - 76, 36, 56);
+
+      // GOAL flag banner
+      ctx.fillStyle = '#f8d878';
+      ctx.fillRect(gx - 34, GROUND_Y - 160, 8, 144);
+      ctx.fillStyle = '#ff3800';
+      ctx.fillRect(gx - 84, GROUND_Y - 156, 52, 28);
+      ctx.fillStyle = '#fcfcfc';
+      ctx.font = 'bold 14px DotGothic16, monospace';
+      ctx.fillText('GOAL', gx - 75, GROUND_Y - 137);
+    }
+  }
+
+  function drawTakeshiOnFoot(sx, sy, dir, phase, punching) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(dir, 1);
+
+    const legSwing = Math.sin(phase) * 7;
+
+    // Legs (brown/gray trousers)
+    ctx.fillStyle = '#3d352e';
+    ctx.fillRect(-10 + legSwing * 0.4, -20, 9, 20);
+    ctx.fillRect(1 - legSwing * 0.4, -20, 9, 20);
+    // Shoes
+    ctx.fillStyle = '#141414';
+    ctx.fillRect(-10 + legSwing * 0.4, -5, 11, 5);
+    ctx.fillRect(1 - legSwing * 0.4, -5, 11, 5);
+
+    // Body (Takeshi's retro light shirt + vest/jacket)
+    ctx.fillStyle = '#7098c8';
+    ctx.fillRect(-13, -42, 26, 24);
+    ctx.fillStyle = '#fcfcfc';
+    ctx.fillRect(-4, -42, 10, 18); // shirt front
+    ctx.fillStyle = '#a83020';
+    ctx.fillRect(0, -40, 3, 14); // tie
+
+    // Head
+    ctx.fillStyle = '#f8c898';
+    ctx.fillRect(-11, -58, 22, 18);
+    // Hair (retro dark brown pompadour-ish)
+    ctx.fillStyle = '#241812';
+    ctx.fillRect(-12, -62, 24, 8);
+    ctx.fillRect(6, -60, 8, 5);
+    // Eye & brow
+    ctx.fillStyle = '#141414';
+    ctx.fillRect(4, -51, 3, 3);
+    ctx.fillRect(2, -53, 6, 2);
+    // Grin / mouth
+    ctx.fillRect(3, -45, 6, 2);
+
+    // Arm / Punch
+    if (punching) {
+      ctx.fillStyle = '#7098c8';
+      ctx.fillRect(6, -38, 26, 9);
+      ctx.fillStyle = '#f8c898';
+      ctx.fillRect(30, -41, 15, 15);
+      ctx.strokeStyle = '#fcfcfc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(38, -33, 11, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#7098c8';
+      ctx.fillRect(-4, -37, 14, 9);
+      ctx.fillStyle = '#f8c898';
+      ctx.fillRect(8, -36, 7, 7);
+    }
+
+    ctx.restore();
+  }
+
+  function drawVehicleSprite(type, sx, sy, dir = 1, riding = false, punching = false) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(dir, 1);
+
+    const bob = riding && Math.abs(player.vx) > 0.4 ? Math.sin(frame * 0.45) * 2 : 0;
+
+    if (type === 'bike') {
+      // Wheels
+      ctx.fillStyle = '#1a1a1a';
+      ctx.beginPath(); ctx.arc(-18, -11, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18, -11, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#cfcfcf';
+      ctx.beginPath(); ctx.arc(-18, -11, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(18, -11, 6, 0, Math.PI * 2); ctx.fill();
+      // Frame
+      ctx.strokeStyle = '#28a848';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-18, -11); ctx.lineTo(-4, -28); ctx.lineTo(14, -28); ctx.lineTo(18, -11);
+      ctx.moveTo(-4, -28); ctx.lineTo(0, -11);
+      ctx.stroke();
+      // Handlebar & basket
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(14, -28); ctx.lineTo(11, -38); ctx.lineTo(18, -38); ctx.stroke();
+      ctx.fillStyle = '#a89060';
+      ctx.fillRect(16, -34, 11, 10);
+      if (riding) {
+        // Takeshi riding
+        drawTakeshiOnFoot(-4, -22 + bob, 1, frame * 0.35, punching);
+      }
+    } else if (type === 'truck') {
+      // Kei truck (white/cream retro)
+      ctx.fillStyle = '#f0efe2';
+      ctx.fillRect(-44, -30 + bob, 88, 22); // chassis + bed
+      ctx.fillRect(10, -52 + bob, 32, 26); // cab
+      // Bed side frame
+      ctx.fillStyle = '#d4d0be';
+      ctx.fillRect(-44, -38 + bob, 54, 10);
+      ctx.fillStyle = '#333';
+      ctx.fillRect(-44, -38 + bob, 54, 2);
+      // Windshield
+      ctx.fillStyle = '#407090';
+      ctx.fillRect(22, -48 + bob, 18, 15);
+      // Headlight & bumper
+      ctx.fillStyle = '#f8d878';
+      ctx.fillRect(40, -24 + bob, 6, 8);
+      ctx.fillStyle = '#444';
+      ctx.fillRect(40, -14 + bob, 8, 5);
+      // Wheels
+      ctx.fillStyle = '#181818';
+      ctx.beginPath(); ctx.arc(-26, -10, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(26, -10, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#999';
+      ctx.beginPath(); ctx.arc(-26, -10, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(26, -10, 5, 0, Math.PI * 2); ctx.fill();
+      if (riding) {
+        // Driver head peeking
+        ctx.fillStyle = '#f8c898';
+        ctx.fillRect(22, -45 + bob, 12, 10);
+        ctx.fillStyle = '#241812';
+        ctx.fillRect(21, -48 + bob, 13, 5);
+      }
+    } else if (type === 'police') {
+      // Classic Japanese black & white patrol car
+      ctx.fillStyle = '#18181c';
+      ctx.fillRect(-52, -22 + bob, 104, 16); // lower black
+      ctx.fillStyle = '#fcfcfc';
+      ctx.fillRect(-52, -34 + bob, 104, 13); // upper white
+      ctx.fillRect(-26, -50 + bob, 56, 18); // roof
+      // Windows
+      ctx.fillStyle = '#385878';
+      ctx.fillRect(-22, -46 + bob, 20, 12);
+      ctx.fillRect(2, -46 + bob, 24, 12);
+      // Flashing siren lightbar
+      const redOn = Math.floor(frame / 6) % 2 === 0;
+      ctx.fillStyle = redOn ? '#ff2020' : '#2060ff';
+      ctx.fillRect(-8, -58 + bob, 20, 8);
+      ctx.fillStyle = redOn ? 'rgba(255,40,40,0.3)' : 'rgba(40,120,255,0.3)';
+      ctx.beginPath();
+      ctx.arc(2, -54 + bob, 18, 0, Math.PI * 2);
+      ctx.fill();
+      // Gold badge mark
+      ctx.fillStyle = '#f8d878';
+      ctx.fillRect(-2, -26 + bob, 8, 8);
+      // Headlight
+      ctx.fillStyle = '#f8f0a0';
+      ctx.fillRect(48, -28 + bob, 6, 8);
+      // Wheels
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(-30, -10, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(30, -10, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#cfcfcf';
+      ctx.beginPath(); ctx.arc(-30, -10, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(30, -10, 5, 0, Math.PI * 2); ctx.fill();
+      if (riding) {
+        ctx.fillStyle = '#f8c898';
+        ctx.fillRect(10, -44 + bob, 11, 9);
+        ctx.fillStyle = '#241812';
+        ctx.fillRect(9, -46 + bob, 13, 4);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawEnemy(e, sx, sy, rot = 0) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    if (rot !== 0) ctx.rotate(rot);
+    if (e.hurtTimer > 0 && Math.floor(frame / 2) % 2 === 0) {
+      ctx.globalAlpha = 0.6;
+    }
+
+    const walk = Math.sin(e.phase || 0) * 5;
+
+    if (e.type === 'dog') {
+      // Shiba-style brown dog running left
+      ctx.fillStyle = '#c88038';
+      ctx.fillRect(-16, -18, 28, 12);
+      ctx.fillRect(-24, -24, 14, 12); // head
+      ctx.fillStyle = '#884818';
+      ctx.fillRect(-22, -29, 5, 6); // ear
+      ctx.fillRect(10, -24, 6, 8); // tail
+      // Legs
+      ctx.fillStyle = '#b06828';
+      ctx.fillRect(-14 + walk * 0.6, -7, 5, 7);
+      ctx.fillRect(4 - walk * 0.6, -7, 5, 7);
+      // Eye & nose
+      ctx.fillStyle = '#111';
+      ctx.fillRect(-21, -21, 3, 3);
+      ctx.fillRect(-26, -17, 4, 3);
+    } else if (e.type === 'citizen') {
+      // Salaryman
+      ctx.fillStyle = '#505868';
+      ctx.fillRect(-9 + walk * 0.3, -20, 8, 20);
+      ctx.fillRect(1 - walk * 0.3, -20, 8, 20);
+      ctx.fillStyle = '#606878';
+      ctx.fillRect(-12, -40, 24, 22);
+      ctx.fillStyle = '#fcfcfc';
+      ctx.fillRect(-5, -40, 8, 12);
+      ctx.fillStyle = '#f8c898';
+      ctx.fillRect(-10, -55, 20, 16);
+      ctx.fillStyle = '#222';
+      ctx.fillRect(-11, -58, 22, 6);
+      ctx.fillRect(-7, -49, 3, 3);
+      // Briefcase
+      ctx.fillStyle = '#5c3c1e';
+      ctx.fillRect(-18, -28, 10, 9);
+    } else if (e.type === 'farmer') {
+      // Farmer with straw hat & hoe
+      ctx.fillStyle = '#385848';
+      ctx.fillRect(-10 + walk * 0.3, -20, 9, 20);
+      ctx.fillRect(1 - walk * 0.3, -20, 9, 20);
+      ctx.fillStyle = '#487858';
+      ctx.fillRect(-13, -40, 26, 22);
+      ctx.fillStyle = '#f8c898';
+      ctx.fillRect(-10, -55, 20, 16);
+      // Straw hat
+      ctx.fillStyle = '#e8c058';
+      ctx.fillRect(-19, -56, 38, 6);
+      ctx.fillRect(-11, -63, 22, 8);
+      ctx.fillStyle = '#111';
+      ctx.fillRect(-7, -49, 3, 3);
+      // Hoe
+      ctx.fillStyle = '#8b5a2b';
+      ctx.fillRect(-20, -48, 4, 34);
+      ctx.fillStyle = '#888';
+      ctx.fillRect(-26, -50, 12, 5);
+    } else if (e.type === 'police') {
+      // Police officer with cap & baton
+      ctx.fillStyle = '#1c2848';
+      ctx.fillRect(-10 + walk * 0.3, -20, 9, 20);
+      ctx.fillRect(1 - walk * 0.3, -20, 9, 20);
+      ctx.fillStyle = '#284480';
+      ctx.fillRect(-13, -42, 26, 24);
+      ctx.fillStyle = '#f8d878';
+      ctx.fillRect(-8, -36, 5, 5); // badge
+      ctx.fillStyle = '#f8c898';
+      ctx.fillRect(-10, -56, 20, 15);
+      // Cap
+      ctx.fillStyle = '#1c2848';
+      ctx.fillRect(-13, -62, 26, 8);
+      ctx.fillStyle = '#f8d878';
+      ctx.fillRect(-4, -60, 6, 4);
+      ctx.fillStyle = '#111';
+      ctx.fillRect(-7, -50, 3, 3);
+      // Baton
+      ctx.fillStyle = '#222';
+      ctx.fillRect(-24, -40, 14, 5);
+    } else if (e.type === 'yakuza') {
+      // Yakuza in purple suit & sunglasses
+      ctx.fillStyle = '#381848';
+      ctx.fillRect(-11 + walk * 0.3, -21, 10, 21);
+      ctx.fillRect(1 - walk * 0.3, -21, 10, 21);
+      ctx.fillStyle = '#602080';
+      ctx.fillRect(-14, -44, 28, 25);
+      ctx.fillStyle = '#f8d878';
+      ctx.fillRect(-6, -42, 8, 12); // flashy shirt
+      ctx.fillStyle = '#f8c898';
+      ctx.fillRect(-11, -59, 22, 16);
+      // Pompadour & sunglasses
+      ctx.fillStyle = '#111';
+      ctx.fillRect(-13, -64, 26, 8);
+      ctx.fillRect(-10, -53, 14, 5);
+      // HP pips if multi-HP
+    }
+
+    // Small HP bar above multi-HP enemies when damaged
+    if (e.maxHp > 1 && e.hp < e.maxHp && rot === 0) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(-16, -70, 32, 6);
+      ctx.fillStyle = '#ff4422';
+      ctx.fillRect(-15, -69, Math.max(0, (e.hp / e.maxHp) * 30), 4);
+    }
+
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.save();
+    if (shakeTimer > 0) {
+      const sx = (Math.random() - 0.5) * 8;
+      const sy = (Math.random() - 0.5) * 6;
+      ctx.translate(sx, sy);
+    }
+
+    drawBackground();
+
+    // Draw drops (vehicles on road)
+    for (const d of drops) {
+      const sx = d.x - cameraX;
+      const glow = 0.5 + 0.5 * Math.sin(frame * 0.25);
+      ctx.fillStyle = `rgba(124,255,178,${0.25 + glow * 0.35})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, d.y - 2, 46, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawVehicleSprite(d.vehicleId, sx, d.y, 1, false, false);
+      ctx.fillStyle = '#f8d878';
+      ctx.font = 'bold 12px DotGothic16, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`乗れ！${VEHICLES[d.vehicleId].name}`, sx, d.y - 62);
+      ctx.textAlign = 'left';
+    }
+
+    // Draw enemies
+    for (const e of enemies) {
+      const sx = e.x - cameraX;
+      if (sx < -60 || sx > W + 60) continue;
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(sx, GROUND_Y, 16, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawEnemy(e, sx, e.y, 0);
+    }
+
+    // Draw player
+    if (player) {
+      const psx = player.x - cameraX;
+      const visible = player.invuln === 0 || Math.floor(frame / 4) % 2 === 0;
+      if (visible) {
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        const shadowW = player.vehicle ? 46 : 18;
+        ctx.ellipse(psx, GROUND_Y, shadowW, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (player.vehicle) {
+          drawVehicleSprite(player.vehicle.id, psx, player.y, player.dir, true, player.punchTimer > 0);
+        } else {
+          drawTakeshiOnFoot(psx, player.y, player.dir, player.walkPhase, player.punchTimer > 0);
+        }
+      }
+    }
+
+    // Flying defeated enemies
+    for (const f of flyingEnemies) {
+      drawEnemy({ type: f.type, phase: 0, hurtTimer: 0, maxHp: 1, hp: 1 }, f.x - cameraX, f.y, f.rot);
+    }
+
+    // Particles
+    for (const p of particles) {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - cameraX - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+
+    // Float texts
+    ctx.textAlign = 'center';
+    for (const t of floatTexts) {
+      ctx.font = `bold ${t.size}px DotGothic16, monospace`;
+      ctx.fillStyle = '#000';
+      ctx.fillText(t.text, t.x - cameraX + 2, t.y + 2);
+      ctx.fillStyle = t.color;
+      ctx.fillText(t.text, t.x - cameraX, t.y);
+    }
+    ctx.textAlign = 'left';
+
+    ctx.restore();
+  }
+
+  function loop() {
+    update();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Initialize title backdrop
+  resetGame();
+  loop();
+})();
+</script>
+</body>
+</html>
