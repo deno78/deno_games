@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>83. リアル動物将棋 〜50×50マス実寸大 獣王決戦〜</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 54,18 58,58 6,58 10,18' fill='%23f5d996' stroke='%235a3818' stroke-width='4'/%3E%3Ctext x='32' y='44' font-size='30' font-family='serif' font-weight='bold' text-anchor='middle' fill='%2323160c'%3E%E8%B1%A1%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-deep: #1e1610;
+    --bg-panel: #2b2017;
+    --bg-card: #382a1e;
+    --bg-card-hover: #443324;
+    --border-wood: #6b4b2a;
+    --gold: #f0c360;
+    --gold-dim: #b58c38;
+    --cream: #f7ecd5;
+    --muted: #c2b093;
+    --player-accent: #3d9be9;
+    --player-bg: #1e4b6e;
+    --cpu-accent: #e05252;
+    --cpu-bg: #692323;
+    --move-green: #22c55e;
+    --danger: #ef4444;
+    --radius: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    background: radial-gradient(circle at 30% 10%, #3a2a1d 0%, var(--bg-deep) 65%);
+    color: var(--cream);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    color: var(--cream);
+    transition: transform 0.08s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 8px 10px 14px;
+    gap: 8px;
+  }
+
+  /* ---- Top HUD ---- */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    background: linear-gradient(180deg, #36271a 0%, #261b12 100%);
+    border: 1px solid var(--border-wood);
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 36px;
+    background: linear-gradient(180deg, #f9e4a8 0%, #d4a656 100%);
+    color: #24160b;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-weight: 900;
+    font-size: 18px;
+    clip-path: polygon(50% 0%, 92% 24%, 100% 100%, 0% 100%, 8% 24%);
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    line-height: 1.15;
+  }
+
+  .brand .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .status-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1 1 280px;
+    max-width: 520px;
+    gap: 4px;
+  }
+
+  .phase-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .pill {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .pill.setup { background: #5a4021; color: var(--gold); border: 1px solid var(--gold-dim); }
+  .pill.player { background: var(--player-bg); color: #9cd4ff; border: 1px solid var(--player-accent); }
+  .pill.cpu { background: var(--cpu-bg); color: #ffb3b3; border: 1px solid var(--cpu-accent); }
+  .pill.done { background: #3f4b23; color: #d9f99d; border: 1px solid #84cc16; }
+
+  .tug-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tug-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tug-bar {
+    height: 10px;
+    width: 100%;
+    background: #17100b;
+    border-radius: 999px;
+    border: 1px solid #573e25;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .tug-player {
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .tug-cpu {
+    background: linear-gradient(90deg, #f87171, #dc2626);
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-hud {
+    background: #3f2f21;
+    border: 1px solid var(--border-wood);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cream);
+    white-space: nowrap;
+  }
+
+  .btn-hud:hover:not(:disabled) {
+    background: #4e3a28;
+  }
+
+  .btn-hud.active {
+    background: linear-gradient(180deg, #2c7a4b 0%, #1f5c37 100%);
+    border-color: #4ade80;
+    color: #ecfdf5;
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.35);
+  }
+
+  .btn-hud.warn {
+    background: #5b3123;
+    border-color: #b45309;
+  }
+
+  /* ---- Main Layout ---- */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 10px;
+    align-items: start;
+    flex: 1;
+  }
+
+  @media (max-width: 980px) {
+    .main {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---- Board Area ---- */
+  .board-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .board-frame {
+    position: relative;
+    width: 100%;
+    max-width: min(82vh, 780px);
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(135deg, #5a3a1d 0%, #3d2511 100%);
+    border: 2px solid #8a6234;
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 180, 0.25);
+  }
+
+  #boardCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 4px;
+    touch-action: none;
+    cursor: pointer;
+    background: #e6c384;
+  }
+
+  .board-caption {
+    width: 100%;
+    max-width: min(82vh, 780px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 2px;
+  }
+
+  .board-caption strong {
+    color: var(--gold);
+  }
+
+  /* ---- Side Panel ---- */
+  .side-panel {
+    background: linear-gradient(180deg, #2d2118 0%, #241a12 100%);
+    border: 1px solid var(--border-wood);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.38);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 88px);
+    overflow-y: auto;
+  }
+
+  @media (max-width: 980px) {
+    .side-panel {
+      max-height: none;
+    }
+  }
+
+  .panel-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold);
+    border-bottom: 1px solid #4f3822;
+    padding-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .control-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    min-width: 58px;
+  }
+
+  .seg-group {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .btn-seg {
+    flex: 1 1 auto;
+    background: var(--bg-card);
+    border: 1px solid #594028;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .btn-seg.active {
+    background: #8f6224;
+    border-color: var(--gold);
+    color: #fff8e6;
+  }
+
+  select.wood-select {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid #594028;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cream);
+    font-family: inherit;
+  }
+
+  .cost-box {
+    background: #1b130d;
+    border: 1px solid #573d23;
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cost-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cost-remain {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+
+  .cost-remain.low {
+    color: #86efac;
+  }
+
+  .cost-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .cost-meter {
+    height: 7px;
+    background: #2f2318;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .cost-meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #eab308, #f59e0b);
+    transition: width 0.2s ease;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+
+  .btn-preset {
+    background: var(--bg-card);
+    border: 1px solid #5c422a;
+    border-radius: 6px;
+    padding: 5px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cream);
+  }
+
+  .btn-preset:hover:not(:disabled) {
+    background: var(--bg-card-hover);
+    border-color: var(--gold-dim);
+  }
+
+  .shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .shop-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid #533b25;
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+
+  .shop-card:hover {
+    background: var(--bg-card-hover);
+    border-color: #7c5834;
+  }
+
+  .piece-mini {
+    width: 42px;
+    height: 44px;
+    background: linear-gradient(180deg, #f8e4aa 0%, #d5a654 100%);
+    clip-path: polygon(50% 0%, 92% 24%, 100% 100%, 0% 100%, 8% 24%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 6px;
+    color: #241509;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  }
+
+  .piece-mini.cpu {
+    background: linear-gradient(180deg, #d79c63 0%, #9b5d30 100%);
+    color: #fff6e5;
+    clip-path: polygon(0% 0%, 100% 0%, 92% 76%, 50% 100%, 8% 76%);
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+
+  .piece-mini .emo { font-size: 16px; line-height: 1; }
+  .piece-mini .knj { font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 12px; font-weight: 900; line-height: 1.05; }
+
+  .shop-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .shop-name-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .shop-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--cream);
+  }
+
+  .badge-scale {
+    font-size: 10px;
+    background: #231911;
+    border: 1px solid #6b4e2f;
+    color: var(--gold);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+  }
+
+  .badge-trait {
+    font-size: 10px;
+    background: #1b4332;
+    border: 1px solid #40916c;
+    color: #b7e4c7;
+    border-radius: 4px;
+    padding: 0 4px;
+    font-weight: 700;
+  }
+
+  .shop-stats {
+    font-size: 10.5px;
+    color: #d6c3a5;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shop-stats .cost-tag {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .shop-ctrl {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .btn-qty {
+    min-width: 26px;
+    height: 24px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #533b24;
+    border: 1px solid #7d5935;
+    padding: 0 5px;
+  }
+
+  .btn-qty:hover:not(:disabled) {
+    background: #6c4d2e;
+  }
+
+  .btn-qty.plus {
+    background: #2d5a3b;
+    border-color: #4ade80;
+  }
+
+  .qty-num {
+    min-width: 22px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .auto-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #201710;
+    border: 1px solid #563e26;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .auto-check input {
+    width: 16px;
+    height: 16px;
+    accent-color: #22c55e;
+  }
+
+  .btn-start {
+    width: 100%;
+    padding: 12px;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    background: linear-gradient(180deg, #f3c456 0%, #c98a1c 100%);
+    color: #231507;
+    border: 1px solid #ffe49c;
+    box-shadow: 0 4px 16px rgba(240, 195, 96, 0.35);
+  }
+
+  .btn-start:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .warn-msg {
+    font-size: 11px;
+    color: #fca5a5;
+    min-height: 14px;
+    text-align: center;
+  }
+
+  /* ---- Battle Side Panel ---- */
+  .inspector-card {
+    background: #1d140e;
+    border: 1px solid #5a3f25;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 132px;
+  }
+
+  .inspector-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .inspector-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--cream);
+  }
+
+  .inspector-sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .hp-bar-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .hp-bar {
+    height: 10px;
+    background: #2f2319;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #4e3824;
+  }
+
+  .hp-bar-fill {
+    height: 100%;
+    transition: width 0.2s ease;
+  }
+
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 8px;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inspector-grid span {
+    color: var(--muted);
+  }
+
+  .inspector-grid strong {
+    color: var(--cream);
+  }
+
+  .battle-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .btn-battle {
+    background: #3d2e20;
+    border: 1px solid #755332;
+    border-radius: 7px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .btn-battle.ai {
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    border-color: #60a5fa;
+  }
+
+  .btn-battle.end {
+    background: linear-gradient(180deg, #9a3412 0%, #7c2d12 100%);
+    border-color: #fb923c;
+  }
+
+  .auto-banner {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid #4ade80;
+    color: #bbf7d0;
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .roster-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .roster-box {
+    background: #1b130d;
+    border: 1px solid #4b3520;
+    border-radius: 7px;
+    padding: 6px 8px;
+    line-height: 1.45;
+  }
+
+  .roster-box.player { border-left: 3px solid var(--player-accent); }
+  .roster-box.cpu { border-left: 3px solid var(--cpu-accent); }
+
+  .log-box {
+    background: #16100b;
+    border: 1px solid #4d3722;
+    border-radius: 8px;
+    padding: 8px;
+    height: 220px;
+    overflow-y: auto;
+    font-size: 11.5px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .log-entry {
+    border-bottom: 1px dashed rgba(255,255,255,0.06);
+    padding-bottom: 3px;
+  }
+
+  .log-entry.player { color: #bae6fd; }
+  .log-entry.cpu { color: #fecaca; }
+  .log-entry.system { color: var(--gold); font-weight: 700; }
+  .log-entry.ko { color: #fde047; font-weight: 800; }
+
+  .hidden { display: none !important; }
+
+  /* ---- Result Overlay ---- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 8, 5, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(180deg, #352518 0%, #231810 100%);
+    border: 2px solid var(--gold-dim);
+    border-radius: 14px;
+    padding: 22px 20px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal h2 {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+  }
+
+  .modal h2.victory { color: #fde047; text-shadow: 0 0 18px rgba(250, 204, 21, 0.55); }
+  .modal h2.defeat { color: #f87171; text-shadow: 0 0 18px rgba(239, 68, 68, 0.5); }
+  .modal h2.draw { color: #cbd5e1; }
+
+  .modal-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    text-align: left;
+  }
+
+  .stat-tile {
+    background: #1a120c;
+    border: 1px solid #563e27;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .stat-tile .k { font-size: 10.5px; color: var(--muted); }
+  .stat-tile .v { font-size: 16px; font-weight: 900; color: var(--cream); font-variant-numeric: tabular-nums; }
+
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .back-link {
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid #543b24;
+    border-radius: 6px;
+    padding: 5px 8px;
+  }
+  .back-link:hover { color: var(--gold); border-color: var(--gold-dim); }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top HUD -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">象</div>
+      <div>
+        <h1>リアル動物将棋</h1>
+        <div class="subtitle">50×50マス (25m×25m) / 1マス=0.5m 実寸大・獣王決戦</div>
+      </div>
+    </div>
+
+    <div class="status-center">
+      <div class="phase-row">
+        <span id="phasePill" class="pill setup">編成フェーズ</span>
+        <span id="turnLabel">部隊を購入して対局開始</span>
+      </div>
+      <div class="tug-wrap">
+        <div class="tug-labels">
+          <span id="playerHudStat">▲ あなた: 0体 / 0.0kg</span>
+          <span id="cpuHudStat">▼ CPU: 0体 / 0.0kg</span>
+        </div>
+        <div class="tug-bar">
+          <div id="tugPlayer" class="tug-player" style="width: 50%"></div>
+          <div id="tugCpu" class="tug-cpu" style="width: 50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnAutoToggle" class="btn-hud" title="自動操作モード切替">🤖 自動操作: OFF</button>
+      <button id="btnSpeed" class="btn-hud" title="演出速度切替">⚡ 1x</button>
+      <button id="btnMute" class="btn-hud" title="効果音ミュート">🔊 SE</button>
+      <button id="btnBackSetup" class="btn-hud warn hidden">↺ 編成に戻る</button>
+      <a href="../README.md" class="back-link">一覧へ</a>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="main">
+    <!-- Board -->
+    <section class="board-section">
+      <div class="board-frame">
+        <canvas id="boardCanvas"></canvas>
+      </div>
+      <div class="board-caption">
+        <span>盤面: <strong>50×50マス = 25m×25m</strong> (1マス = 0.5m / 1メモリ = 5m)</span>
+        <span id="hintLine">編成中: 下側16行 (8m) 内の味方コマをドラッグして再配置できます</span>
+      </div>
+    </section>
+
+    <!-- Side Panel -->
+    <aside class="side-panel">
+      <!-- SETUP PANEL -->
+      <div id="setupPanel" style="display:flex; flex-direction:column; gap:9px;">
+        <div class="panel-title">
+          <span>軍団編成ショップ</span>
+          <span style="font-size:11px; color:var(--muted);">最大40体まで</span>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">予算</span>
+          <div class="seg-group" id="budgetGroup">
+            <button class="btn-seg" data-budget="600">600pt</button>
+            <button class="btn-seg active" data-budget="1000">1000pt</button>
+            <button class="btn-seg" data-budget="1500">1500pt</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">対戦CPU</span>
+          <select id="cpuPresetSelect" class="wood-select">
+            <option value="balanced">バランス獣王軍</option>
+            <option value="heavy">巨獣進撃軍（象・キリン・熊）</option>
+            <option value="swarm">百獣の群れ軍（狼・猫・鼠中心）</option>
+            <option value="random">ランダム編成</option>
+          </select>
+        </div>
+
+        <div class="cost-box">
+          <div class="cost-top">
+            <div>
+              <span class="cost-meta">残りコスト </span>
+              <span id="costRemain" class="cost-remain">0</span>
+              <span class="cost-meta"> pt</span>
+            </div>
+            <div class="cost-meta" id="unitCountLabel">0 / 40体</div>
+          </div>
+          <div class="cost-meter">
+            <div id="costMeterFill" class="cost-meter-fill" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="preset-grid">
+          <button class="btn-preset" data-preset="balanced">バランス</button>
+          <button class="btn-preset" data-preset="elephant">象エース</button>
+          <button class="btn-preset" data-preset="wolfpack">狼パック</button>
+          <button class="btn-preset" data-preset="mouseswarm">ネズミ軍団</button>
+          <button class="btn-preset" data-preset="random">ランダム</button>
+          <button class="btn-preset" data-preset="clear">クリア</button>
+        </div>
+
+        <div id="shopList" class="shop-list"></div>
+
+        <div id="setupWarn" class="warn-msg"></div>
+
+        <button id="btnRepack" class="btn-hud" style="width:100%;">📐 陣形を自動整列</button>
+
+        <label class="auto-check">
+          <input type="checkbox" id="chkStartAuto">
+          <span>自動操作モードで開始する（観戦/おまかせ）</span>
+        </label>
+
+        <button id="btnStartBattle" class="btn-start">対局開始！</button>
+      </div>
+
+      <!-- BATTLE PANEL -->
+      <div id="battlePanel" class="hidden" style="display:flex; flex-direction:column; gap:9px;">
+        <div class="panel-title">
+          <span>コマ詳細</span>
+          <span id="readyCountLabel" style="font-size:11px; color:#9cd4ff;">行動可能: 0</span>
+        </div>
+
+        <div id="inspectorCard" class="inspector-card">
+          <div style="color:var(--muted); font-size:12px; text-align:center; padding:24px 8px;">
+            盤上のコマをクリックまたはホバーすると<br>体長・体重(HP)・攻撃力を確認できます
+          </div>
+        </div>
+
+        <div id="autoBanner" class="auto-banner hidden">
+          🤖 自動操作モード稼働中（いつでも解除できます）
+        </div>
+
+        <div class="battle-btns">
+          <button id="btnAiTurn" class="btn-battle ai">🤖 残りをAIで行動</button>
+          <button id="btnEndTurn" class="btn-battle end">⏭ ターン終了</button>
+        </div>
+
+        <div class="panel-title" style="margin-top:2px;">
+          <span>戦況サマリー</span>
+          <span id="turnCapLabel" style="font-size:10.5px; color:var(--muted);">上限150ターン</span>
+        </div>
+
+        <div class="roster-summary">
+          <div class="roster-box player" id="playerRosterBox"></div>
+          <div class="roster-box cpu" id="cpuRosterBox"></div>
+        </div>
+
+        <div class="panel-title" style="margin-top:2px;">
+          <span>対局ログ</span>
+          <span id="logCount" style="font-size:10.5px; color:var(--muted);">0件</span>
+        </div>
+        <div id="logBox" class="log-box"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div id="resultOverlay" class="overlay hidden">
+  <div class="modal">
+    <h2 id="resultTitle" class="victory">勝利！</h2>
+    <div id="resultSub" style="font-size:13px; color:var(--muted);"></div>
+    <div class="modal-stats" id="resultStats"></div>
+    <div class="modal-actions">
+      <button id="btnRematch" class="btn-start" style="padding:10px; font-size:14px;">同じ編成で再戦</button>
+      <button id="btnRedraft" class="btn-hud" style="padding:10px; font-size:14px;">編成をやり直す</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   * Constants & Real-Scale Animal Definitions
+   * ========================================================= */
+  const BOARD_SIZE = 50;
+  const CELL_METERS = 0.5;
+  const MAX_UNITS = 40;
+  const TURN_CAP = 150;
+  const PLAYER_ZONE = { yMin: 34, yMax: 49 };
+  const CPU_ZONE = { yMin: 0, yMax: 15 };
+  const DIRS = [
+    [0, -1], [1, -1], [1, 0], [1, 1],
+    [0, 1], [-1, 1], [-1, 0], [-1, -1],
+  ];
+
+  const ANIMALS = [
+    {
+      id: 'elephant', name: '象', kanji: '象', emoji: '🐘',
+      bodyLength: '約6.0m', weightKg: 5000, size: 12,
+      maxHp: 5000, atk: 720, moveRange: 3, cost: 600, passAllies: false,
+      color: '#6b7280', rim: '#d1d5db'
+    },
+    {
+      id: 'giraffe', name: 'キリン', kanji: '麒', emoji: '🦒',
+      bodyLength: '約4.0m', weightKg: 1200, size: 8,
+      maxHp: 1200, atk: 320, moveRange: 7, cost: 300, passAllies: false,
+      color: '#b45309', rim: '#fcd34d'
+    },
+    {
+      id: 'bear', name: '熊', kanji: '熊', emoji: '🐻',
+      bodyLength: '約2.5m', weightKg: 400, size: 5,
+      maxHp: 400, atk: 125, moveRange: 5, cost: 140, passAllies: false,
+      color: '#5c3a21', rim: '#c08457'
+    },
+    {
+      id: 'lion', name: 'ライオン', kanji: '獅', emoji: '🦁',
+      bodyLength: '約2.0m', weightKg: 200, size: 4,
+      maxHp: 200, atk: 80, moveRange: 8, cost: 90, passAllies: false,
+      color: '#a16207', rim: '#fde047'
+    },
+    {
+      id: 'wolf', name: 'オオカミ', kanji: '狼', emoji: '🐺',
+      bodyLength: '約1.5m', weightKg: 50, size: 3,
+      maxHp: 50, atk: 45, moveRange: 10, cost: 35, passAllies: false,
+      color: '#475569', rim: '#cbd5e1'
+    },
+    {
+      id: 'cat', name: '猫', kanji: '猫', emoji: '🐱',
+      bodyLength: '約0.8m', weightKg: 5, size: 2,
+      maxHp: 5, atk: 20, moveRange: 9, cost: 12, passAllies: true,
+      color: '#9a3412', rim: '#fdba74'
+    },
+    {
+      id: 'mouse', name: 'ネズミ', kanji: '鼠', emoji: '🐭',
+      bodyLength: '約0.15m', weightKg: 0.2, size: 1,
+      maxHp: 1, atk: 5, moveRange: 6, cost: 4, passAllies: true,
+      color: '#7c3aed', rim: '#e9d5ff'
+    },
+  ];
+
+  const ANIMAL_MAP = Object.fromEntries(ANIMALS.map(a => [a.id, a]));
+  const MULTI_BUY_IDS = new Set(['wolf', 'cat', 'mouse']);
+
+  /* =========================================================
+   * Audio Synthesizer (Web Audio API)
+   * ========================================================= */
+  const Sound = {
+    ctx: null,
+    muted: false,
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+    playMove(size) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const base = Math.max(120, 420 - size * 22);
+      osc.frequency.setValueAtTime(base, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.55, now + 0.065);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    },
+    playImpact(size) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = size >= 5 ? 'sawtooth' : 'square';
+      const freq = Math.max(55, 220 - size * 13);
+      const dur = 0.1 + size * 0.015;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + dur);
+      gain.gain.setValueAtTime(Math.min(0.22, 0.09 + size * 0.01), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(size >= 8 ? 380 : 900, now);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    },
+    playKO() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.21);
+    },
+    playEnd(victory) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = victory ? [523.25, 659.25, 783.99, 1046.5] : [330, 293.66, 246.94, 196];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.11;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.1, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      });
+    }
+  };
+
+  /* =========================================================
+   * Game State
+   * ========================================================= */
+  let nextUid = 1;
+  const state = {
+    phase: 'setup', // 'setup' | 'battle' | 'ended'
+    budget: 1000,
+    cpuPreset: 'balanced',
+    playerRoster: {}, // { animalId: count }
+    cpuRoster: {},
+    units: [],
+    turnOwner: 'player',
+    turnNumber: 1,
+    autoMode: false,
+    tempAiTurn: false,
+    speed: 1, // 1 | 2 | 4
+    selectedUnitId: null,
+    legalMoves: [],
+    hoveredUnitId: null,
+    dragUnitId: null,
+    dragOffset: { dx: 0, dy: 0 },
+    busy: false,
+    animating: false,
+    activeAnim: null,
+    shakeTime: 0,
+    shakeMag: 0,
+    particles: [],
+    rings: [],
+    floatTexts: [],
+    logs: [],
+    stats: {
+      playerDamage: 0,
+      cpuDamage: 0,
+      playerKills: 0,
+      cpuKills: 0,
+    },
+    aiTimer: null,
+  };
+
+  ANIMALS.forEach(a => {
+    state.playerRoster[a.id] = 0;
+    state.cpuRoster[a.id] = 0;
+  });
+
+  /* =========================================================
+   * Geometry, Placement & Collision Helpers
+   * ========================================================= */
+  function aabbOverlap(ax, ay, as, bx, by, bs) {
+    return ax < bx + bs && ax + as > bx && ay < by + bs && ay + as > by;
+  }
+
+  function aabbEdgeDistance(a, b) {
+    const dx = Math.max(0, b.x - (a.x + a.size), a.x - (b.x + b.size));
+    const dy = Math.max(0, b.y - (a.y + a.size), a.y - (b.y + b.size));
+    return Math.max(dx, dy);
+  }
+
+  function createUnitFromAnimal(animal, team, x, y) {
+    return {
+      uid: nextUid++,
+      id: animal.id,
+      name: animal.name,
+      kanji: animal.kanji,
+      emoji: animal.emoji,
+      bodyLength: animal.bodyLength,
+      weightKg: animal.weightKg,
+      size: animal.size,
+      maxHp: animal.maxHp,
+      hp: animal.maxHp,
+      atk: animal.atk,
+      moveRange: animal.moveRange,
+      cost: animal.cost,
+      passAllies: animal.passAllies,
+      color: animal.color,
+      rim: animal.rim,
+      team,
+      x,
+      y,
+      acted: false,
+    };
+  }
+
+  function rosterCost(roster) {
+    let sum = 0;
+    for (const a of ANIMALS) sum += (roster[a.id] || 0) * a.cost;
+    return sum;
+  }
+
+  function rosterCount(roster) {
+    let sum = 0;
+    for (const a of ANIMALS) sum += (roster[a.id] || 0);
+    return sum;
+  }
+
+  function packUnitsIntoZone(roster, team) {
+    const zone = team === 'player' ? PLAYER_ZONE : CPU_ZONE;
+    const list = [];
+    for (const a of ANIMALS) {
+      const cnt = roster[a.id] || 0;
+      for (let i = 0; i < cnt; i++) list.push(a);
+    }
+    // Sort largest first so big animals never get blocked by fragmentation
+    list.sort((a, b) => b.size - a.size || b.cost - a.cost);
+
+    const placed = [];
+    const xsCache = new Map();
+    const getXs = (size) => {
+      if (xsCache.has(size)) return xsCache.get(size);
+      const maxX = BOARD_SIZE - size;
+      const center = maxX / 2;
+      const xs = [];
+      for (let x = 0; x <= maxX; x++) xs.push(x);
+      xs.sort((a, b) => Math.abs(a - center) - Math.abs(b - center) || a - b);
+      xsCache.set(size, xs);
+      return xs;
+    };
+
+    for (const animal of list) {
+      const s = animal.size;
+      const xs = getXs(s);
+      let found = null;
+      const yStart = team === 'player' ? zone.yMin : zone.yMax - s + 1;
+      const yEnd = team === 'player' ? zone.yMax - s + 1 : zone.yMin;
+      const yStep = team === 'player' ? 1 : -1;
+
+      for (let y = yStart; team === 'player' ? y <= yEnd : y >= yEnd; y += yStep) {
+        for (const x of xs) {
+          let blocked = false;
+          for (const p of placed) {
+            if (aabbOverlap(x, y, s, p.x, p.y, p.size)) {
+              blocked = true;
+              break;
+            }
+          }
+          if (!blocked) {
+            found = { x, y };
+            break;
+          }
+        }
+        if (found) break;
+      }
+      if (!found) return null;
+      placed.push(createUnitFromAnimal(animal, team, found.x, found.y));
+    }
+    return placed;
+  }
+
+  /* =========================================================
+   * Presets & CPU Army Builder
+   * ========================================================= */
+  function emptyRoster() {
+    const r = {};
+    ANIMALS.forEach(a => r[a.id] = 0);
+    return r;
+  }
+
+  function addIfAffordable(roster, id, count, budget) {
+    const a = ANIMAL_MAP[id];
+    for (let i = 0; i < count; i++) {
+      if (rosterCount(roster) >= MAX_UNITS) break;
+      if (rosterCost(roster) + a.cost > budget) break;
+      roster[id]++;
+      if (!packUnitsIntoZone(roster, 'player')) {
+        roster[id]--;
+        break;
+      }
+    }
+  }
+
+  function buildPresetRoster(preset, budget) {
+    const r = emptyRoster();
+    if (preset === 'clear') return r;
+
+    if (preset === 'balanced') {
+      if (budget >= 1500) {
+        addIfAffordable(r, 'elephant', 1, budget);
+        addIfAffordable(r, 'giraffe', 1, budget);
+        addIfAffordable(r, 'bear', 2, budget);
+        addIfAffordable(r, 'lion', 2, budget);
+        addIfAffordable(r, 'wolf', 3, budget);
+        addIfAffordable(r, 'cat', 2, budget);
+        addIfAffordable(r, 'mouse', 2, budget);
+      } else if (budget >= 1000) {
+        addIfAffordable(r, 'giraffe', 1, budget);
+        addIfAffordable(r, 'bear', 2, budget);
+        addIfAffordable(r, 'lion', 2, budget);
+        addIfAffordable(r, 'wolf', 4, budget);
+        addIfAffordable(r, 'cat', 5, budget);
+        addIfAffordable(r, 'mouse', 10, budget);
+      } else {
+        addIfAffordable(r, 'giraffe', 1, budget);
+        addIfAffordable(r, 'lion', 1, budget);
+        addIfAffordable(r, 'wolf', 4, budget);
+        addIfAffordable(r, 'cat', 4, budget);
+        addIfAffordable(r, 'mouse', 5, budget);
+      }
+      fillRemainder(r, budget, ['wolf', 'cat', 'mouse']);
+      return r;
+    }
+
+    if (preset === 'elephant') {
+      const eleCount = Math.max(1, Math.floor(budget / 600));
+      addIfAffordable(r, 'elephant', eleCount, budget);
+      addIfAffordable(r, 'bear', 1, budget);
+      addIfAffordable(r, 'lion', 1, budget);
+      addIfAffordable(r, 'wolf', 3, budget);
+      fillRemainder(r, budget, ['cat', 'mouse']);
+      return r;
+    }
+
+    if (preset === 'heavy') {
+      addIfAffordable(r, 'elephant', Math.floor(budget / 700), budget);
+      addIfAffordable(r, 'giraffe', 2, budget);
+      addIfAffordable(r, 'bear', 4, budget);
+      addIfAffordable(r, 'lion', 2, budget);
+      fillRemainder(r, budget, ['wolf', 'cat', 'mouse']);
+      return r;
+    }
+
+    if (preset === 'wolfpack') {
+      addIfAffordable(r, 'lion', budget >= 1000 ? 2 : 1, budget);
+      addIfAffordable(r, 'wolf', 28, budget);
+      fillRemainder(r, budget, ['cat', 'mouse']);
+      return r;
+    }
+
+    if (preset === 'swarm') {
+      addIfAffordable(r, 'lion', budget >= 1000 ? 2 : 1, budget);
+      addIfAffordable(r, 'wolf', budget >= 1500 ? 12 : budget >= 1000 ? 10 : 6, budget);
+      addIfAffordable(r, 'cat', 14, budget);
+      addIfAffordable(r, 'mouse', 20, budget);
+      fillRemainder(r, budget, ['wolf', 'cat', 'mouse']);
+      return r;
+    }
+
+    if (preset === 'mouseswarm') {
+      addIfAffordable(r, 'bear', budget >= 1000 ? 1 : 0, budget);
+      addIfAffordable(r, 'mouse', MAX_UNITS, budget);
+      return r;
+    }
+
+    // random
+    let tries = 0;
+    while (tries < 200 && rosterCount(r) < MAX_UNITS) {
+      tries++;
+      const remain = budget - rosterCost(r);
+      const afford = ANIMALS.filter(a => a.cost <= remain);
+      if (afford.length === 0) break;
+      const pick = afford[Math.floor(Math.random() * afford.length)];
+      r[pick.id]++;
+      if (!packUnitsIntoZone(r, 'player')) {
+        r[pick.id]--;
+      }
+    }
+    return r;
+  }
+
+  function fillRemainder(roster, budget, order) {
+    for (const id of order) {
+      const a = ANIMAL_MAP[id];
+      while (rosterCount(roster) < MAX_UNITS && rosterCost(roster) + a.cost <= budget) {
+        roster[id]++;
+        if (!packUnitsIntoZone(roster, 'player')) {
+          roster[id]--;
+          break;
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+   * Movement Raycasting & Legal Actions
+   * ========================================================= */
+  function computeLegalMoves(unit) {
+    const moves = [];
+    const s = unit.size;
+    const alive = state.units.filter(u => u.hp > 0 && u.uid !== unit.uid);
+
+    for (const [dx, dy] of DIRS) {
+      let lastFreeX = unit.x;
+      let lastFreeY = unit.y;
+      for (let step = 1; step <= unit.moveRange; step++) {
+        const nx = unit.x + dx * step;
+        const ny = unit.y + dy * step;
+        if (nx < 0 || ny < 0 || nx + s > BOARD_SIZE || ny + s > BOARD_SIZE) break;
+
+        const hitEnemies = [];
+        let hitAlly = false;
+        for (const other of alive) {
+          if (aabbOverlap(nx, ny, s, other.x, other.y, other.size)) {
+            if (other.team === unit.team) {
+              hitAlly = true;
+            } else {
+              hitEnemies.push(other);
+            }
+          }
+        }
+
+        if (hitEnemies.length > 0) {
+          moves.push({
+            type: 'attack',
+            dx, dy, step,
+            nx, ny,
+            stopX: lastFreeX,
+            stopY: lastFreeY,
+            canCapture: !hitAlly,
+            hitEnemies,
+          });
+          break; // one charge = one collision
+        }
+
+        if (hitAlly) {
+          if (unit.passAllies) {
+            continue;
+          }
+          break;
+        }
+
+        moves.push({
+          type: 'move',
+          dx, dy, step,
+          nx, ny,
+        });
+        lastFreeX = nx;
+        lastFreeY = ny;
+      }
+    }
+    return moves;
+  }
+
+  /* =========================================================
+   * Tactical AI (used for both CPU and Auto Mode)
+   * ========================================================= */
+  function getNextReadyUnitForAI(team) {
+    const ready = state.units.filter(u => u.team === team && u.hp > 0 && !u.acted);
+    if (ready.length === 0) return null;
+    const enemies = state.units.filter(u => u.team !== team && u.hp > 0);
+    if (enemies.length === 0) return ready[0];
+
+    ready.sort((a, b) => {
+      const da = Math.min(...enemies.map(e => aabbEdgeDistance(a, e)));
+      const db = Math.min(...enemies.map(e => aabbEdgeDistance(b, e)));
+      if (da !== db) return da - db;
+      return b.size - a.size || a.uid - b.uid;
+    });
+    return ready[0];
+  }
+
+  function computeBestAction(unit) {
+    const moves = computeLegalMoves(unit);
+    if (moves.length === 0) return null;
+    const enemies = state.units.filter(u => u.team !== unit.team && u.hp > 0);
+    const allies = state.units.filter(u => u.team === unit.team && u.hp > 0 && u.uid !== unit.uid);
+    if (enemies.length === 0) return null;
+
+    const currentDist = Math.min(...enemies.map(e => aabbEdgeDistance(unit, e)));
+    let best = null;
+    let bestScore = -Infinity;
+
+    for (const m of moves) {
+      let score = Math.random() * 3;
+      if (m.type === 'attack') {
+        let effDmg = 0;
+        let killBonus = 0;
+        for (const e of m.hitEnemies) {
+          effDmg += Math.min(e.hp, unit.atk);
+          if (e.hp <= unit.atk) {
+            killBonus += 400 + e.cost * 5;
+          }
+        }
+        score += 1000 + effDmg * 2 + killBonus + (m.hitEnemies.length - 1) * 180;
+        // Slightly prefer stopping without staying unnecessarily close if something survives
+        score += m.step * 0.5;
+      } else {
+        const fakeUnit = { x: m.nx, y: m.ny, size: unit.size };
+        let minDist = Infinity;
+        let nearest = null;
+        for (const e of enemies) {
+          const d = aabbEdgeDistance(fakeUnit, e);
+          if (d < minDist) {
+            minDist = d;
+            nearest = e;
+          }
+        }
+        score += (currentDist - minDist) * 30;
+        if (nearest) {
+          // Alignment bonus (orthogonal or diagonal) for setting up future charges
+          const ax1 = m.nx, ay1 = m.ny, ax2 = m.nx + unit.size, ay2 = m.ny + unit.size;
+          const bx1 = nearest.x, by1 = nearest.y, bx2 = nearest.x + nearest.size, by2 = nearest.y + nearest.size;
+          const overlapX = ax1 < bx2 && ax2 > bx1;
+          const overlapY = ay1 < by2 && ay2 > by1;
+          if (overlapX || overlapY) {
+            score += 12;
+          } else {
+            const acx = m.nx + unit.size / 2;
+            const acy = m.ny + unit.size / 2;
+            const bcx = nearest.x + nearest.size / 2;
+            const bcy = nearest.y + nearest.size / 2;
+            if (Math.abs(Math.abs(acx - bcx) - Math.abs(acy - bcy)) <= (unit.size + nearest.size) * 0.45) {
+              score += 10;
+            }
+          }
+        }
+        // Mild anti-clumping penalty when still far from enemies
+        if (minDist > 4) {
+          for (const al of allies) {
+            if (aabbEdgeDistance(fakeUnit, al) === 0) score -= 4;
+          }
+        }
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = m;
+      }
+    }
+    return best;
+  }
+
+  /* =========================================================
+   * Setup & Battle Transitions
+   * ========================================================= */
+  function rebuildSetupBoard() {
+    state.units = [];
+    const pUnits = packUnitsIntoZone(state.playerRoster, 'player') || [];
+    const cUnits = packUnitsIntoZone(state.cpuRoster, 'cpu') || [];
+    state.units = [...cUnits, ...pUnits];
+    updateHud();
+    renderShop();
+  }
+
+  function refreshCpuRoster() {
+    state.cpuRoster = buildPresetRoster(state.cpuPreset, state.budget);
+  }
+
+  function startBattle() {
+    if (rosterCount(state.playerRoster) === 0) return;
+    Sound.ensure();
+    state.phase = 'battle';
+    state.turnOwner = 'player';
+    state.turnNumber = 1;
+    state.autoMode = el.chkStartAuto.checked;
+    state.tempAiTurn = false;
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+    state.dragUnitId = null;
+    state.busy = false;
+    state.activeAnim = null;
+    state.particles = [];
+    state.rings = [];
+    state.floatTexts = [];
+    state.logs = [];
+    state.stats = { playerDamage: 0, cpuDamage: 0, playerKills: 0, cpuKills: 0 };
+
+    // Reset all units for battle (keeping player's custom dragged positions!)
+    for (const u of state.units) {
+      u.hp = u.maxHp;
+      u.acted = false;
+    }
+
+    // Store snapshot for instant rematch
+    state.initialSnapshot = state.units.map(u => ({ ...u }));
+
+    addLog('system', `対局開始！ 予算${state.budget}pt / 盤面25m×25m (50×50マス)`);
+    addLog('system', `--- ターン 1：先手（あなた）の番 ---`);
+
+    syncUIForPhase();
+    updateHud();
+    maybeScheduleAI();
+  }
+
+  function rematchBattle() {
+    if (!state.initialSnapshot) return;
+    clearAITimer();
+    el.resultOverlay.classList.add('hidden');
+    state.phase = 'battle';
+    state.turnOwner = 'player';
+    state.turnNumber = 1;
+    state.tempAiTurn = false;
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+    state.busy = false;
+    state.activeAnim = null;
+    state.particles = [];
+    state.rings = [];
+    state.floatTexts = [];
+    state.logs = [];
+    state.stats = { playerDamage: 0, cpuDamage: 0, playerKills: 0, cpuKills: 0 };
+    state.units = state.initialSnapshot.map(u => ({ ...u, hp: u.maxHp, acted: false }));
+
+    addLog('system', '同じ編成で再戦開始！');
+    addLog('system', `--- ターン 1：先手（あなた）の番 ---`);
+
+    syncUIForPhase();
+    updateHud();
+    maybeScheduleAI();
+  }
+
+  function returnToSetup() {
+    clearAITimer();
+    el.resultOverlay.classList.add('hidden');
+    state.phase = 'setup';
+    state.tempAiTurn = false;
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+    state.busy = false;
+    state.activeAnim = null;
+    state.particles = [];
+    state.rings = [];
+    state.floatTexts = [];
+    refreshCpuRoster();
+    rebuildSetupBoard();
+    syncUIForPhase();
+  }
+
+  function addLog(cls, text) {
+    state.logs.unshift({ cls, text });
+    if (state.logs.length > 80) state.logs.pop();
+    renderLogs();
+  }
+
+  function clearAITimer() {
+    if (state.aiTimer) {
+      clearTimeout(state.aiTimer);
+      state.aiTimer = null;
+    }
+  }
+
+  function checkVictoryCondition() {
+    const pAlive = state.units.filter(u => u.team === 'player' && u.hp > 0);
+    const cAlive = state.units.filter(u => u.team === 'cpu' && u.hp > 0);
+    if (cAlive.length === 0) {
+      finishGame('victory', 'CPU軍を全滅させた！');
+      return true;
+    }
+    if (pAlive.length === 0) {
+      finishGame('defeat', '味方部隊が全滅した…');
+      return true;
+    }
+    if (state.turnNumber > TURN_CAP) {
+      const pHp = pAlive.reduce((s, u) => s + u.hp, 0);
+      const cHp = cAlive.reduce((s, u) => s + u.hp, 0);
+      const pInit = state.initialSnapshot.filter(u => u.team === 'player').reduce((s, u) => s + u.maxHp, 0) || 1;
+      const cInit = state.initialSnapshot.filter(u => u.team === 'cpu').reduce((s, u) => s + u.maxHp, 0) || 1;
+      const pRatio = pHp / pInit;
+      const cRatio = cHp / cInit;
+      if (pRatio > cRatio) finishGame('victory', `150ターン経過：残存体力率で判定勝利 (${(pRatio*100).toFixed(1)}% vs ${(cRatio*100).toFixed(1)}%)`);
+      else if (cRatio > pRatio) finishGame('defeat', `150ターン経過：残存体力率で判定敗北 (${(pRatio*100).toFixed(1)}% vs ${(cRatio*100).toFixed(1)}%)`);
+      else finishGame('draw', '150ターン経過：引き分け');
+      return true;
+    }
+    return false;
+  }
+
+  function finishGame(outcome, reason) {
+    clearAITimer();
+    state.phase = 'ended';
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+    state.busy = false;
+    Sound.playEnd(outcome === 'victory');
+
+    const titleEl = el.resultTitle;
+    titleEl.className = outcome;
+    titleEl.textContent = outcome === 'victory' ? '勝利！' : outcome === 'defeat' ? '敗北…' : '引き分け';
+    el.resultSub.textContent = reason;
+
+    const pAlive = state.units.filter(u => u.team === 'player' && u.hp > 0);
+    const pWeight = pAlive.reduce((s, u) => s + u.weightKg * (u.hp / u.maxHp), 0);
+    const cAlive = state.units.filter(u => u.team === 'cpu' && u.hp > 0);
+    el.resultStats.innerHTML = `
+      <div class="stat-tile"><div class="k">経過ターン</div><div class="v">${Math.min(state.turnNumber, TURN_CAP)}ターン</div></div>
+      <div class="stat-tile"><div class="k">味方生存 / 敵生存</div><div class="v">${pAlive.length}体 / ${cAlive.length}体</div></div>
+      <div class="stat-tile"><div class="k">味方残総体重</div><div class="v">${formatWeight(pWeight)}</div></div>
+      <div class="stat-tile"><div class="k">味方総与ダメージ</div><div class="v">${state.stats.playerDamage.toLocaleString()}</div></div>
+    `;
+    addLog('system', `【対局終了】${reason}`);
+    el.resultOverlay.classList.remove('hidden');
+    syncUIForPhase();
+    updateHud();
+  }
+
+  function endTurn() {
+    if (state.phase !== 'battle' || state.busy) return;
+    clearAITimer();
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+    state.tempAiTurn = false;
+
+    if (state.turnOwner === 'player') {
+      state.turnOwner = 'cpu';
+    } else {
+      state.turnOwner = 'player';
+      state.turnNumber++;
+    }
+
+    if (checkVictoryCondition()) return;
+
+    for (const u of state.units) {
+      if (u.hp > 0 && u.team === state.turnOwner) u.acted = false;
+    }
+
+    const label = state.turnOwner === 'player' ? '先手（あなた）' : '後手（CPU）';
+    addLog('system', `--- ターン ${state.turnNumber}：${label}の番 ---`);
+    updateHud();
+    maybeScheduleAI();
+  }
+
+  function maybeScheduleAI() {
+    clearAITimer();
+    if (state.phase !== 'battle' || state.busy) return;
+    const isAiControlled = state.turnOwner === 'cpu' || state.autoMode || state.tempAiTurn;
+    if (!isAiControlled) return;
+
+    const unit = getNextReadyUnitForAI(state.turnOwner);
+    if (!unit) {
+      endTurn();
+      return;
+    }
+
+    const delay = state.speed === 4 ? 25 : state.speed === 2 ? 70 : 140;
+    state.aiTimer = setTimeout(() => {
+      if (state.phase !== 'battle' || state.busy) return;
+      const move = computeBestAction(unit);
+      if (!move) {
+        unit.acted = true;
+        updateHud();
+        maybeScheduleAI();
+        return;
+      }
+      executeAction(unit, move);
+    }, delay);
+  }
+
+  /* =========================================================
+   * Action Execution & Visual FX
+   * ========================================================= */
+  function executeAction(unit, action) {
+    state.busy = true;
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+
+    const fromX = unit.x;
+    const fromY = unit.y;
+    const durBase = action.type === 'attack' ? 240 : 190;
+    const duration = durBase / state.speed;
+
+    state.activeAnim = {
+      unit,
+      action,
+      fromX,
+      fromY,
+      startTime: performance.now(),
+      duration,
+      phase: 'forward', // 'forward' -> 'bounce' (if surviving enemy)
+      impactDone: false,
+      bounceFromX: action.nx,
+      bounceFromY: action.ny,
+    };
+  }
+
+  function spawnImpactFX(unit, action, killedCount) {
+    const cx = action.nx + unit.size / 2;
+    const cy = action.ny + unit.size / 2;
+
+    state.shakeTime = 180 + unit.size * 18;
+    state.shakeMag = Math.min(11, 2.2 + unit.size * 0.72);
+
+    state.rings.push({
+      x: cx, y: cy,
+      r: unit.size * 0.4,
+      maxR: unit.size * 1.4 + 2.2,
+      life: 1,
+      color: killedCount > 0 ? '#fde047' : '#fb7185',
+    });
+
+    const pCount = Math.min(28, 6 + unit.size * 2);
+    for (let i = 0; i < pCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2 + Math.random() * (4 + unit.size * 0.5);
+      state.particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        size: 0.25 + Math.random() * 0.45,
+        life: 1,
+        color: i % 3 === 0 ? '#fef08a' : (unit.team === 'player' ? '#60a5fa' : '#f87171'),
+      });
+    }
+
+    for (const enemy of action.hitEnemies) {
+      state.floatTexts.push({
+        x: enemy.x + enemy.size / 2,
+        y: enemy.y + enemy.size * 0.35,
+        text: enemy.hp <= 0 ? `撃破! -${unit.atk}` : `-${unit.atk}`,
+        color: enemy.hp <= 0 ? '#fde047' : '#ffedd5',
+        big: enemy.hp <= 0 || unit.size >= 5,
+        life: 1,
+      });
+    }
+  }
+
+  function finishAction(unit, action) {
+    state.activeAnim = null;
+    unit.acted = true;
+    state.busy = false;
+
+    if (checkVictoryCondition()) return;
+
+    const remaining = state.units.filter(u => u.team === state.turnOwner && u.hp > 0 && !u.acted);
+    updateHud();
+    if (remaining.length === 0) {
+      const isAi = state.turnOwner === 'cpu' || state.autoMode || state.tempAiTurn;
+      setTimeout(() => {
+        if (state.phase === 'battle' && !state.busy) endTurn();
+      }, isAi ? (state.speed === 4 ? 20 : 120) : 180);
+    } else {
+      maybeScheduleAI();
+    }
+  }
+
+  /* =========================================================
+   * Canvas Rendering (HiDPI Wooden 50x50 Shogi Board)
+   * ========================================================= */
+  const canvas = document.getElementById('boardCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let boardMetrics = {
+    width: 600,
+    height: 600,
+    padLeft: 26,
+    padTop: 22,
+    padRight: 8,
+    padBottom: 8,
+    cell: 10,
+    originX: 26,
+    originY: 22,
+    gridPx: 500,
+  };
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(rect.width);
+    const h = Math.floor(rect.height);
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const padLeft = w < 420 ? 22 : 28;
+    const padTop = w < 420 ? 18 : 22;
+    const padRight = 8;
+    const padBottom = 8;
+    const usable = Math.min(w - padLeft - padRight, h - padTop - padBottom);
+    const cell = usable / BOARD_SIZE;
+    boardMetrics = {
+      width: w, height: h,
+      padLeft, padTop, padRight, padBottom,
+      cell,
+      originX: padLeft + (w - padLeft - padRight - cell * BOARD_SIZE) / 2,
+      originY: padTop + (h - padTop - padBottom - cell * BOARD_SIZE) / 2,
+      gridPx: cell * BOARD_SIZE,
+    };
+  }
+
+  function screenToCell(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const cx = Math.floor((px - boardMetrics.originX) / boardMetrics.cell);
+    const cy = Math.floor((py - boardMetrics.originY) / boardMetrics.cell);
+    return { px, py, cx, cy };
+  }
+
+  function drawShogiPiece(u, drawX, drawY, isSelected, isHovered, pulse) {
+    const { originX, originY, cell } = boardMetrics;
+    const x = originX + drawX * cell;
+    const y = originY + drawY * cell;
+    const sizePx = u.size * cell;
+    const pad = Math.max(0.4, Math.min(2.2, sizePx * 0.04));
+    const px = x + pad;
+    const py = y + pad;
+    const pw = Math.max(4, sizePx - pad * 2);
+    const ph = Math.max(4, sizePx - pad * 2);
+
+    const isPlayer = u.team === 'player';
+    const isActed = state.phase === 'battle' && u.acted && u.team === state.turnOwner;
+    const isReadyPlayer = state.phase === 'battle' && isPlayer && state.turnOwner === 'player' && !u.acted && !state.autoMode && !state.tempAiTurn;
+
+    ctx.save();
+    if (isActed) ctx.globalAlpha = 0.56;
+
+    // Pentagon points
+    const buildPentagon = () => {
+      ctx.beginPath();
+      if (isPlayer) {
+        ctx.moveTo(px + pw * 0.5, py);
+        ctx.lineTo(px + pw * 0.93, py + ph * 0.22);
+        ctx.lineTo(px + pw, py + ph);
+        ctx.lineTo(px, py + ph);
+        ctx.lineTo(px + pw * 0.07, py + ph * 0.22);
+      } else {
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + pw, py);
+        ctx.lineTo(px + pw * 0.93, py + ph * 0.78);
+        ctx.lineTo(px + pw * 0.5, py + ph);
+        ctx.lineTo(px + pw * 0.07, py + ph * 0.78);
+      }
+      ctx.closePath();
+    };
+
+    // Ready / selected glow
+    if (isSelected) {
+      ctx.shadowColor = '#fde047';
+      ctx.shadowBlur = 14;
+    } else if (isReadyPlayer) {
+      ctx.shadowColor = `rgba(56, 189, 248, ${0.38 + pulse * 0.28})`;
+      ctx.shadowBlur = 6 + pulse * 3;
+    } else {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+      ctx.shadowBlur = Math.max(2, sizePx * 0.08);
+      ctx.shadowOffsetY = Math.max(1, sizePx * 0.04);
+    }
+
+    buildPentagon();
+    if (u.size === 1) {
+      // High contrast miniature piece so 1x1 Mouse stands out clearly on 50x50 grid
+      ctx.fillStyle = isPlayer ? '#fef08a' : '#fda4af';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = isPlayer ? '#1d4ed8' : '#b91c1c';
+      ctx.stroke();
+
+      // Tiny kanji / dot
+      ctx.fillStyle = isPlayer ? '#1e3a8a' : '#7f1d1d';
+      ctx.font = `900 ${Math.max(6, pw * 0.72)}px "Yu Mincho", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(u.kanji, px + pw / 2, py + ph * (isPlayer ? 0.58 : 0.44));
+    } else {
+      // Wood gradient fill
+      const grad = ctx.createLinearGradient(px, py, px, py + ph);
+      if (isPlayer) {
+        grad.addColorStop(0, '#fdf0c4');
+        grad.addColorStop(0.55, '#ebd08c');
+        grad.addColorStop(1, '#c89e4c');
+      } else {
+        grad.addColorStop(0, '#d89b6a');
+        grad.addColorStop(0.55, '#b6713f');
+        grad.addColorStop(1, '#8c4c24');
+      }
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.lineWidth = isSelected ? 2.4 : isHovered ? 2 : Math.max(1, sizePx * 0.025);
+      ctx.strokeStyle = isSelected ? '#facc15' : (isPlayer ? '#1d4ed8' : '#7f1d1d');
+      ctx.stroke();
+
+      // Text / Emoji details scaled by piece size
+      const centerX = px + pw * 0.5;
+      if (u.size >= 4) {
+        // Large & medium pieces: Emoji + Kanji + HP bar + HP number
+        const emojiSize = Math.max(10, ph * 0.34);
+        const kanjiSize = Math.max(10, ph * 0.30);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `${emojiSize}px sans-serif`;
+        ctx.fillText(u.emoji, centerX, py + ph * (isPlayer ? 0.36 : 0.31));
+
+        ctx.fillStyle = isPlayer ? '#1e1209' : '#fff8eb';
+        ctx.font = `900 ${kanjiSize}px "Yu Mincho", "Hiragino Mincho ProN", serif`;
+        ctx.fillText(u.kanji, centerX, py + ph * (isPlayer ? 0.68 : 0.63));
+      } else if (u.size === 3) {
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `${Math.max(8, ph * 0.40)}px sans-serif`;
+        ctx.fillText(u.emoji, centerX, py + ph * (isPlayer ? 0.40 : 0.35));
+
+        ctx.fillStyle = isPlayer ? '#1f1309' : '#fff7e8';
+        ctx.font = `900 ${Math.max(7, ph * 0.30)}px "Yu Mincho", serif`;
+        ctx.fillText(u.kanji, centerX, py + ph * (isPlayer ? 0.72 : 0.66));
+      } else {
+        // size === 2 (Cat)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = isPlayer ? '#1c1209' : '#fff8eb';
+        ctx.font = `900 ${Math.max(8, ph * 0.56)}px "Yu Mincho", serif`;
+        ctx.fillText(u.kanji, centerX, py + ph * (isPlayer ? 0.54 : 0.45));
+      }
+
+      // HP bar (on non-1x1 pieces)
+      const hpRatio = Math.max(0, Math.min(1, u.hp / u.maxHp));
+      const barW = pw * 0.80;
+      const barH = Math.max(2.5, Math.min(7, ph * 0.085));
+      const bx = px + (pw - barW) / 2;
+      const by = isPlayer ? (py + ph - barH - Math.max(1.5, ph * 0.04)) : (py + Math.max(1.5, ph * 0.04));
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(bx, by, barW, barH);
+      ctx.fillStyle = hpRatio > 0.5 ? '#22c55e' : hpRatio > 0.25 ? '#f59e0b' : '#ef4444';
+      ctx.fillRect(bx, by, barW * hpRatio, barH);
+
+      if (u.size >= 5) {
+        ctx.fillStyle = isPlayer ? 'rgba(20,12,6,0.82)' : 'rgba(255,248,230,0.9)';
+        ctx.font = `800 ${Math.max(8, ph * 0.11)}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${Math.ceil(u.hp)}`, centerX, isPlayer ? by - Math.max(5, ph * 0.07) : by + barH + Math.max(5, ph * 0.07));
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function renderFrame(now) {
+    resizeCanvas();
+    const { width, height, originX, originY, cell, gridPx } = boardMetrics;
+    const pulse = (Math.sin(now * 0.006) + 1) * 0.5;
+
+    // Update active animation
+    let dt = Math.min(0.05, (now - (renderFrame.lastNow || now)) / 1000);
+    renderFrame.lastNow = now;
+
+    if (state.activeAnim) {
+      const a = state.activeAnim;
+      const elapsed = now - a.startTime;
+      const t = Math.min(1, elapsed / a.duration);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+      if (a.phase === 'forward') {
+        a.drawX = a.fromX + (a.action.nx - a.fromX) * ease;
+        a.drawY = a.fromY + (a.action.ny - a.fromY) * ease;
+        if (t >= 1) {
+          if (a.action.type === 'move') {
+            a.unit.x = a.action.nx;
+            a.unit.y = a.action.ny;
+            Sound.playMove(a.unit.size);
+            finishAction(a.unit, a.action);
+          } else {
+            // Attack collision!
+            if (!a.impactDone) {
+              a.impactDone = true;
+              let killed = 0;
+              const hitNames = [];
+              for (const enemy of a.action.hitEnemies) {
+                const dmg = Math.min(enemy.hp, a.unit.atk);
+                enemy.hp -= a.unit.atk;
+                if (a.unit.team === 'player') state.stats.playerDamage += dmg;
+                else state.stats.cpuDamage += dmg;
+                hitNames.push(`${enemy.name}${enemy.hp <= 0 ? '(撃破!)' : `(残${Math.max(0, enemy.hp)})`}`);
+                if (enemy.hp <= 0) {
+                  killed++;
+                  if (a.unit.team === 'player') state.stats.playerKills++;
+                  else state.stats.cpuKills++;
+                }
+              }
+              Sound.playImpact(a.unit.size);
+              if (killed > 0) Sound.playKO();
+              spawnImpactFX(a.unit, a.action, killed);
+
+              const prefix = a.unit.team === 'player' ? '▲' : '▼';
+              addLog(killed > 0 ? 'ko' : a.unit.team, `${prefix}${a.unit.name}の体当たり(${a.unit.atk}dmg) → ${hitNames.join('・')}`);
+
+              const allDead = a.action.hitEnemies.every(e => e.hp <= 0);
+              // Remove defeated enemies
+              state.units = state.units.filter(u => u.hp > 0);
+              if (allDead && a.action.canCapture !== false) {
+                a.unit.x = a.action.nx;
+                a.unit.y = a.action.ny;
+                finishAction(a.unit, a.action);
+              } else {
+                // Bounce back to stopX, stopY (safe non-overlapping cell)
+                a.phase = 'bounce';
+                a.startTime = now;
+                a.duration = Math.max(80, 150 / state.speed);
+                a.bounceFromX = a.action.nx;
+                a.bounceFromY = a.action.ny;
+              }
+            }
+          }
+        }
+      } else if (a.phase === 'bounce') {
+        const bEase = 1 - Math.pow(1 - t, 3);
+        a.drawX = a.bounceFromX + (a.action.stopX - a.bounceFromX) * bEase;
+        a.drawY = a.bounceFromY + (a.action.stopY - a.bounceFromY) * bEase;
+        if (t >= 1) {
+          a.unit.x = a.action.stopX;
+          a.unit.y = a.action.stopY;
+          finishAction(a.unit, a.action);
+        }
+      }
+    }
+
+    // Screen shake decay
+    let sx = 0, sy = 0;
+    if (state.shakeTime > 0) {
+      state.shakeTime = Math.max(0, state.shakeTime - dt * 1000);
+      const frac = Math.min(1, state.shakeTime / 200);
+      sx = (Math.random() - 0.5) * 2 * state.shakeMag * frac;
+      sy = (Math.random() - 0.5) * 2 * state.shakeMag * frac;
+    }
+
+    ctx.save();
+    // Wooden frame background
+    ctx.fillStyle = '#472d16';
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.translate(sx, sy);
+
+    // Board wood surface
+    const bgGrad = ctx.createLinearGradient(originX, originY, originX + gridPx, originY + gridPx);
+    bgGrad.addColorStop(0, '#ebd098');
+    bgGrad.addColorStop(0.5, '#e2be79');
+    bgGrad.addColorStop(1, '#d6ad62');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(originX, originY, gridPx, gridPx);
+
+    // Zone highlights (subtle in battle, clearer in setup)
+    if (state.phase === 'setup') {
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.08)';
+      ctx.fillRect(originX, originY + CPU_ZONE.yMin * cell, gridPx, (CPU_ZONE.yMax - CPU_ZONE.yMin + 1) * cell);
+      ctx.fillStyle = 'rgba(37, 99, 235, 0.11)';
+      ctx.fillRect(originX, originY + PLAYER_ZONE.yMin * cell, gridPx, (PLAYER_ZONE.yMax - PLAYER_ZONE.yMin + 1) * cell);
+    }
+
+    // Grid lines
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(72, 46, 20, 0.25)';
+    ctx.lineWidth = 0.6;
+    for (let i = 0; i <= BOARD_SIZE; i++) {
+      if (i % 5 === 0) continue;
+      const gx = originX + i * cell;
+      const gy = originY + i * cell;
+      ctx.moveTo(gx, originY);
+      ctx.lineTo(gx, originY + gridPx);
+      ctx.moveTo(originX, gy);
+      ctx.lineTo(originX + gridPx, gy);
+    }
+    ctx.stroke();
+
+    // Accent lines every 5 cells (2.5m)
+    ctx.beginPath();
+    ctx.strokeStyle = 'rgba(62, 36, 12, 0.50)';
+    ctx.lineWidth = 1.05;
+    for (let i = 0; i <= BOARD_SIZE; i += 5) {
+      const gx = originX + i * cell;
+      const gy = originY + i * cell;
+      ctx.moveTo(gx, originY);
+      ctx.lineTo(gx, originY + gridPx);
+      ctx.moveTo(originX, gy);
+      ctx.lineTo(originX + gridPx, gy);
+    }
+    ctx.stroke();
+
+    // Deployment zone border lines in setup
+    if (state.phase === 'setup') {
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(originX, originY + (CPU_ZONE.yMax + 1) * cell);
+      ctx.lineTo(originX + gridPx, originY + (CPU_ZONE.yMax + 1) * cell);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(29, 78, 216, 0.65)';
+      ctx.beginPath();
+      ctx.moveTo(originX, originY + PLAYER_ZONE.yMin * cell);
+      ctx.lineTo(originX + gridPx, originY + PLAYER_ZONE.yMin * cell);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Wooden ruler markings (0m, 5m, 10m, 15m, 20m, 25m)
+    ctx.fillStyle = '#f5dfb1';
+    ctx.font = `700 ${width < 420 ? 9 : 10}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= BOARD_SIZE; i += 10) {
+      const label = `${i * CELL_METERS}m`;
+      const gx = originX + i * cell;
+      const gy = originY + i * cell;
+      ctx.fillText(label, gx, originY - 10);
+      ctx.save();
+      ctx.textAlign = 'right';
+      ctx.fillText(label, originX - 4, gy + (i === 0 ? 5 : i === 50 ? -5 : 0));
+      ctx.restore();
+    }
+
+    // Highlight legal moves for selected unit
+    const selUnit = state.selectedUnitId ? state.units.find(u => u.uid === state.selectedUnitId && u.hp > 0) : null;
+    if (selUnit && state.legalMoves.length > 0) {
+      const moveOnly = state.legalMoves.filter(m => m.type === 'move');
+      for (const m of moveOnly) {
+        const fx = originX + m.nx * cell;
+        const fy = originY + m.ny * cell;
+        const fw = selUnit.size * cell;
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+        ctx.fillRect(fx, fy, fw, fw);
+        ctx.strokeStyle = 'rgba(5, 150, 105, 0.32)';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(fx + 0.5, fy + 0.5, fw - 1, fw - 1);
+
+        // Center dot showing exact landing footprint center
+        ctx.fillStyle = 'rgba(5, 150, 105, 0.72)';
+        ctx.beginPath();
+        ctx.arc(fx + fw / 2, fy + fw / 2, Math.max(1.8, Math.min(3.6, cell * 0.28)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Draw pieces (largest first? Actually smallest on top so Mouse/Cat are never hidden under shadow)
+    const sortedUnits = [...state.units].sort((a, b) => b.size - a.size || a.uid - b.uid);
+    for (const u of sortedUnits) {
+      if (state.activeAnim && state.activeAnim.unit.uid === u.uid) continue;
+      if (state.dragUnitId === u.uid) continue;
+      drawShogiPiece(u, u.x, u.y, u.uid === state.selectedUnitId, u.uid === state.hoveredUnitId, pulse);
+    }
+
+    // Draw attack target overlays on top of enemy pieces
+    if (selUnit && state.legalMoves.length > 0) {
+      const atkMoves = state.legalMoves.filter(m => m.type === 'attack');
+      for (const m of atkMoves) {
+        const fx = originX + m.nx * cell;
+        const fy = originY + m.ny * cell;
+        const fw = selUnit.size * cell;
+        ctx.fillStyle = `rgba(239, 68, 68, ${0.18 + pulse * 0.16})`;
+        ctx.fillRect(fx, fy, fw, fw);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(fx + 1, fy + 1, fw - 2, fw - 2);
+
+        for (const e of m.hitEnemies) {
+          const ex = originX + e.x * cell;
+          const ey = originY + e.y * cell;
+          const ew = e.size * cell;
+          ctx.strokeStyle = `rgba(254, 240, 138, ${0.6 + pulse * 0.4})`;
+          ctx.lineWidth = 2.2;
+          ctx.strokeRect(ex, ey, ew, ew);
+
+          const willKill = e.hp <= selUnit.atk;
+          const tag = willKill ? `撃破!` : `-${selUnit.atk}`;
+          ctx.fillStyle = willKill ? '#b91c1c' : '#7f1d1d';
+          const tw = Math.max(30, tag.length * 9);
+          ctx.fillRect(ex + ew / 2 - tw / 2, ey - 16, tw, 14);
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '800 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tag, ex + ew / 2, ey - 9);
+        }
+      }
+    }
+
+    // Draw active dragged piece in setup mode
+    if (state.dragUnitId !== null) {
+      const du = state.units.find(u => u.uid === state.dragUnitId);
+      if (du) drawShogiPiece(du, du.x, du.y, true, false, pulse);
+    }
+
+    // Draw actively animating piece on top
+    if (state.activeAnim) {
+      const a = state.activeAnim;
+      drawShogiPiece(a.unit, a.drawX, a.drawY, true, false, pulse);
+    }
+
+    // Draw shockwave rings
+    for (let i = state.rings.length - 1; i >= 0; i--) {
+      const r = state.rings[i];
+      r.life -= dt * (2.6 * Math.min(2, state.speed));
+      if (r.life <= 0) {
+        state.rings.splice(i, 1);
+        continue;
+      }
+      const rad = r.r + (r.maxR - r.r) * (1 - r.life);
+      ctx.save();
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = r.life;
+      ctx.lineWidth = Math.max(1.5, 4 * r.life);
+      ctx.beginPath();
+      ctx.arc(originX + r.x * cell, originY + r.y * cell, rad * cell, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt * 2.1;
+      if (p.life <= 0) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(originX + p.x * cell, originY + p.y * cell, p.size * cell, p.size * cell);
+      ctx.restore();
+    }
+
+    // Draw floating damage texts
+    for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatTexts[i];
+      ft.life -= dt * 1.15;
+      ft.y -= dt * 3.8;
+      if (ft.life <= 0) {
+        state.floatTexts.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, ft.life * 1.5);
+      ctx.font = `900 ${ft.big ? 15 : 12}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const fx = originX + ft.x * cell;
+      const fy = originY + ft.y * cell;
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(20, 10, 4, 0.9)';
+      ctx.strokeText(ft.text, fx, fy);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, fx, fy);
+      ctx.restore();
+    }
+
+    // Outer border
+    ctx.strokeStyle = '#3b2410';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(originX, originY, gridPx, gridPx);
+
+    ctx.restore();
+    requestAnimationFrame(renderFrame);
+  }
+
+  /* =========================================================
+   * Hit Testing & Pointer Interaction
+   * ========================================================= */
+  function findUnitAtPixel(px, py, filterFn = null) {
+    const { originX, originY, cell } = boardMetrics;
+    // Exact footprint match (smallest first so Mice/Cats on edges are easy to click)
+    const candidates = state.units
+      .filter(u => u.hp > 0 && (!filterFn || filterFn(u)))
+      .sort((a, b) => a.size - b.size);
+
+    for (const u of candidates) {
+      const x1 = originX + u.x * cell;
+      const y1 = originY + u.y * cell;
+      const x2 = x1 + u.size * cell;
+      const y2 = y1 + u.size * cell;
+      if (px >= x1 && px <= x2 && py >= y1 && py <= y2) return u;
+    }
+
+    // Smart tolerance (~10px) for tiny units (size 1 or 2)
+    let best = null;
+    let bestDist = 10;
+    for (const u of candidates) {
+      if (u.size > 2) continue;
+      const cx = originX + (u.x + u.size / 2) * cell;
+      const cy = originY + (u.y + u.size / 2) * cell;
+      const d = Math.hypot(px - cx, py - cy);
+      if (d <= bestDist) {
+        bestDist = d;
+        best = u;
+      }
+    }
+    return best;
+  }
+
+  function findMoveForClick(selUnit, cx, cy, px, py) {
+    if (!selUnit || state.legalMoves.length === 0) return null;
+
+    // 1. Check if clicking an attack target footprint or enemy inside attack move
+    const atkMoves = state.legalMoves.filter(m => m.type === 'attack');
+    for (const m of atkMoves) {
+      const inFoot = cx >= m.nx && cx < m.nx + selUnit.size && cy >= m.ny && cy < m.ny + selUnit.size;
+      const inEnemy = m.hitEnemies.some(e => cx >= e.x && cx < e.x + e.size && cy >= e.y && cy < e.y + e.size);
+      if (inEnemy) return m;
+      if (inFoot) return m;
+    }
+    // Also check tolerant click on tiny enemy inside attack target
+    const clickedEnemy = findUnitAtPixel(px, py, u => u.team !== selUnit.team);
+    if (clickedEnemy) {
+      const hitMove = atkMoves.find(m => m.hitEnemies.some(e => e.uid === clickedEnemy.uid));
+      if (hitMove) return hitMove;
+    }
+
+    // 2. Check move footprints: pick the move whose landing center is closest to clicked cell
+    const validMoves = state.legalMoves.filter(m =>
+      m.type === 'move' && cx >= m.nx && cx < m.nx + selUnit.size && cy >= m.ny && cy < m.ny + selUnit.size
+    );
+    if (validMoves.length > 0) {
+      const { originX, originY, cell } = boardMetrics;
+      const ux = (px - originX) / cell;
+      const uy = (py - originY) / cell;
+      validMoves.sort((a, b) => {
+        const da = Math.hypot(a.nx + selUnit.size / 2 - ux, a.ny + selUnit.size / 2 - uy);
+        const db = Math.hypot(b.nx + selUnit.size / 2 - ux, b.ny + selUnit.size / 2 - uy);
+        return da - db;
+      });
+      return validMoves[0];
+    }
+
+    return null;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    Sound.ensure();
+    const { px, py, cx, cy } = screenToCell(e.clientX, e.clientY);
+
+    if (state.phase === 'setup') {
+      const u = findUnitAtPixel(px, py, unit => unit.team === 'player');
+      if (u) {
+        state.dragUnitId = u.uid;
+        state.dragOffset = { dx: cx - u.x, dy: cy - u.y };
+        state.hoveredUnitId = u.uid;
+        canvas.setPointerCapture(e.pointerId);
+      }
+      return;
+    }
+
+    if (state.phase !== 'battle' || state.busy) return;
+    if (state.turnOwner !== 'player' || state.autoMode || state.tempAiTurn) {
+      const u = findUnitAtPixel(px, py);
+      state.hoveredUnitId = u ? u.uid : null;
+      renderInspector();
+      return;
+    }
+
+    const selUnit = state.selectedUnitId ? state.units.find(u => u.uid === state.selectedUnitId && u.hp > 0) : null;
+    if (selUnit) {
+      const chosenMove = findMoveForClick(selUnit, cx, cy, px, py);
+      if (chosenMove) {
+        executeAction(selUnit, chosenMove);
+        return;
+      }
+    }
+
+    const clickedPlayer = findUnitAtPixel(px, py, u => u.team === 'player' && !u.acted);
+    if (clickedPlayer) {
+      state.selectedUnitId = clickedPlayer.uid;
+      state.legalMoves = computeLegalMoves(clickedPlayer);
+      state.hoveredUnitId = clickedPlayer.uid;
+      Sound.playMove(clickedPlayer.size);
+      renderInspector();
+      return;
+    }
+
+    const anyUnit = findUnitAtPixel(px, py);
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+    state.hoveredUnitId = anyUnit ? anyUnit.uid : null;
+    renderInspector();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const { px, py, cx, cy } = screenToCell(e.clientX, e.clientY);
+
+    if (state.phase === 'setup' && state.dragUnitId !== null) {
+      const du = state.units.find(u => u.uid === state.dragUnitId);
+      if (!du) return;
+      const tx = Math.max(0, Math.min(BOARD_SIZE - du.size, cx - state.dragOffset.dx));
+      const ty = Math.max(PLAYER_ZONE.yMin, Math.min(PLAYER_ZONE.yMax - du.size + 1, cy - state.dragOffset.dy));
+      const blocked = state.units.some(other =>
+        other.uid !== du.uid && aabbOverlap(tx, ty, du.size, other.x, other.y, other.size)
+      );
+      if (!blocked) {
+        du.x = tx;
+        du.y = ty;
+      }
+      return;
+    }
+
+    const u = findUnitAtPixel(px, py);
+    const newHover = u ? u.uid : null;
+    if (newHover !== state.hoveredUnitId) {
+      state.hoveredUnitId = newHover;
+      if (state.phase === 'battle') renderInspector();
+    }
+  });
+
+  const endDrag = () => {
+    if (state.dragUnitId !== null) {
+      const du = state.units.find(u => u.uid === state.dragUnitId);
+      if (du) Sound.playMove(du.size);
+      state.dragUnitId = null;
+    }
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  /* =========================================================
+   * DOM Elements & UI Rendering
+   * ========================================================= */
+  const el = {
+    phasePill: document.getElementById('phasePill'),
+    turnLabel: document.getElementById('turnLabel'),
+    playerHudStat: document.getElementById('playerHudStat'),
+    cpuHudStat: document.getElementById('cpuHudStat'),
+    tugPlayer: document.getElementById('tugPlayer'),
+    tugCpu: document.getElementById('tugCpu'),
+    btnAutoToggle: document.getElementById('btnAutoToggle'),
+    btnSpeed: document.getElementById('btnSpeed'),
+    btnMute: document.getElementById('btnMute'),
+    btnBackSetup: document.getElementById('btnBackSetup'),
+    hintLine: document.getElementById('hintLine'),
+    setupPanel: document.getElementById('setupPanel'),
+    battlePanel: document.getElementById('battlePanel'),
+    budgetGroup: document.getElementById('budgetGroup'),
+    cpuPresetSelect: document.getElementById('cpuPresetSelect'),
+    costRemain: document.getElementById('costRemain'),
+    unitCountLabel: document.getElementById('unitCountLabel'),
+    costMeterFill: document.getElementById('costMeterFill'),
+    shopList: document.getElementById('shopList'),
+    setupWarn: document.getElementById('setupWarn'),
+    btnRepack: document.getElementById('btnRepack'),
+    chkStartAuto: document.getElementById('chkStartAuto'),
+    btnStartBattle: document.getElementById('btnStartBattle'),
+    readyCountLabel: document.getElementById('readyCountLabel'),
+    inspectorCard: document.getElementById('inspectorCard'),
+    autoBanner: document.getElementById('autoBanner'),
+    btnAiTurn: document.getElementById('btnAiTurn'),
+    btnEndTurn: document.getElementById('btnEndTurn'),
+    playerRosterBox: document.getElementById('playerRosterBox'),
+    cpuRosterBox: document.getElementById('cpuRosterBox'),
+    logBox: document.getElementById('logBox'),
+    logCount: document.getElementById('logCount'),
+    resultOverlay: document.getElementById('resultOverlay'),
+    resultTitle: document.getElementById('resultTitle'),
+    resultSub: document.getElementById('resultSub'),
+    resultStats: document.getElementById('resultStats'),
+    btnRematch: document.getElementById('btnRematch'),
+    btnRedraft: document.getElementById('btnRedraft'),
+  };
+
+  function formatWeight(kg) {
+    if (kg >= 1000) return `${(kg / 1000).toFixed(2)}t`;
+    if (kg >= 10) return `${Math.round(kg).toLocaleString()}kg`;
+    return `${kg.toFixed(1)}kg`;
+  }
+
+  function renderShop() {
+    const spent = rosterCost(state.playerRoster);
+    const remain = state.budget - spent;
+    const cnt = rosterCount(state.playerRoster);
+
+    el.costRemain.textContent = remain.toLocaleString();
+    el.costRemain.classList.toggle('low', remain <= 20);
+    el.unitCountLabel.textContent = `${cnt} / ${MAX_UNITS}体`;
+    el.costMeterFill.style.width = `${Math.min(100, (spent / state.budget) * 100)}%`;
+    el.btnStartBattle.disabled = cnt === 0;
+
+    el.shopList.innerHTML = '';
+    for (const a of ANIMALS) {
+      const q = state.playerRoster[a.id] || 0;
+      const card = document.createElement('div');
+      card.className = 'shop-card';
+      const canAdd1 = cnt < MAX_UNITS && remain >= a.cost;
+      const canAdd5 = MULTI_BUY_IDS.has(a.id) && cnt + 1 <= MAX_UNITS && remain >= a.cost;
+      const trait = a.passAllies ? '<span class="badge-trait">味方すり抜け</span>' : '';
+      card.innerHTML = `
+        <div class="piece-mini">
+          <div class="emo">${a.emoji}</div>
+          <div class="knj">${a.kanji}</div>
+        </div>
+        <div class="shop-info">
+          <div class="shop-name-row">
+            <span class="shop-name">${a.name}</span>
+            <span class="badge-scale">${a.size}×${a.size} / ${(a.size * CELL_METERS).toFixed(1)}m</span>
+            ${trait}
+          </div>
+          <div class="shop-stats">
+            体長${a.bodyLength}・体重${a.weightKg >= 1000 ? (a.weightKg/1000)+'t' : a.weightKg+'kg'} → <strong>HP${a.maxHp}</strong><br>
+            ATK <strong>${a.atk}</strong> / 移動 <strong>${a.moveRange}</strong>マス / <span class="cost-tag">${a.cost}pt</span>
+          </div>
+        </div>
+        <div class="shop-ctrl">
+          <div class="qty-row">
+            <button class="btn-qty minus" data-id="${a.id}" data-delta="-1" ${q === 0 ? 'disabled' : ''}>−</button>
+            <span class="qty-num">${q}</span>
+            <button class="btn-qty plus" data-id="${a.id}" data-delta="1" ${!canAdd1 ? 'disabled' : ''}>＋</button>
+          </div>
+          ${MULTI_BUY_IDS.has(a.id) ? `<button class="btn-qty plus" data-id="${a.id}" data-delta="5" style="font-size:10px; height:20px;" ${!canAdd5 ? 'disabled' : ''}>＋5</button>` : ''}
+        </div>
+      `;
+      el.shopList.appendChild(card);
+    }
+
+    el.shopList.querySelectorAll('.btn-qty').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.ensure();
+        const id = btn.dataset.id;
+        const delta = parseInt(btn.dataset.delta, 10);
+        modifyPlayerRoster(id, delta);
+      });
+    });
+  }
+
+  function modifyPlayerRoster(id, delta) {
+    el.setupWarn.textContent = '';
+    const a = ANIMAL_MAP[id];
+    if (delta < 0) {
+      state.playerRoster[id] = Math.max(0, (state.playerRoster[id] || 0) + delta);
+      rebuildSetupBoard();
+      return;
+    }
+    let added = 0;
+    for (let i = 0; i < delta; i++) {
+      if (rosterCount(state.playerRoster) >= MAX_UNITS) {
+        if (added === 0) el.setupWarn.textContent = `最大${MAX_UNITS}体までの上限に達しています`;
+        break;
+      }
+      if (rosterCost(state.playerRoster) + a.cost > state.budget) {
+        if (added === 0) el.setupWarn.textContent = 'コストが不足しています';
+        break;
+      }
+      state.playerRoster[id]++;
+      if (!packUnitsIntoZone(state.playerRoster, 'player')) {
+        state.playerRoster[id]--;
+        el.setupWarn.textContent = `${a.name}(${a.size}×${a.size})を配置する空きスペースがありません`;
+        break;
+      }
+      added++;
+    }
+    if (added > 0) Sound.playMove(a.size);
+    rebuildSetupBoard();
+  }
+
+  function updateHud() {
+    const pUnits = state.units.filter(u => u.team === 'player' && u.hp > 0);
+    const cUnits = state.units.filter(u => u.team === 'cpu' && u.hp > 0);
+    const pHp = pUnits.reduce((s, u) => s + u.hp, 0);
+    const cHp = cUnits.reduce((s, u) => s + u.hp, 0);
+    const pWeight = pUnits.reduce((s, u) => s + u.weightKg * (u.hp / u.maxHp), 0);
+    const cWeight = cUnits.reduce((s, u) => s + u.weightKg * (u.hp / u.maxHp), 0);
+
+    el.playerHudStat.textContent = `▲ あなた: ${pUnits.length}体 / ${formatWeight(pWeight)} (HP ${pHp.toLocaleString()})`;
+    el.cpuHudStat.textContent = `▼ CPU: ${cUnits.length}体 / ${formatWeight(cWeight)} (HP ${cHp.toLocaleString()})`;
+
+    const totalHp = pHp + cHp;
+    const pPct = totalHp > 0 ? (pHp / totalHp) * 100 : 50;
+    el.tugPlayer.style.width = `${pPct}%`;
+    el.tugCpu.style.width = `${100 - pPct}%`;
+
+    // Phase badge
+    if (state.phase === 'setup') {
+      el.phasePill.className = 'pill setup';
+      el.phasePill.textContent = '編成フェーズ';
+      el.turnLabel.textContent = `予算 ${state.budget}pt で部隊を編成`;
+      el.hintLine.textContent = '編成中: 下側16行 (8m) 内の味方コマをドラッグして再配置できます';
+    } else if (state.phase === 'battle') {
+      const isPlayer = state.turnOwner === 'player';
+      el.phasePill.className = `pill ${isPlayer ? 'player' : 'cpu'}`;
+      el.phasePill.textContent = isPlayer ? '先手・あなた' : '後手・CPU';
+      el.turnLabel.textContent = `第 ${state.turnNumber} ターン`;
+      el.hintLine.textContent = isPlayer
+        ? (state.autoMode || state.tempAiTurn ? '自動操作中: 上部の「自動操作」ボタンで手動に戻せます' : '味方コマをクリック → 緑のマスへ移動 / 赤い敵へぶつかって攻撃！')
+        : 'CPUが思考・行動中…';
+
+      const readyCount = state.units.filter(u => u.team === 'player' && u.hp > 0 && !u.acted).length;
+      el.readyCountLabel.textContent = `行動可能: ${readyCount}体`;
+      el.btnAiTurn.disabled = !isPlayer || state.autoMode || state.tempAiTurn || readyCount === 0;
+      el.btnEndTurn.disabled = !isPlayer || state.autoMode || state.tempAiTurn;
+      el.autoBanner.classList.toggle('hidden', !state.autoMode);
+
+      renderRosterSummary(pUnits, cUnits);
+      renderInspector();
+    } else {
+      el.phasePill.className = 'pill done';
+      el.phasePill.textContent = '対局終了';
+      el.turnLabel.textContent = `最終第 ${Math.min(state.turnNumber, TURN_CAP)} ターン`;
+    }
+
+    el.btnAutoToggle.textContent = `🤖 自動操作: ${state.autoMode ? 'ON' : 'OFF'}`;
+    el.btnAutoToggle.classList.toggle('active', state.autoMode);
+    el.btnSpeed.textContent = `⚡ ${state.speed}x`;
+    el.btnMute.textContent = Sound.muted ? '🔇 消音' : '🔊 SE';
+  }
+
+  function renderRosterSummary(pUnits, cUnits) {
+    const summarize = (list) => {
+      const counts = {};
+      for (const u of list) counts[u.id] = (counts[u.id] || 0) + 1;
+      const parts = ANIMALS.filter(a => counts[a.id]).map(a => `${a.emoji}${counts[a.id]}`);
+      return parts.length > 0 ? parts.join(' ') : '全滅';
+    };
+    el.playerRosterBox.innerHTML = `<strong style="color:#9cd4ff;">▲ あなた (${pUnits.length})</strong><br>${summarize(pUnits)}`;
+    el.cpuRosterBox.innerHTML = `<strong style="color:#ffb3b3;">▼ CPU (${cUnits.length})</strong><br>${summarize(cUnits)}`;
+  }
+
+  function renderInspector() {
+    const uid = state.hoveredUnitId || state.selectedUnitId;
+    const u = uid ? state.units.find(x => x.uid === uid && x.hp > 0) : null;
+    if (!u) {
+      el.inspectorCard.innerHTML = `
+        <div style="color:var(--muted); font-size:12px; text-align:center; padding:24px 8px;">
+          盤上のコマをクリックまたはホバーすると<br>体長・体重(HP)・攻撃力を確認できます
+        </div>`;
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, (u.hp / u.maxHp) * 100));
+    const hpColor = pct > 50 ? '#22c55e' : pct > 25 ? '#f59e0b' : '#ef4444';
+    const teamTag = u.team === 'player' ? '▲ あなた軍' : '▼ CPU軍';
+    el.inspectorCard.innerHTML = `
+      <div class="inspector-head">
+        <div class="piece-mini ${u.team === 'cpu' ? 'cpu' : ''}">
+          <div class="emo">${u.emoji}</div>
+          <div class="knj">${u.kanji}</div>
+        </div>
+        <div>
+          <div class="inspector-title">${u.name} <span style="font-size:11px; color:${u.team === 'player' ? '#9cd4ff' : '#ffb3b3'};">${teamTag}</span></div>
+          <div class="inspector-sub">標準体長 ${u.bodyLength} / ${u.size}×${u.size}マス (${(u.size * CELL_METERS).toFixed(1)}m四方)</div>
+        </div>
+      </div>
+      <div class="hp-bar-wrap">
+        <div style="display:flex; justify-content:space-between; font-size:11px; font-variant-numeric:tabular-nums;">
+          <span>体力 (体重ベース)</span>
+          <strong>${Math.ceil(u.hp).toLocaleString()} / ${u.maxHp.toLocaleString()}</strong>
+        </div>
+        <div class="hp-bar"><div class="hp-bar-fill" style="width:${pct}%; background:${hpColor};"></div></div>
+      </div>
+      <div class="inspector-grid">
+        <div><span>攻撃力:</span> <strong>${u.atk}</strong></div>
+        <div><span>移動力:</span> <strong>${u.moveRange}マス</strong></div>
+        <div><span>標準体重:</span> <strong>${formatWeight(u.weightKg)}</strong></div>
+        <div><span>状態:</span> <strong>${u.acted ? '行動済' : '行動可能'}</strong></div>
+      </div>
+      ${u.passAllies ? '<div style="font-size:10.5px; color:#86efac;">特性: 味方コマの隙間をすり抜け可能</div>' : ''}
+    `;
+  }
+
+  function renderLogs() {
+    el.logCount.textContent = `${state.logs.length}件`;
+    el.logBox.innerHTML = state.logs
+      .map(l => `<div class="log-entry ${l.cls}">${l.text}</div>`)
+      .join('');
+  }
+
+  function syncUIForPhase() {
+    const isSetup = state.phase === 'setup';
+    el.setupPanel.classList.toggle('hidden', !isSetup);
+    el.battlePanel.classList.toggle('hidden', isSetup);
+    el.btnBackSetup.classList.toggle('hidden', isSetup);
+    if (isSetup) {
+      el.chkStartAuto.checked = state.autoMode;
+      renderShop();
+    }
+  }
+
+  /* =========================================================
+   * Event Listeners
+   * ========================================================= */
+  el.budgetGroup.querySelectorAll('.btn-seg').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Sound.ensure();
+      el.budgetGroup.querySelectorAll('.btn-seg').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.budget = parseInt(btn.dataset.budget, 10);
+      state.playerRoster = buildPresetRoster('balanced', state.budget);
+      refreshCpuRoster();
+      el.setupWarn.textContent = '';
+      rebuildSetupBoard();
+    });
+  });
+
+  el.cpuPresetSelect.addEventListener('change', () => {
+    state.cpuPreset = el.cpuPresetSelect.value;
+    refreshCpuRoster();
+    rebuildSetupBoard();
+  });
+
+  document.querySelectorAll('.btn-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Sound.ensure();
+      state.playerRoster = buildPresetRoster(btn.dataset.preset, state.budget);
+      el.setupWarn.textContent = '';
+      rebuildSetupBoard();
+    });
+  });
+
+  el.btnRepack.addEventListener('click', () => {
+    Sound.ensure();
+    rebuildSetupBoard();
+  });
+
+  el.btnStartBattle.addEventListener('click', startBattle);
+
+  el.btnAutoToggle.addEventListener('click', () => {
+    Sound.ensure();
+    state.autoMode = !state.autoMode;
+    el.chkStartAuto.checked = state.autoMode;
+    if (!state.autoMode) {
+      state.tempAiTurn = false;
+      clearAITimer();
+    } else if (state.phase === 'battle' && state.turnOwner === 'player') {
+      state.selectedUnitId = null;
+      state.legalMoves = [];
+      maybeScheduleAI();
+    }
+    updateHud();
+  });
+
+  el.btnSpeed.addEventListener('click', () => {
+    Sound.ensure();
+    state.speed = state.speed === 1 ? 2 : state.speed === 2 ? 4 : 1;
+    updateHud();
+  });
+
+  el.btnMute.addEventListener('click', () => {
+    Sound.muted = !Sound.muted;
+    if (!Sound.muted) Sound.ensure();
+    updateHud();
+  });
+
+  el.btnBackSetup.addEventListener('click', returnToSetup);
+
+  el.btnAiTurn.addEventListener('click', () => {
+    Sound.ensure();
+    if (state.phase !== 'battle' || state.turnOwner !== 'player' || state.busy) return;
+    state.tempAiTurn = true;
+    state.selectedUnitId = null;
+    state.legalMoves = [];
+    updateHud();
+    maybeScheduleAI();
+  });
+
+  el.btnEndTurn.addEventListener('click', () => {
+    Sound.ensure();
+    if (state.phase !== 'battle' || state.turnOwner !== 'player' || state.busy) return;
+    endTurn();
+  });
+
+  el.btnRematch.addEventListener('click', rematchBattle);
+  el.btnRedraft.addEventListener('click', returnToSetup);
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+   * Initialize
+   * ========================================================= */
+  state.playerRoster = buildPresetRoster('balanced', state.budget);
+  refreshCpuRoster();
+  rebuildSetupBoard();
+  syncUIForPhase();
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
