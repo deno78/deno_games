@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>83. リアル動物将棋 〜50×50マス実寸大 獣王決戦〜</title>
+<title>83. リアル動物将棋 〜20×20マス実寸大 獣王決戦〜</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,4 54,18 58,58 6,58 10,18' fill='%23f5d996' stroke='%235a3818' stroke-width='4'/%3E%3Ctext x='32' y='44' font-size='30' font-family='serif' font-weight='bold' text-anchor='middle' fill='%2323160c'%3E%E8%B1%A1%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -834,7 +834,7 @@
       <div class="brand-badge">象</div>
       <div>
         <h1>リアル動物将棋</h1>
-        <div class="subtitle">50×50マス (25m×25m) / 1マス=0.5m 実寸大・獣王決戦</div>
+        <div class="subtitle">20×20マス (10m×10m) / 1マス=0.5m 実寸大・獣王決戦</div>
       </div>
     </div>
 
@@ -872,8 +872,8 @@
         <canvas id="boardCanvas"></canvas>
       </div>
       <div class="board-caption">
-        <span>盤面: <strong>50×50マス = 25m×25m</strong> (1マス = 0.5m / 1メモリ = 5m)</span>
-        <span id="hintLine">編成中: 下側16行 (8m) 内の味方コマをドラッグして再配置できます</span>
+        <span>盤面: <strong>20×20マス = 10m×10m</strong> (1マス = 0.5m / 1メモリ = 2m)</span>
+        <span id="hintLine">編成中: 購入したユニットは自動で陣形配置され、対局開始時に自動整列します</span>
       </div>
     </section>
 
@@ -883,16 +883,7 @@
       <div id="setupPanel" style="display:flex; flex-direction:column; gap:9px;">
         <div class="panel-title">
           <span>軍団編成ショップ</span>
-          <span style="font-size:11px; color:var(--muted);">最大40体まで</span>
-        </div>
-
-        <div class="control-row">
-          <span class="control-label">予算</span>
-          <div class="seg-group" id="budgetGroup">
-            <button class="btn-seg" data-budget="600">600pt</button>
-            <button class="btn-seg active" data-budget="1000">1000pt</button>
-            <button class="btn-seg" data-budget="1500">1500pt</button>
-          </div>
+          <span style="font-size:11px; color:var(--muted);">最大25体まで / 予算1,000pt固定</span>
         </div>
 
         <div class="control-row">
@@ -912,7 +903,7 @@
               <span id="costRemain" class="cost-remain">0</span>
               <span class="cost-meta"> pt</span>
             </div>
-            <div class="cost-meta" id="unitCountLabel">0 / 40体</div>
+            <div class="cost-meta" id="unitCountLabel">0 / 25体</div>
           </div>
           <div class="cost-meter">
             <div id="costMeterFill" class="cost-meter-fill" style="width:0%"></div>
@@ -931,8 +922,6 @@
         <div id="shopList" class="shop-list"></div>
 
         <div id="setupWarn" class="warn-msg"></div>
-
-        <button id="btnRepack" class="btn-hud" style="width:100%;">📐 陣形を自動整列</button>
 
         <label class="auto-check">
           <input type="checkbox" id="chkStartAuto">
@@ -1004,12 +993,13 @@
   /* =========================================================
    * Constants & Real-Scale Animal Definitions
    * ========================================================= */
-  const BOARD_SIZE = 50;
+  const BOARD_SIZE = 20;
   const CELL_METERS = 0.5;
-  const MAX_UNITS = 40;
+  const MAX_UNITS = 25;
+  const FIXED_BUDGET = 1000;
   const TURN_CAP = 150;
-  const PLAYER_ZONE = { yMin: 34, yMax: 49 };
-  const CPU_ZONE = { yMin: 0, yMax: 15 };
+  const PLAYER_ZONE = { yMin: 11, yMax: 19 };
+  const CPU_ZONE = { yMin: 0, yMax: 8 };
   const DIRS = [
     [0, -1], [1, -1], [1, 0], [1, 1],
     [0, 1], [-1, 1], [-1, 0], [-1, -1],
@@ -1018,44 +1008,44 @@
   const ANIMALS = [
     {
       id: 'elephant', name: '象', kanji: '象', emoji: '🐘',
-      bodyLength: '約6.0m', weightKg: 5000, size: 12,
-      maxHp: 5000, atk: 720, moveRange: 3, cost: 600, passAllies: false,
+      bodyLength: '約4.0m(胴体)', weightKg: 5000, size: 8,
+      maxHp: 5000, atk: 640, moveRange: 2, cost: 900, passAllies: false,
       color: '#6b7280', rim: '#d1d5db'
     },
     {
       id: 'giraffe', name: 'キリン', kanji: '麒', emoji: '🦒',
-      bodyLength: '約4.0m', weightKg: 1200, size: 8,
-      maxHp: 1200, atk: 320, moveRange: 7, cost: 300, passAllies: false,
+      bodyLength: '約3.0m(頭胴)', weightKg: 1200, size: 6,
+      maxHp: 1200, atk: 360, moveRange: 4, cost: 500, passAllies: false,
       color: '#b45309', rim: '#fcd34d'
     },
     {
       id: 'bear', name: '熊', kanji: '熊', emoji: '🐻',
       bodyLength: '約2.5m', weightKg: 400, size: 5,
-      maxHp: 400, atk: 125, moveRange: 5, cost: 140, passAllies: false,
+      maxHp: 400, atk: 250, moveRange: 3, cost: 280, passAllies: false,
       color: '#5c3a21', rim: '#c08457'
     },
     {
       id: 'lion', name: 'ライオン', kanji: '獅', emoji: '🦁',
       bodyLength: '約2.0m', weightKg: 200, size: 4,
-      maxHp: 200, atk: 80, moveRange: 8, cost: 90, passAllies: false,
+      maxHp: 200, atk: 160, moveRange: 5, cost: 180, passAllies: false,
       color: '#a16207', rim: '#fde047'
     },
     {
       id: 'wolf', name: 'オオカミ', kanji: '狼', emoji: '🐺',
       bodyLength: '約1.5m', weightKg: 50, size: 3,
-      maxHp: 50, atk: 45, moveRange: 10, cost: 35, passAllies: false,
+      maxHp: 50, atk: 90, moveRange: 6, cost: 70, passAllies: false,
       color: '#475569', rim: '#cbd5e1'
     },
     {
       id: 'cat', name: '猫', kanji: '猫', emoji: '🐱',
       bodyLength: '約0.8m', weightKg: 5, size: 2,
-      maxHp: 5, atk: 20, moveRange: 9, cost: 12, passAllies: true,
+      maxHp: 5, atk: 40, moveRange: 5, cost: 25, passAllies: true,
       color: '#9a3412', rim: '#fdba74'
     },
     {
       id: 'mouse', name: 'ネズミ', kanji: '鼠', emoji: '🐭',
       bodyLength: '約0.15m', weightKg: 0.2, size: 1,
-      maxHp: 1, atk: 5, moveRange: 6, cost: 4, passAllies: true,
+      maxHp: 1, atk: 10, moveRange: 4, cost: 10, passAllies: true,
       color: '#7c3aed', rim: '#e9d5ff'
     },
   ];
@@ -1163,7 +1153,7 @@
   let nextUid = 1;
   const state = {
     phase: 'setup', // 'setup' | 'battle' | 'ended'
-    budget: 1000,
+    budget: FIXED_BUDGET,
     cpuPreset: 'balanced',
     playerRoster: {}, // { animalId: count }
     cpuRoster: {},
@@ -1176,8 +1166,6 @@
     selectedUnitId: null,
     legalMoves: [],
     hoveredUnitId: null,
-    dragUnitId: null,
-    dragOffset: { dx: 0, dy: 0 },
     busy: false,
     animating: false,
     activeAnim: null,
@@ -1326,75 +1314,57 @@
     }
   }
 
-  function buildPresetRoster(preset, budget) {
+  function buildPresetRoster(preset, budget = FIXED_BUDGET) {
     const r = emptyRoster();
     if (preset === 'clear') return r;
 
     if (preset === 'balanced') {
-      if (budget >= 1500) {
-        addIfAffordable(r, 'elephant', 1, budget);
-        addIfAffordable(r, 'giraffe', 1, budget);
-        addIfAffordable(r, 'bear', 2, budget);
-        addIfAffordable(r, 'lion', 2, budget);
-        addIfAffordable(r, 'wolf', 3, budget);
-        addIfAffordable(r, 'cat', 2, budget);
-        addIfAffordable(r, 'mouse', 2, budget);
-      } else if (budget >= 1000) {
-        addIfAffordable(r, 'giraffe', 1, budget);
-        addIfAffordable(r, 'bear', 2, budget);
-        addIfAffordable(r, 'lion', 2, budget);
-        addIfAffordable(r, 'wolf', 4, budget);
-        addIfAffordable(r, 'cat', 5, budget);
-        addIfAffordable(r, 'mouse', 10, budget);
-      } else {
-        addIfAffordable(r, 'giraffe', 1, budget);
-        addIfAffordable(r, 'lion', 1, budget);
-        addIfAffordable(r, 'wolf', 4, budget);
-        addIfAffordable(r, 'cat', 4, budget);
-        addIfAffordable(r, 'mouse', 5, budget);
-      }
-      fillRemainder(r, budget, ['wolf', 'cat', 'mouse']);
+      addIfAffordable(r, 'giraffe', 1, budget);
+      addIfAffordable(r, 'lion', 1, budget);
+      addIfAffordable(r, 'wolf', 3, budget);
+      addIfAffordable(r, 'cat', 3, budget);
+      addIfAffordable(r, 'mouse', 3, budget);
+      fillRemainder(r, budget, ['cat', 'mouse']);
       return r;
     }
 
     if (preset === 'elephant') {
-      const eleCount = Math.max(1, Math.floor(budget / 600));
-      addIfAffordable(r, 'elephant', eleCount, budget);
-      addIfAffordable(r, 'bear', 1, budget);
-      addIfAffordable(r, 'lion', 1, budget);
-      addIfAffordable(r, 'wolf', 3, budget);
-      fillRemainder(r, budget, ['cat', 'mouse']);
+      addIfAffordable(r, 'elephant', 1, budget);
+      addIfAffordable(r, 'wolf', 1, budget);
+      addIfAffordable(r, 'cat', 1, budget);
+      fillRemainder(r, budget, ['mouse']);
       return r;
     }
 
     if (preset === 'heavy') {
-      addIfAffordable(r, 'elephant', Math.floor(budget / 700), budget);
-      addIfAffordable(r, 'giraffe', 2, budget);
-      addIfAffordable(r, 'bear', 4, budget);
-      addIfAffordable(r, 'lion', 2, budget);
-      fillRemainder(r, budget, ['wolf', 'cat', 'mouse']);
+      addIfAffordable(r, 'elephant', 1, budget);
+      addIfAffordable(r, 'wolf', 1, budget);
+      addIfAffordable(r, 'mouse', 3, budget);
+      fillRemainder(r, budget, ['mouse']);
       return r;
     }
 
     if (preset === 'wolfpack') {
-      addIfAffordable(r, 'lion', budget >= 1000 ? 2 : 1, budget);
-      addIfAffordable(r, 'wolf', 28, budget);
-      fillRemainder(r, budget, ['cat', 'mouse']);
+      addIfAffordable(r, 'lion', 1, budget);
+      addIfAffordable(r, 'wolf', 11, budget);
+      addIfAffordable(r, 'cat', 2, budget);
+      fillRemainder(r, budget, ['mouse']);
       return r;
     }
 
     if (preset === 'swarm') {
-      addIfAffordable(r, 'lion', budget >= 1000 ? 2 : 1, budget);
-      addIfAffordable(r, 'wolf', budget >= 1500 ? 12 : budget >= 1000 ? 10 : 6, budget);
-      addIfAffordable(r, 'cat', 14, budget);
-      addIfAffordable(r, 'mouse', 20, budget);
-      fillRemainder(r, budget, ['wolf', 'cat', 'mouse']);
+      addIfAffordable(r, 'lion', 1, budget);
+      addIfAffordable(r, 'wolf', 7, budget);
+      addIfAffordable(r, 'cat', 10, budget);
+      addIfAffordable(r, 'mouse', 7, budget);
+      fillRemainder(r, budget, ['mouse']);
       return r;
     }
 
     if (preset === 'mouseswarm') {
-      addIfAffordable(r, 'bear', budget >= 1000 ? 1 : 0, budget);
-      addIfAffordable(r, 'mouse', MAX_UNITS, budget);
+      addIfAffordable(r, 'giraffe', 1, budget);
+      addIfAffordable(r, 'bear', 1, budget);
+      addIfAffordable(r, 'mouse', 22, budget);
       return r;
     }
 
@@ -1595,6 +1565,11 @@
   function startBattle() {
     if (rosterCount(state.playerRoster) === 0) return;
     Sound.ensure();
+    // Always auto-align both armies into optimal formations on battle start
+    const pUnits = packUnitsIntoZone(state.playerRoster, 'player') || [];
+    const cUnits = packUnitsIntoZone(state.cpuRoster, 'cpu') || [];
+    state.units = [...cUnits, ...pUnits];
+
     state.phase = 'battle';
     state.turnOwner = 'player';
     state.turnNumber = 1;
@@ -1602,7 +1577,6 @@
     state.tempAiTurn = false;
     state.selectedUnitId = null;
     state.legalMoves = [];
-    state.dragUnitId = null;
     state.busy = false;
     state.activeAnim = null;
     state.particles = [];
@@ -1611,7 +1585,6 @@
     state.logs = [];
     state.stats = { playerDamage: 0, cpuDamage: 0, playerKills: 0, cpuKills: 0 };
 
-    // Reset all units for battle (keeping player's custom dragged positions!)
     for (const u of state.units) {
       u.hp = u.maxHp;
       u.acted = false;
@@ -1620,7 +1593,7 @@
     // Store snapshot for instant rematch
     state.initialSnapshot = state.units.map(u => ({ ...u }));
 
-    addLog('system', `対局開始！ 予算${state.budget}pt / 盤面25m×25m (50×50マス)`);
+    addLog('system', `対局開始！ 予算${state.budget}pt / 盤面10m×10m (20×20マス)`);
     addLog('system', `--- ターン 1：先手（あなた）の番 ---`);
 
     syncUIForPhase();
@@ -1879,7 +1852,7 @@
   }
 
   /* =========================================================
-   * Canvas Rendering (HiDPI Wooden 50x50 Shogi Board)
+   * Canvas Rendering (HiDPI Wooden 20x20 Shogi Board)
    * ========================================================= */
   const canvas = document.getElementById('boardCanvas');
   const ctx = canvas.getContext('2d');
@@ -1986,21 +1959,20 @@
 
     buildPentagon();
     if (u.size === 1) {
-      // High contrast miniature piece so 1x1 Mouse stands out clearly on 50x50 grid
+      // Crisp miniature piece for 1x1 Mouse (large and readable on 20x20 board)
       ctx.fillStyle = isPlayer ? '#fef08a' : '#fda4af';
       ctx.fill();
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.6;
       ctx.strokeStyle = isPlayer ? '#1d4ed8' : '#b91c1c';
       ctx.stroke();
 
-      // Tiny kanji / dot
       ctx.fillStyle = isPlayer ? '#1e3a8a' : '#7f1d1d';
-      ctx.font = `900 ${Math.max(6, pw * 0.72)}px "Yu Mincho", serif`;
+      ctx.font = `900 ${Math.max(10, pw * 0.56)}px "Yu Mincho", serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(u.kanji, px + pw / 2, py + ph * (isPlayer ? 0.58 : 0.44));
+      ctx.fillText(u.kanji, px + pw / 2, py + ph * (isPlayer ? 0.59 : 0.44));
     } else {
       // Wood gradient fill
       const grad = ctx.createLinearGradient(px, py, px, py + ph);
@@ -2039,19 +2011,22 @@
       } else if (u.size === 3) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.font = `${Math.max(8, ph * 0.40)}px sans-serif`;
-        ctx.fillText(u.emoji, centerX, py + ph * (isPlayer ? 0.40 : 0.35));
+        ctx.font = `${Math.max(10, ph * 0.36)}px sans-serif`;
+        ctx.fillText(u.emoji, centerX, py + ph * (isPlayer ? 0.38 : 0.33));
 
         ctx.fillStyle = isPlayer ? '#1f1309' : '#fff7e8';
-        ctx.font = `900 ${Math.max(7, ph * 0.30)}px "Yu Mincho", serif`;
-        ctx.fillText(u.kanji, centerX, py + ph * (isPlayer ? 0.72 : 0.66));
+        ctx.font = `900 ${Math.max(9, ph * 0.28)}px "Yu Mincho", serif`;
+        ctx.fillText(u.kanji, centerX, py + ph * (isPlayer ? 0.70 : 0.64));
       } else {
-        // size === 2 (Cat)
+        // size === 2 (Cat): Emoji + Kanji + thin HP bar
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        ctx.font = `${Math.max(10, ph * 0.34)}px sans-serif`;
+        ctx.fillText(u.emoji, centerX, py + ph * (isPlayer ? 0.38 : 0.33));
+
         ctx.fillStyle = isPlayer ? '#1c1209' : '#fff8eb';
-        ctx.font = `900 ${Math.max(8, ph * 0.56)}px "Yu Mincho", serif`;
-        ctx.fillText(u.kanji, centerX, py + ph * (isPlayer ? 0.54 : 0.45));
+        ctx.font = `900 ${Math.max(9, ph * 0.30)}px "Yu Mincho", serif`;
+        ctx.fillText(u.kanji, centerX, py + ph * (isPlayer ? 0.68 : 0.63));
       }
 
       // HP bar (on non-1x1 pieces)
@@ -2191,9 +2166,9 @@
     // Grid lines
     ctx.beginPath();
     ctx.strokeStyle = 'rgba(72, 46, 20, 0.25)';
-    ctx.lineWidth = 0.6;
+    ctx.lineWidth = 0.65;
     for (let i = 0; i <= BOARD_SIZE; i++) {
-      if (i % 5 === 0) continue;
+      if (i % 4 === 0) continue;
       const gx = originX + i * cell;
       const gy = originY + i * cell;
       ctx.moveTo(gx, originY);
@@ -2203,11 +2178,11 @@
     }
     ctx.stroke();
 
-    // Accent lines every 5 cells (2.5m)
+    // Accent lines every 4 cells (2.0m)
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(62, 36, 12, 0.50)';
-    ctx.lineWidth = 1.05;
-    for (let i = 0; i <= BOARD_SIZE; i += 5) {
+    ctx.strokeStyle = 'rgba(62, 36, 12, 0.52)';
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i <= BOARD_SIZE; i += 4) {
       const gx = originX + i * cell;
       const gy = originY + i * cell;
       ctx.moveTo(gx, originY);
@@ -2236,19 +2211,19 @@
       ctx.restore();
     }
 
-    // Wooden ruler markings (0m, 5m, 10m, 15m, 20m, 25m)
+    // Wooden ruler markings (0m, 2m, 4m, 6m, 8m, 10m)
     ctx.fillStyle = '#f5dfb1';
     ctx.font = `700 ${width < 420 ? 9 : 10}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (let i = 0; i <= BOARD_SIZE; i += 10) {
+    for (let i = 0; i <= BOARD_SIZE; i += 4) {
       const label = `${i * CELL_METERS}m`;
       const gx = originX + i * cell;
       const gy = originY + i * cell;
       ctx.fillText(label, gx, originY - 10);
       ctx.save();
       ctx.textAlign = 'right';
-      ctx.fillText(label, originX - 4, gy + (i === 0 ? 5 : i === 50 ? -5 : 0));
+      ctx.fillText(label, originX - 4, gy + (i === 0 ? 5 : i === BOARD_SIZE ? -5 : 0));
       ctx.restore();
     }
 
@@ -2278,7 +2253,6 @@
     const sortedUnits = [...state.units].sort((a, b) => b.size - a.size || a.uid - b.uid);
     for (const u of sortedUnits) {
       if (state.activeAnim && state.activeAnim.unit.uid === u.uid) continue;
-      if (state.dragUnitId === u.uid) continue;
       drawShogiPiece(u, u.x, u.y, u.uid === state.selectedUnitId, u.uid === state.hoveredUnitId, pulse);
     }
 
@@ -2315,12 +2289,6 @@
           ctx.fillText(tag, ex + ew / 2, ey - 9);
         }
       }
-    }
-
-    // Draw active dragged piece in setup mode
-    if (state.dragUnitId !== null) {
-      const du = state.units.find(u => u.uid === state.dragUnitId);
-      if (du) drawShogiPiece(du, du.x, du.y, true, false, pulse);
     }
 
     // Draw actively animating piece on top
@@ -2476,13 +2444,8 @@
     const { px, py, cx, cy } = screenToCell(e.clientX, e.clientY);
 
     if (state.phase === 'setup') {
-      const u = findUnitAtPixel(px, py, unit => unit.team === 'player');
-      if (u) {
-        state.dragUnitId = u.uid;
-        state.dragOffset = { dx: cx - u.x, dy: cy - u.y };
-        state.hoveredUnitId = u.uid;
-        canvas.setPointerCapture(e.pointerId);
-      }
+      const u = findUnitAtPixel(px, py);
+      state.hoveredUnitId = u ? u.uid : null;
       return;
     }
 
@@ -2521,23 +2484,7 @@
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    const { px, py, cx, cy } = screenToCell(e.clientX, e.clientY);
-
-    if (state.phase === 'setup' && state.dragUnitId !== null) {
-      const du = state.units.find(u => u.uid === state.dragUnitId);
-      if (!du) return;
-      const tx = Math.max(0, Math.min(BOARD_SIZE - du.size, cx - state.dragOffset.dx));
-      const ty = Math.max(PLAYER_ZONE.yMin, Math.min(PLAYER_ZONE.yMax - du.size + 1, cy - state.dragOffset.dy));
-      const blocked = state.units.some(other =>
-        other.uid !== du.uid && aabbOverlap(tx, ty, du.size, other.x, other.y, other.size)
-      );
-      if (!blocked) {
-        du.x = tx;
-        du.y = ty;
-      }
-      return;
-    }
-
+    const { px, py } = screenToCell(e.clientX, e.clientY);
     const u = findUnitAtPixel(px, py);
     const newHover = u ? u.uid : null;
     if (newHover !== state.hoveredUnitId) {
@@ -2545,16 +2492,6 @@
       if (state.phase === 'battle') renderInspector();
     }
   });
-
-  const endDrag = () => {
-    if (state.dragUnitId !== null) {
-      const du = state.units.find(u => u.uid === state.dragUnitId);
-      if (du) Sound.playMove(du.size);
-      state.dragUnitId = null;
-    }
-  };
-  canvas.addEventListener('pointerup', endDrag);
-  canvas.addEventListener('pointercancel', endDrag);
 
   /* =========================================================
    * DOM Elements & UI Rendering
@@ -2573,14 +2510,12 @@
     hintLine: document.getElementById('hintLine'),
     setupPanel: document.getElementById('setupPanel'),
     battlePanel: document.getElementById('battlePanel'),
-    budgetGroup: document.getElementById('budgetGroup'),
     cpuPresetSelect: document.getElementById('cpuPresetSelect'),
     costRemain: document.getElementById('costRemain'),
     unitCountLabel: document.getElementById('unitCountLabel'),
     costMeterFill: document.getElementById('costMeterFill'),
     shopList: document.getElementById('shopList'),
     setupWarn: document.getElementById('setupWarn'),
-    btnRepack: document.getElementById('btnRepack'),
     chkStartAuto: document.getElementById('chkStartAuto'),
     btnStartBattle: document.getElementById('btnStartBattle'),
     readyCountLabel: document.getElementById('readyCountLabel'),
@@ -2713,8 +2648,8 @@
     if (state.phase === 'setup') {
       el.phasePill.className = 'pill setup';
       el.phasePill.textContent = '編成フェーズ';
-      el.turnLabel.textContent = `予算 ${state.budget}pt で部隊を編成`;
-      el.hintLine.textContent = '編成中: 下側16行 (8m) 内の味方コマをドラッグして再配置できます';
+      el.turnLabel.textContent = `予算 ${state.budget.toLocaleString()}pt 固定で部隊を編成`;
+      el.hintLine.textContent = '編成中: 購入したユニットは自動で陣形配置され、対局開始時に自動整列します';
     } else if (state.phase === 'battle') {
       const isPlayer = state.turnOwner === 'player';
       el.phasePill.className = `pill ${isPlayer ? 'player' : 'cpu'}`;
@@ -2817,19 +2752,6 @@
   /* =========================================================
    * Event Listeners
    * ========================================================= */
-  el.budgetGroup.querySelectorAll('.btn-seg').forEach(btn => {
-    btn.addEventListener('click', () => {
-      Sound.ensure();
-      el.budgetGroup.querySelectorAll('.btn-seg').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.budget = parseInt(btn.dataset.budget, 10);
-      state.playerRoster = buildPresetRoster('balanced', state.budget);
-      refreshCpuRoster();
-      el.setupWarn.textContent = '';
-      rebuildSetupBoard();
-    });
-  });
-
   el.cpuPresetSelect.addEventListener('change', () => {
     state.cpuPreset = el.cpuPresetSelect.value;
     refreshCpuRoster();
@@ -2843,11 +2765,6 @@
       el.setupWarn.textContent = '';
       rebuildSetupBoard();
     });
-  });
-
-  el.btnRepack.addEventListener('click', () => {
-    Sound.ensure();
-    rebuildSetupBoard();
   });
 
   el.btnStartBattle.addEventListener('click', startBattle);
